@@ -5,6 +5,8 @@ next version, and the release page on GitHub shows it.
 
 ## Unreleased
 
+## 0.1.0 (2026-12-26)
+
 The first release of Lode & Ember, a pixel-art mining game for Linux on amd64 and arm64.
 
 - A mountain where every cell is simulated: sand slides, water runs, gold melts, coal burns and blastspar explodes.
