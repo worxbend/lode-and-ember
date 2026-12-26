@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lode &amp; Ember: a mining game where every cell is simulated</title>
+<meta name="description" content="A free pixel-art mining game for Linux. Dig down, fill the bag, and get out before the Deep wakes. Try the falling-sand mountain right on the page.">
+<meta name="theme-color" content="#0d0e16">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Lode &amp; Ember">
+<meta property="og:description" content="Dig down, fill the bag, and get out before the Deep wakes. A free pixel-art mining game for Linux.">
+<meta property="og:url" content="https://worxbend.github.io/lode-and-ember/">
+<meta property="og:image" content="https://worxbend.github.io/lode-and-ember/media/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://worxbend.github.io/lode-and-ember/">
+<link rel="icon" type="image/png" href="media/icon.png">
+<link rel="preload" href="media/lode.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="page.js"></script>
+</head>
+<body>
+<a class="skip" href="#download">Skip to the download</a>
+
+<header class="mountain" data-depth="0" data-place="Surface">
+  <canvas id="mountain" aria-hidden="true"></canvas>
+  <h1 class="unseen">Lode &amp; Ember</h1>
+  <div class="pitch">
+    <p>Dig down, fill the bag, and get out before the Deep wakes.</p>
+    <p class="actions">
+      <a class="button main" href="#download">Download for Linux</a>
+      <a class="button" href="https://github.com/worxbend/lode-and-ember">Source</a>
+    </p>
+  </div>
+  <div class="bench" hidden>
+    <p class="say" aria-live="polite">Simulated here, too. Hold to drill.</p>
+    <div class="tools" role="group" aria-label="What to do to the mountain">
+      <button type="button" data-tool="drill" aria-pressed="true">Drill</button>
+      <button type="button" data-tool="blast" aria-pressed="false">Blast</button>
+      <button type="button" data-tool="water" aria-pressed="false">Water</button>
+      <button type="button" data-tool="lava" aria-pressed="false">Lava</button>
+      <button type="button" data-tool="sand" aria-pressed="false">Sand</button>
+      <button type="button" class="new">New mountain</button>
+    </div>
+    <p class="bag"><span>Bag</span> <b>0/300</b></p>
+  </div>
+</header>
+
+<main>
+<section class="cells" data-rock="slate" data-depth="40" data-place="Bedrock">
+  <div class="lead">
+    <h2>Every cell is simulated</h2>
+    <p>Sand slides. Water runs. Gold melts. Coal burns, and blastspar takes the tunnel with it. The mountain is your tool
+      and your problem. These four are filmed in the game.</p>
+  </div>
+  <figure>
+    <video src="media/blastspar.mp4" poster="media/blastspar.webp" width="720" height="144" muted loop playsinline preload="none"></video>
+    <figcaption><b>Blastspar</b> Light one edge from afar and the whole vein goes. Or soak it first, and drill it in peace.</figcaption>
+  </figure>
+  <figure>
+    <video src="media/gold.mp4" poster="media/gold.webp" width="720" height="144" muted loop playsinline preload="none"></video>
+    <figcaption><b>Gold</b> Burning coal melts it out of the rock. Catch it with a siphon and it is worth double.</figcaption>
+  </figure>
+  <figure>
+    <video src="media/lake.mp4" poster="media/lake.webp" width="720" height="144" muted loop playsinline preload="none"></video>
+    <figcaption><b>Ember</b> Too hot to drill. Break the wall of the lake above it and let the water do the work.</figcaption>
+  </figure>
+  <figure>
+    <video src="media/reactions.mp4" poster="media/reactions.webp" width="720" height="144" muted loop playsinline preload="none"></video>
+    <figcaption><b>Everything else</b> Acid eats floors. Lava turns to glass. Ice becomes a bridge, until it is not.</figcaption>
+  </figure>
+</section>
+
+<section class="layer" data-rock="loam" data-depth="450" data-place="Rootloam">
+  <video src="media/rootloam.mp4" poster="media/rootloam.webp" width="960" height="540" muted loop playsinline preload="none"></video>
+  <div>
+    <h2>Rootloam</h2>
+    <p>Warm earth, hanging roots and the first iron. Water seeps through the walls, and gas gathers under the ceilings.</p>
+    <p class="turn"><b>Some days: Dust Galleries</b> Loose sand behind a thin crust. Dig, and the wall comes with you.</p>
+  </div>
+</section>
+
+<section class="layer flip" data-rock="ochre" data-depth="1600" data-place="Tar Hollows">
+  <video src="media/tar-hollows.mp4" poster="media/tar-hollows.webp" width="960" height="540" muted loop playsinline preload="none"></video>
+  <div>
+    <h2>Tar Hollows</h2>
+    <p>Dead machines, dripping oil and pools of acid. There is gold in the quartz, and blastspar right next to it.</p>
+    <p class="turn"><b>Some days: Blackdamp Works</b> No acid, far more gas. One spark is enough.</p>
+  </div>
+</section>
+
+<section class="layer" data-rock="ice" data-depth="3000" data-place="Rimevault">
+  <video src="media/rimevault.mp4" poster="media/rimevault.webp" width="960" height="540" muted loop playsinline preload="none"></video>
+  <div>
+    <h2>Rimevault</h2>
+    <p>Huge blue halls, slick ice and still lakes. Icicles drop when you shoot, so look up first.</p>
+    <p class="turn"><b>Some days: Drowned Halls</b> The ice is gone. The water is not.</p>
+  </div>
+</section>
+
+<section class="layer flip" data-rock="basalt" data-depth="4400" data-place="Emberdeep">
+  <video src="media/emberdeep.mp4" poster="media/emberdeep.webp" width="960" height="540" muted loop playsinline preload="none"></video>
+  <div>
+    <h2>Emberdeep</h2>
+    <p>Lava lakes, burning air, and ember ore that sets you alight if you touch it. Bring water. Bring a lot of it.</p>
+    <p class="turn"><b>Some days: Glass Deep</b> Less lava, and twice the black glass. Your drill will hate it.</p>
+  </div>
+</section>
+
+<section class="furnace" data-rock="basalt" data-depth="5700" data-place="The bottom" data-hold>
+  <img src="media/furnace.webp" width="960" height="380" loading="lazy" alt="The miner under the Mother Furnace, a pale beast on six legs with a round mouth full of teeth, standing over pools of lava.">
+  <div>
+    <h2>The Mother Furnace</h2>
+    <p>Her hot plates shrug off most of what you fire. Pour water on her and they crack. She lives at the bottom, and she
+      knows you are here.</p>
+  </div>
+</section>
+
+<section class="shift" data-rock="slate" data-depth="2400" data-place="Going up">
+  <h2>One expedition</h2>
+  <ol class="sheet">
+    <li><b>Take a contract.</b> Haul ore, pour molten gold, restart dead boilers, or go for the Furnace.</li>
+    <li><b>Dig.</b> A new mountain every time. Drill the ore, or blast, burn, flood or freeze your way to it.</li>
+    <li><b>Fight.</b> The swarm grows by the minute. Every level is a choice of three cards.</li>
+    <li><b>Bring it home.</b> Wake the old gates and jump to the base. What reaches the Vault is yours for good, and builds the next weapon.</li>
+    <li><b>Get out.</b> Finish the job and the Deep wakes. Lava climbs after you. Hold the base until the Ascender is ready.</li>
+    <li><b>Or ring the bell.</b> One more shift, more pay. Die, and all of that pay is gone.</li>
+  </ol>
+</section>
+
+<section class="download" id="download" data-depth="0" data-place="Safe at the base">
+  <img class="home" src="media/home.webp" width="960" height="300" loading="lazy" alt="The miner walks home at dusk, towards the glowing gate and the lit windows of the base.">
+  <div class="inner">
+    <h2>Download</h2>
+    <p>Free and open source, for Linux. Version <span>@VERSION@</span> brings its own Java and needs OpenGL 3.2.</p>
+    <table>
+      <thead><tr><th scope="col">Package</th><th scope="col">Intel and AMD</th><th scope="col">ARM 64</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">AppImage <small>One file. Make it executable and run it.</small></th>
+          <td><a class="button main" href="@FILES@-amd64.AppImage" aria-label="AppImage for Intel and AMD">Get it</a></td>
+          <td><a class="button" href="@FILES@-arm64.AppImage" aria-label="AppImage for ARM 64">Get it</a></td></tr>
+        <tr><th scope="row">Flatpak <small>Adds the game to your menu.</small></th>
+          <td><a class="button" href="@FILES@-amd64.flatpak" aria-label="Flatpak for Intel and AMD">Get it</a></td>
+          <td><a class="button" href="@FILES@-arm64.flatpak" aria-label="Flatpak for ARM 64">Get it</a></td></tr>
+        <tr><th scope="row">tar.gz <small>Unpack it anywhere, run lode-and-ember.</small></th>
+          <td><a class="button" href="@FILES@-amd64.tar.gz" aria-label="tar.gz for Intel and AMD">Get it</a></td>
+          <td><a class="button" href="@FILES@-arm64.tar.gz" aria-label="tar.gz for ARM 64">Get it</a></td></tr>
+      </tbody>
+    </table>
+    <p class="links">
+      <a href="https://github.com/worxbend/lode-and-ember/releases/latest">What is new, and checksums</a>
+      <a href="https://github.com/worxbend/lode-and-ember#install">Help with installing</a>
+      <a href="https://github.com/worxbend/lode-and-ember/issues">Report a problem</a>
+    </p>
+  </div>
+</section>
+</main>
+
+<p class="depth" aria-hidden="true"><b>0 m</b> <span>Surface</span></p>
+</body>
+</html>

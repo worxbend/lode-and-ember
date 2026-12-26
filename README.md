@@ -4,6 +4,8 @@ A pixel-art mining game for Linux. Every cell of the mountain is simulated: sand
 burns, and blastspar takes the tunnel with it. Take a contract, dig down, fill the bag, get home, build the base up, and
 get out before the Deep wakes.
 
+**[Website, with a mountain to dig in](https://worxbend.github.io/lode-and-ember/)** and downloads.
+
 ![Title](docs/images/title.png)
 
 | | |
@@ -108,6 +110,12 @@ The save and the settings are in `~/.local/share/lode-and-ember` (or `$XDG_DATA_
 - `./gradlew slowTest` plays every kind of contract from start to end, among other long tests.
 - `scripts/capture.sh --scenario tier3 --screenshot captures/x.png` takes a picture without opening a window.
 - `scripts/play.py` plays the real game from the command line. See [docs/testing.md](docs/testing.md).
+
+## The website
+
+`site/` is plain HTML, CSS and JavaScript without a build step. The mountain at the top is `site/mountain.js`, a small
+simulation of its own. To look at it, run `python3 -m http.server -d site`. Every change on `main` goes online through
+`.github/workflows/site.yml`, which also fills in the latest release. `scripts/make-webfont.py` makes the web font.
 
 ## Making packages
 

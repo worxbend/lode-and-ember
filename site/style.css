@@ -1,0 +1,127 @@
+/* Colours are the game's own ramps (docs/design/art-audio.md). The font is the game's pixel font: sizes are multiples of 11px. */
+@font-face { font-family: Lode; src: url(media/lode.woff2) format("woff2"); font-display: block; }
+:root {
+  --ink: #07070c; --night: #0d0e16; --panel: #151824;
+  --bone: #ded4bc; --dim: #b8aa9a; --white: #fbf6e2;
+  --brass: #b0762a; --gold: #f6d57c; --flame: #f97a1c; --fire: #d9480f; --teal: #8df0b4;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { background: var(--ink); scroll-behavior: smooth; }
+body {
+  margin: 0; color: var(--bone); font: 22px/33px Lode, ui-monospace, monospace;
+  -webkit-font-smoothing: none; font-smooth: never; overflow-x: hidden;
+}
+h2 { margin: 0; font-size: 66px; line-height: 66px; font-weight: 400; color: var(--gold); text-wrap: balance; text-shadow: 6px 6px 0 var(--ink); }
+p { margin: 0; text-wrap: pretty; }
+b { font-weight: 400; }
+a { color: var(--gold); text-underline-offset: 6px; text-decoration-thickness: 2px; }
+img, video { display: block; image-rendering: pixelated; max-width: 100%; height: auto; }
+:focus-visible { outline: 4px solid var(--teal); outline-offset: 4px; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.skip { position: absolute; left: 16px; top: -99px; z-index: 9; padding: 8px 16px; background: var(--ink); }
+.skip:focus { top: 16px; }
+
+.button, .tools button {
+  display: inline-block; padding: 9px 20px 11px; border: 2px solid var(--brass); background: var(--panel); color: var(--white);
+  font: inherit; line-height: 24px; text-decoration: none; cursor: pointer; white-space: nowrap; box-shadow: 0 0 0 2px var(--ink);
+}
+.button:hover, .tools button:hover { border-color: var(--gold); color: var(--gold); }
+.button:active, .tools button:active { translate: 0 2px; }
+.button.main { background: #9c2a14; border-color: #ffb340; }
+.button.main:hover { background: var(--fire); color: var(--white); }
+
+/* The mountain */
+.mountain { position: relative; height: 100vh; height: 100svh; min-height: 620px; overflow: hidden; background: #3a3358; }
+.mountain canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; cursor: crosshair; touch-action: pan-y; user-select: none; }
+.pitch { position: absolute; left: 0; right: 0; top: 36%; display: grid; justify-items: center; gap: 22px; padding: 0 20px; text-align: center; pointer-events: none; }
+.pitch p:first-child { padding: 5px 14px 7px; background: rgb(7 7 12 / .72); color: var(--white); }
+.pitch a { pointer-events: auto; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.bench { position: absolute; left: 24px; right: 24px; bottom: 24px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 12px 24px; pointer-events: none; }
+.bench[hidden] { display: none; }
+.say { justify-self: start; padding: 3px 12px 5px; background: rgb(7 7 12 / .72); color: var(--white); text-align: center; }
+.tools { grid-column: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; pointer-events: auto; }
+.tools button { padding: 7px 14px 9px; border-color: #4a2a16; background: rgb(13 14 22 / .9); }
+.tools button[aria-pressed="true"] { border-color: var(--flame); color: var(--gold); }
+.bag { justify-self: end; display: flex; justify-content: space-between; gap: 32px; min-width: 200px; padding: 5px 12px 7px; border: 2px solid var(--brass); background: rgb(13 14 22 / .9); color: var(--dim); font-variant-numeric: tabular-nums; }
+.bag b { color: var(--white); }
+
+/* Rock */
+section { position: relative; padding: 132px max(24px, calc(50vw - 680px)); background-color: var(--deep, var(--ink)); background-image: var(--rock); background-size: 384px; image-rendering: pixelated; }
+.seam { position: absolute; left: 0; bottom: 100%; width: 100%; height: 48px; translate: 0 2px; image-rendering: pixelated; pointer-events: none; }
+
+.lead { max-width: 820px; margin-bottom: 66px; }
+.lead p { margin-top: 26px; }
+figure { margin: 0 0 44px; display: grid; grid-template-columns: minmax(0, 720px) minmax(0, 1fr); gap: 12px 36px; align-items: center; }
+figure video { width: 100%; box-shadow: 0 0 0 4px var(--ink); }
+figcaption b, .turn b { display: block; color: var(--flame); }
+figure:last-child { margin-bottom: 0; }
+
+.layer { display: grid; grid-template-columns: minmax(0, 960px) minmax(300px, 1fr); gap: 44px; align-items: center; }
+.layer video { width: 100%; box-shadow: 0 0 0 4px var(--ink); }
+.layer p { margin-top: 26px; }
+.flip { grid-template-columns: minmax(300px, 1fr) minmax(0, 960px); }
+.flip video { order: 2; }
+
+.furnace { padding: 0; background: var(--ink); }
+.furnace img { width: 100%; }
+.furnace > div { position: absolute; left: max(24px, calc(50vw - 680px)); top: 88px; max-width: 560px; }
+.furnace p { margin-top: 22px; padding: 8px 14px 10px; background: rgb(7 7 12 / .72); color: var(--white); }
+
+/* The contract sheet, as on the game's summary */
+.shift h2 { text-align: center; }
+.sheet { max-width: 900px; margin: 55px auto 0; padding: 30px 40px; list-style: none; counter-reset: n; background: #ded4bc; color: #2b1d24; box-shadow: 0 0 0 2px #877a78, 8px 8px 0 var(--ink); }
+.sheet li { counter-increment: n; position: relative; padding: 16px 0 18px 55px; }
+.sheet li + li { border-top: 2px solid #b8aa9a; }
+.sheet li::before { content: counter(n); position: absolute; left: 0; top: 16px; width: 33px; text-align: center; color: #9c2a14; }
+.sheet b { color: #9c2a14; }
+
+.download { padding: 0; background: #120b0d; }
+.home { width: 100%; }
+.inner { padding: 66px 24px 176px; max-width: 948px; margin: 0 auto; }
+.inner > p { margin-top: 22px; }
+table { width: 100%; margin: 44px 0; border-collapse: collapse; }
+th { font-weight: 400; text-align: left; }
+thead th { color: var(--dim); padding-bottom: 11px; }
+tbody tr { border-top: 2px solid #4a2a16; }
+tbody th, td { padding: 18px 20px 18px 0; }
+tbody th { color: var(--white); }
+td:last-child, th:last-child { padding-right: 0; width: 1%; white-space: nowrap; }
+td:nth-child(2), thead th:nth-child(2) { width: 1%; white-space: nowrap; padding-right: 44px; }
+small { display: block; font-size: inherit; color: var(--dim); }
+.links { display: flex; flex-wrap: wrap; gap: 11px 36px; }
+
+.depth { position: fixed; right: 24px; top: 24px; z-index: 5; padding: 5px 12px 7px; border: 2px solid var(--brass); background: rgb(13 14 22 / .9); color: var(--dim); text-align: right; pointer-events: none; }
+.depth b { color: #86cfd0; margin-right: 12px; }
+
+@media (max-width: 1100px) {
+  .layer, .flip { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  .flip video { order: 0; }
+  .furnace > div { position: static; max-width: none; padding: 44px 24px 88px; }
+  .furnace p { padding: 0; background: none; }
+}
+@media (max-width: 800px) {
+  h2 { font-size: 44px; line-height: 44px; text-shadow: 4px 4px 0 var(--ink); }
+  section { padding: 88px 20px; }
+  figure { grid-template-columns: minmax(0, 1fr); }
+  .bench { inset: 12px; grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; }
+  .say { justify-self: center; grid-row: 2; }
+  .tools { grid-column: 1; gap: 6px; }
+  .tools button { padding: 7px 11px 9px; }
+  .bag { justify-self: end; grid-row: 1; }
+  .pitch { top: 31%; }
+  .sheet { padding: 14px 18px; }
+  .sheet li { padding-left: 36px; }
+  .sheet li::before { width: 22px; }
+  .depth { display: none; }
+  .furnace img, .home { height: 280px; object-fit: cover; object-position: 62% 50%; }
+  .inner { padding: 44px 20px 132px; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 18px 0; }
+  tbody th { grid-column: 1 / -1; padding: 0; }
+  td, td:nth-child(2), td:last-child { width: auto; padding: 0; white-space: normal; }
+  td::before { content: "ARM 64"; display: block; color: var(--dim); }
+  td:nth-child(2)::before { content: "Intel and AMD"; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

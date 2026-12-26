@@ -14,7 +14,7 @@
    pushes the tag `v0.2.0` only when CI passed.
 3. **GitHub does the rest** (`.github/workflows/release.yml`): all tests including the slow ones, packages for amd64 and
    arm64, a trial start of every package on a machine of its kind, and then the release page, with the changelog section
-   and `SHA256SUMS`. If anything fails, nothing is published.
+   and `SHA256SUMS`. Then the website is told to offer the new version. If anything fails, nothing is published.
 
 ## Numbers
 
