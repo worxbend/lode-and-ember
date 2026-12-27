@@ -201,14 +201,16 @@ class GunSignsTest {
         look(h, PlayerInput.LOAD, 1);
         look(h, 0, 60);
         assertTrue(learned.contains("hint.pocket"));
+        look(h, PlayerInput.FIRE, 2);
+        carry("res.coal", 8);
+        look(h, PlayerInput.LOAD, 1);
+        look(h, 0, 16);
+        assertTrue(run.player().weapons().getFirst().choosing());
+        assertFalse(String.valueOf(h.current()).startsWith("Empty?"), "loading on purpose is no empty gun");
+        look(h, 0, 120);
         for (int i = 0; i < 2; i++) {
             run.player().selectWeapon(1);
             look(h, 0, 16);
-            look(h, PlayerInput.FIRE, 2);
-            look(h, PlayerInput.LOAD, 1);
-            look(h, 0, 16);
-            assertFalse(String.valueOf(h.current()).startsWith("Empty?"), "loading on purpose is no empty gun");
-            look(h, 0, 120);
             for (int t = 0; t < 600 && run.player().weapons().get(1).ammo() > 0; t++) {
                 look(h, PlayerInput.FIRE, 1);
             }
