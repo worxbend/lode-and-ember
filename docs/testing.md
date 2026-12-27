@@ -20,6 +20,10 @@ real graphics card; without them it falls back to `Xvfb` and software drawing (`
 the window to a person. Everything runs on 4 cores at low priority (`LODE_LIMIT`), and the game closes itself after 15
 minutes without orders. Always `stop` a session you started.
 
+`scripts/readme-picture.sh` makes the moving picture at the top of the README (`docs/images/dig.gif`) from the scenario `readme`, a
+prepared cave and a script of keys:
+twenty seconds of work for the machine, 7.6 seconds of play, one blast. Look at it before committing it, and keep it below 2.5 MB.
+
 ## Playing
 
     scripts/play.py -s NAME start --scenario tier1 --seed 3

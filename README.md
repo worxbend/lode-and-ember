@@ -4,6 +4,8 @@ A pixel-art mining game for Linux. Every cell of the mountain is simulated: sand
 burns, and blastspar takes the tunnel with it. Take a contract, dig down, fill the bag, get home, build the base up, and
 get out before the Deep wakes.
 
+![A prospector drills gold out of a wall, sets fire to a coal seam under more of it, and the gold melts. Then the fire reaches a vein of blastspar: it blows a hole in the ledge, and the molten gold runs into the lake below](docs/images/dig.gif)
+
 **[Website, with a mountain to dig in](https://worxbend.github.io/lode-and-ember/)** and downloads.
 
 ![Title](docs/images/title.png)
@@ -85,6 +87,9 @@ The tar.gz and the AppImage need glibc: 2.17 or newer on amd64, 2.34 or newer (U
 save in `~/.local/share/lode-and-ember`. The Flatpak saves in `~/.var/app/io.worxbend.LodeAndEmber/data/lode-and-ember`,
 so the two do not share progress.
 
+Something is broken? [Tell us](https://github.com/worxbend/lode-and-ember/issues), with the version from the corner of the title. If
+the game stopped by itself, it says where it left a file with details; attach that.
+
 ## Build and run
 
 Needs Linux on amd64 or arm64, a graphics card with OpenGL, and a Java 25 JDK. Gradle comes with the repository.
@@ -100,6 +105,8 @@ The save and the settings are in `~/.local/share/lode-and-ember` (or `$XDG_DATA_
 
 ## For developers
 
+Start with [CONTRIBUTING.md](CONTRIBUTING.md); [the map of the code](docs/design/modules.md) says what is where.
+
 | Folder | |
 |---|---|
 | `core` | the whole simulation, without graphics and without dependencies; the same seed and keys give the same run |
@@ -107,7 +114,8 @@ The save and the settings are in `~/.local/share/lode-and-ember` (or `$XDG_DATA_
 | `desktop` | window, launcher, capture and remote control |
 
 - `scripts/check.sh` runs the checks: tests, architecture rules, two captures.
-- `./gradlew slowTest` plays every kind of contract from start to end, among other long tests.
+- `./gradlew slowTest` plays every kind of contract from start to end, among other long tests. GitHub does it for every push
+  to `main`.
 - `scripts/capture.sh --scenario tier3 --screenshot captures/x.png` takes a picture without opening a window.
 - `scripts/play.py` plays the real game from the command line. See [docs/testing.md](docs/testing.md).
 
@@ -134,4 +142,4 @@ arm64 machine, with software drawing and no sound device, and publishes them. Se
 [MIT](LICENSE). The libraries inside the packages have their own: see [THIRD-PARTY.txt](packaging/THIRD-PARTY.txt).
 
 Design: [game](docs/design/game-design.md), [engine](docs/design/engine.md), [art and sound](docs/design/art-audio.md),
-[modules](docs/design/modules.md).
+[map of the code](docs/design/modules.md).
