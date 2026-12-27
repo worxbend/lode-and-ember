@@ -21,9 +21,9 @@ final class Tasks {
     /** How far away a cache may be, and an enemy to count as a fight. */
     private static final int CACHE = 600;
     private static final int FIGHT = 200;
-    /** Below this layer there is hardly any coal. */
-    private static final int COAL = 2;
-    /** From tier 3 on none is drawn so close above the end of the coal, and one without a piece ends after so long below it. */
+    /** Below this layer coal is rare. */
+    private static final int COAL = 1;
+    /** In deeper contracts none is drawn so close above the end of the coal, and one ends after so long below it without a further piece. */
     private static final int COAL_LEFT = 300;
     private static final int COAL_PATIENCE = 45 * 60;
     /** Ticks between looks at whether a task still makes sense. */
@@ -37,7 +37,7 @@ final class Tasks {
         /** Where the player stood when it came. */
         float from;
         boolean finished;
-        /** Ticks spent below the coal with a coal task. */
+        /** Ticks spent below the coal with a coal task since the last piece. */
         int deep;
     }
 
@@ -63,7 +63,11 @@ final class Tasks {
         events.on(GameEvent.PickedUp.class, p -> {
             if (!p.resourceId().equals(LootSystem.GLIMMER)) {
                 count("task.ore", p.units());
-                count("task.coal", p.resourceId().equals("res.coal") ? p.units() : 0);
+                Slot coal = slot("task.coal");
+                if (coal != null && p.resourceId().equals("res.coal")) {
+                    coal.done += p.units();
+                    coal.deep = 0;
+                }
             }
         });
         events.on(GameEvent.EnemyKilled.class, _ -> count("task.kills", 1));
@@ -137,7 +141,7 @@ final class Tasks {
             Body b = run.player().body();
             run.loot().drop(LootSystem.GLIMMER, TaskTypes.pay(run.spec().tier()), b.centerX(), b.footY() - 4);
             run.events().cue("sfx.task_done", b.centerX(), b.centerY());
-        } else if (look && (!fits(s.type, 2) || s.deep > COAL_PATIENCE && s.done == 0)) {
+        } else if (look && (!fits(s.type, 2) || s.deep > COAL_PATIENCE)) {
             s.type = null;
             s.wait = WAIT;
             // It could not be finished, so it does not count as one of the run's few.

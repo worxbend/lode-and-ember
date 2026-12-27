@@ -79,7 +79,23 @@ seeds 181 to 184, never used before. Compare with this one.
 Frame work with `live 8`, version 0.1.0 against this one, two runs each on the same four cores: medians 6 to 8 ms and p95 8 to 9.5 ms
 in `tier2`, `swarm` and `siege` for both; no measurable difference.
 
+After scouts, mixed waves and faster lulls (tiers 2 and 3), the bot, no aid, the code before in brackets. Few runs, on a crowded machine:
+
+- Tier 3 haul, seeds 641 to 644 (fresh): 4 of 4 (4 of 4); damage taken 70, 146, 275, 286 (47, 159, 284, 280), 131, 121, 166 and 112
+  kills (107, 134, 158, 96). So the pressure hardly rose for the bot: it digs for two to three minutes, which is one or two waves.
+- Tier 3 boilers, seeds 641 and 643: 1 of 2 (2 of 2). Tier 2 haul, seeds 601 to 604, before lulls got faster: 3 of 4 (4 of 4).
+- The code before, seeds 601 to 606: first contract 6 of 6; tier 2 haul, boilers and crucible 18 of 18; tier 3 haul 6 of 6, boilers 4
+  of 6. Seeds 641 to 644: tier 2 haul 4 of 4. Whether tier 3 is soft for a person is still open.
+
+- Queen, seed 602: won after 13.6 minutes (11.8), dead 50 seconds after she woke. Seed 181: she woke at 5.7 and was dead at 10.6;
+  the bot was away for two and a half minutes of that, 400 px off, where she mends (from 74 to 88%). Half the run is the bot
+  gathering ore before it dares. With cracks of 7 points and full mending, seeds 181, 183 and 184 took 17.0, 12.7 and 15.0
+  minutes, and 182 was cut off after a quarter of an hour of computing.
+
 ### Lessons from the bench
+
+- When steps run without drawing, whatever is timed in `draw` stands still: a plate that hung at the edge of every picture
+  was only ever drawn in its first frame. Count time in `tick`.
 
 - Judge on worlds that were not used for tuning. Seeds 31 to 34 gave 4 of 4 while fresh ones gave 2 of 6.
 - Look at the end of failed runs (sixth argument of `MinerBench`) before changing numbers. The wall in tier 2 was acid that

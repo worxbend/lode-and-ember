@@ -200,6 +200,9 @@ final class SoundTable {
         once("steam_burst", FIGHT, 3, 0.45, s -> s.noise(0.5, hit(0.004, 0.42)).filter(Pass.HIGH, sweep(1400, 3600, 0.4), 0.8)
                 .add(s.sine(0.16, 95, hit(0.001, 0.13)), 0.8));
         once("quarry", FIGHT, 2, 0.5, s -> collapse(s).speed(1.7).add(chip(s).speed(0.5), 0.8));
+        // Two thin cries, the second higher: not to be taken for a horn or for the squeal of a glutton.
+        once("scout_call", URGENT, 1, 0.65, s -> s.osc(SAW, 0.24, sweep(620, 980, 0.2), swell(0.02, 0.14, 0.08)).band(1500, 2)
+                .add(s.osc(SAW, 0.42, sweep(820, 1500, 0.35), swell(0.02, 0.26, 0.14)).band(1900, 2), 1, 0.26).drive(1.6).reverb(0.3, 0.7));
         once("borer_rumble", URGENT, 1, 0.65, s -> s.noise(0.85, swell(0.1, 0.55, 0.2)).low(140).gain(1.5)
                 .shape(gate(flat(17))).drive(2));
         once("borer_lunge", FIGHT, 2, 0.5, s -> s.osc(SAW, 0.28, sweep(70, 210, 0.15), hit(0.01, 0.25)).low(1200).drive(2));

@@ -48,15 +48,9 @@ final class FeatPlate {
         return true;
     }
 
-    /**
-     * @param tick of the interface
-     * @param hold something larger is being said
-     * @param bottom where it may reach down to
-     * @param taken texts it must stay above: middle x and y, half width, half height
-     */
-    void draw(Canvas c, Profile profile, long tick, boolean hold, int bottom, List<float[]> taken) {
+    /** Once per tick, drawn or not, so that its time never stands still. While something larger is being said the next one waits. */
+    void tick(long tick, boolean hold) {
         advance(tick, hold, STAY);
-        paint(c, profile, tick, bottom, taken);
     }
 
     /**
@@ -98,7 +92,12 @@ final class FeatPlate {
         }
     }
 
-    /** Draws the one that is shown, if any. */
+    /**
+     * Draws the one that is shown, if any.
+     *
+     * @param bottom where it may reach down to
+     * @param taken texts it must stay above: middle x and y, half width, half height
+     */
     void paint(Canvas c, Profile profile, long tick, int bottom, List<float[]> taken) {
         if (shown == null) {
             return;
