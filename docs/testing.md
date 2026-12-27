@@ -82,9 +82,11 @@ After the fair escape (lava 4 px/s close by and 2 at the heels, fast only from 4
   a flight at 40% of its tank and tries the same open shaft for 40 s. Two won with the lava touching their feet (-7 and -35 px).
 - `ClimbBench`, 36 climbs of 900 px on foot, nobody fighting, seeds 811 to 814 of tiers 2 to 4: starting tank 8.0 to 33.4 px/s, less the 15% that three
   shards take 9.5 to 28.2, Heavy ore with a full bag 3.9 to 22.6. The two climbs below 8 are the bot in one shaft of tier 2.
-- Tier 3, fresh seeds 821 to 828: haul 8 of 8, boilers 6 of 8. The four after 824 had the last rules of the lava, the four before nearly the same.
-- Queen, seeds 181, 602 and the fresh 901 to 903: 5 of 5, whole runs of 6.6 to 16.0 minutes. The fights themselves took under 3 minutes (602) and
-  under 5 (181); the rest is gathering ore and the way home.
+- Tier 3, fresh seeds: haul 821 to 828 8 of 8, boilers 821 to 830 7 of 10, haul with Heavy ore 829 and 830 2 of 2. The rules at the lava's heels and
+  the queen's cracks changed a little on the way, so not all of these runs had exactly the last numbers.
+- Queen with the last rules, seeds 181, 602 and the fresh 904 and 905: 3 of 4, she was dead 9.7, 12.2 and 14.0 minutes after the start of the run,
+  most of which is gathering ore: the fights that were looked at took 3 (602) and 5 minutes (181). Seed 904 was lost after 4.6 minutes, before the
+  surge. Seeds 901 to 903, shortly before: 3 of 3.
 - A vent in the test yard: with the siphon 8 s before, now 67 s, no quicker than standing beside it.
 - Haul T3 seed 714, a bot lost for 21 minutes: it stood 200 px from a gate that had power, on ground that had been blown away around the gate's
   plinth. The rim beside it is level with the gate and the floor 160 px below, less than a tank lifts: no trap for a person, who can also place a platform or
