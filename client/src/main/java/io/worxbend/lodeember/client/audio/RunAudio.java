@@ -187,6 +187,9 @@ public final class RunAudio {
             case "sfx.glutton_chew" -> "Something chews";
             case "sfx.blastspar_fizz" -> "Blastspar fizzes";
             case "sfx.boss_inhale" -> "The Furnace breathes in";
+            case "sfx.vent_breath" -> "A vent breathes";
+            case "sfx.vent_swell" -> "A vent swells: ticks";
+            case "sfx.vent_choked" -> "A vent goes out";
             case "sfx.coat_tar" -> "Tar splashes";
             case "sfx.coat_rime" -> "Ice bursts, its cold slows";
             case "sfx.coat_crack" -> "A crust breaks";
@@ -197,7 +200,7 @@ public final class RunAudio {
             Body b = run.player().body();
             float dx = c.x() - b.centerX();
             float dy = c.y() - b.centerY();
-            if (dx * dx + dy * dy < EARSHOT * EARSHOT && (!id.startsWith("sfx.coat_") || explained.add(id))) {
+            if (dx * dx + dy * dy < EARSHOT * EARSHOT && (!id.startsWith("sfx.coat_") && !id.equals("sfx.vent_breath") || explained.add(id))) {
                 captions.say(means, dx, dy);
             }
         }

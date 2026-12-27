@@ -147,6 +147,8 @@ public final class LayeredWorldGen implements WorldGen {
             progress.accept(0.8);
 
             Inspector found = repair(links, veins, spec);
+            // Loose material beside water was turned to rock on the way here. This sand has a collar and stays.
+            plan.rooms(Room.Kind.PLUG).forEach(builder::build);
             // Everything was placed at rest, so the world starts asleep.
             world.sleepAll();
             places(found, veins, Rng.of(seed, "gen.caps"));
@@ -260,7 +262,8 @@ public final class LayeredWorldGen implements WorldGen {
             java.util.Arrays.fill(from, -2);
             int[] queue = new int[from.length];
             int n = 0;
-            int start = r.kind() == Room.Kind.WORKS ? grid.entry(r) : grid.node(r.kind() == Room.Kind.ARENA ? Builder.door(r).x() : r.x(),
+            boolean door = r.kind() == Room.Kind.WORKS || r.kind() == Room.Kind.VENT;
+            int start = door ? grid.entry(r) : grid.node(r.kind() == Room.Kind.ARENA ? Builder.door(r).x() : r.x(),
                     r.kind() == Room.Kind.ARENA ? Builder.door(r).y() - 14 : r.y() - 20);
             queue[n++] = start;
             from[start] = -1;
@@ -350,7 +353,8 @@ public final class LayeredWorldGen implements WorldGen {
                     case ARENA -> Place.Type.BOSS_ARENA;
                     case POCKET -> Place.Type.WATER_POCKET;
                     case LANDING -> Place.Type.LANDING;
-                    case LAKE, DOME, FORK, WORKS -> null;
+                    case VENT -> Place.Type.VENT;
+                    case LAKE, DOME, FORK, WORKS, BASIN, PLUG -> null;
                 };
                 if (type != null) {
                     places.add(new Place(type, r.ref(), r.tier(), r.x(), r.y(), r.w(), r.h()));

@@ -266,6 +266,13 @@ final class Effects {
                 burst(STEAM, c.x(), c.y(), 22, 110, 34);
                 rings.add(new Ring(c.x(), c.y(), 24, Palette.BONE, now, 10));
             }
+            case "vfx.vent_choked" -> {
+                for (int side = -1; side <= 1; side++) {
+                    burst(STEAM, c.x() + side * 26, c.y() - 4, 34, 120, 80);
+                }
+                rings.add(new Ring(c.x(), c.y(), 52, Palette.BONE, now, 18));
+            }
+            case "vfx.vent_spit" -> burst(CINDER, c.x(), c.y(), 24, 110, 34);
             case "vfx.frost" -> burst(FROST, c.x(), c.y(), 16, 80, 26);
             case "vfx.chain" -> {
                 rings.add(new Ring(c.x(), c.y(), 22, Palette.BRASS, now, 12));

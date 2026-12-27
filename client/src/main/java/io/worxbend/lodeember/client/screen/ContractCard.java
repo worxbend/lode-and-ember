@@ -51,6 +51,7 @@ final class ContractCard implements Disposable {
             case "msn.haul" -> "Bring together " + spec.target() + " " + name(spec.resourceId());
             case "msn.crucible" -> "Fill the crucible with " + spec.target() + " cells of gold. Molten pays up to half more";
             case "msn.boilers" -> "Restart " + spec.target() + " boilers with coal and water";
+            case "msn.vents" -> "Put out " + spec.target() + " bowls of lava: drown, freeze or drain them";
             default -> ContractTypes.ALL.get(spec.contractId()).about();
         };
     }
@@ -66,6 +67,7 @@ final class ContractCard implements Disposable {
             case "msn.haul" -> spec.target() + " " + name(spec.resourceId());
             case "msn.crucible" -> spec.target() + " molten gold";
             case "msn.boilers" -> spec.target() + " boilers";
+            case "msn.vents" -> spec.target() + " lava vents";
             default -> "Kill her";
         };
     }
@@ -80,6 +82,7 @@ final class ContractCard implements Disposable {
             case "msn.haul" -> "Digging";
             case "msn.crucible" -> "Pouring";
             case "msn.boilers" -> "Defence";
+            case "msn.vents" -> "Plumbing";
             default -> "Boss";
         };
     }

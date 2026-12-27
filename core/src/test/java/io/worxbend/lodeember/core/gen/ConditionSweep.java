@@ -10,7 +10,7 @@ import io.worxbend.lodeember.core.meta.Conditions;
  * not part of the checks. Arguments: first seed, count, and the conditions to try if not all of them.
  */
 final class ConditionSweep {
-    private static final String[] CONTRACTS = {"msn.haul", "msn.boilers", "msn.crucible"};
+    private static final String[] CONTRACTS = {"msn.haul", "msn.boilers", "msn.crucible", "msn.vents"};
 
     private ConditionSweep() {}
 
@@ -31,7 +31,7 @@ final class ConditionSweep {
         int broken = 0;
         long[] cells = new long[4];
         for (int seed = from; seed < from + count; seed++) {
-            String contract = CONTRACTS[seed % (tier == 1 ? 2 : 3)];
+            String contract = CONTRACTS[seed % (tier == 1 ? 2 : CONTRACTS.length)];
             RunSpec spec = WorldPicture.spec(seed, contract, tier).withCondition(id);
             try {
                 WorldGen.Result made = new LayeredWorldGen().generate(spec, _ -> {});

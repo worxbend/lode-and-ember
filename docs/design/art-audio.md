@@ -364,9 +364,9 @@ Coordinates are on the 480x270 canvas, origin top left. **Panel style**: INK 0 o
 | Level | 5, 29 | "Lv 7" |
 | Kills in a row | 5, 42, 42, 13 | from 5 kills: "5 in a row" (large text "x5") and a bar with the time left for the next; what is below moves down. Gone without a word when the chain ends |
 | Air, status effects | 5, 41, 90, 9 | only while relevant: icon and shrinking bar |
-| Contract | 329, 6, 146, 33 | name, count, bar, "Wave in 0:42", "Wave" or, while the director is off, "Quiet for now"; depth. Directly below it the current step (guide panel, or task line: 10 s after a change, for The Pour and Cold Boilers always), then the side job, then one or two short tasks |
+| Contract | 329, 6, 146, 33 | name, count, bar, "Wave in 0:42", "Wave" or, while the director is off, "Quiet for now"; depth. Directly below it the current step (guide panel, or task line: 10 s after a change, for The Pour, Cold Boilers and Choke the Vents always), then the side job, then one or two short tasks |
 | News | 118 to 322, y 6, on a dark strip | at most 2 lines, warnings first (`Notices`); large text: at the left, below the vitals. Waits while a banner is up |
-| Task arrows | screen edge | at most 2, on a dark plate: the nearest with icon and distance, the next one small and dim without a number. Cold Boilers adds "2 left" |
+| Task arrows | screen edge | at most 2, on a dark plate: the nearest with icon and distance, the next one small and dim without a number. Cold Boilers and Choke the Vents add "2 left" |
 | Gate compass | screen edge | teal arrow and distance, only with a bag 60% full, below half health or once the Deep is awake |
 | Tool slots | 5, 241, 106, 24 | weapon 1, weapon 2, drill (RMB), utility (F) with charges. Reload sweeps across the slot |
 | Bag | 339, 250, 136, 15 | top 3 ores, total / capacity. At 70% the total turns EMBER 5; full pulses and says "Bag full" |
@@ -504,6 +504,7 @@ No information is carried by colour alone. Even with flash reduction off, no ful
 | `sfx.coat_tar` / `_rime` / `_crack` / `_gas` | squelch at 0.62 LP900 / shatter at 1.25 + N HP3500 / clank at 0.7 + chip at 0.6 / N BP(1300,2) e(.02,.38). Each has a caption the first time |
 | `sfx.steam_burst`, `sfx.quarry` | N HP(1400>3600/.4) + sine 95 / collapse at 1.7 + chip at 0.5 |
 | `sfx.skitter_run` / `_bite` / `_die` | 6 clicks N BP(3000,8) e(.0005,.008) / N BP(1200,3) e(.001,.04) / N LP(1800>300/.1) squelch |
+| `sfx.vent_breath` / `_swell` / `_choked` | N LP 160>420, slow swell + O(sine 46), 2.4 s, caption the first time / the same drawn in: N BP 180>1500 + sine 58, 1.5 s, caption / N HP 900>3800 falling 1.8 s + collapse, caption |
 | `sfx.borer_rumble` / `_lunge` | N LP(140) x1.5 with 17 Hz gate, .7 s telegraph / O(saw 70>210/.15) LP(1200) |
 | `sfx.tick_fuse` | O(square 700>1500/.5) gated at 12>30 Hz |
 | `sfx.gasbag_leak` / `_pop` | N BP(900,2) e(.05,.5) / N LP(2500>200/.15) + O(sine 90) |

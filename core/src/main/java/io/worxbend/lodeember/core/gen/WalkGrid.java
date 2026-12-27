@@ -101,8 +101,12 @@ final class WalkGrid {
     /** Where one stands on entering a room. */
     int entry(Room r) {
         // Beside the vessel, on the plinth, or in the middle.
-        return r.kind() == Room.Kind.WORKS ? openNode(Works.door(r), Works.floor(r) - 9)
-                : openNode(r.kind() == Room.Kind.CRUCIBLE ? r.x() + 44 : r.x(), r.y() - 9);
+        return switch (r.kind()) {
+            case WORKS -> openNode(Works.door(r), Works.floor(r) - 9);
+            case CRUCIBLE -> openNode(r.x() + 44, r.y() - 9);
+            case VENT -> openNode(r.x() + Plan.VENT_LEDGE, r.y() - 9);
+            default -> openNode(r.x(), r.y() - 9);
+        };
     }
 
     /**

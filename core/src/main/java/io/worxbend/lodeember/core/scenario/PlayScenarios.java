@@ -18,6 +18,7 @@ final class PlayScenarios {
         }
         all.add(contract("play_boilers", "msn.boilers", 1, null));
         all.add(contract("play_crucible", "msn.crucible", 2, null));
+        all.add(contract("play_vents", "msn.vents", 2, null));
         all.add(contract("play_queen", "msn.queen", 4, null));
     }
 
@@ -45,6 +46,7 @@ final class PlayScenarios {
             case "msn.first" -> RunSpec.first(1);
             case "msn.crucible" -> new RunSpec(1, contract, tier, "res.gold", ContractTypes.crucibleCells(tier), 1, false);
             case "msn.boilers" -> new RunSpec(1, contract, tier, "res.coal", 3, 1, false);
+            case "msn.vents" -> new RunSpec(1, contract, tier, "mat.lava", 3, 1, false);
             case "msn.queen" -> new RunSpec(1, contract, tier, "res.heartstone", 1, 1, false);
             default -> {
                 ContractTypes.Quota q = ContractTypes.quotas(tier).stream()

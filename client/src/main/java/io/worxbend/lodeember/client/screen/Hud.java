@@ -53,7 +53,7 @@ final class Hud {
     static final int POINTER_H = 30;
     private static final int THREAT = 14;
     /** Contracts whose task line changes as they go on, so it stays. */
-    private static final Set<String> LONG_TASKS = Set.of("msn.boilers", "msn.crucible");
+    private static final Set<String> LONG_TASKS = Set.of("msn.boilers", "msn.crucible", "msn.vents");
     /** Ticks after which a step of the guide folds away where the interface is large. */
     private static final int FOLD = 360;
     private static final float FULL_BAG = 0.6f;
@@ -933,7 +933,7 @@ final class Hud {
     /** "2 left" where the same has to be done in several places. */
     private String remaining() {
         int left = run.mission().target() - run.mission().done();
-        return run.spec().contractId().equals("msn.boilers") && left > 1 ? left + " left" : null;
+        return Set.of("msn.boilers", "msn.vents").contains(run.spec().contractId()) && left > 1 ? left + " left" : null;
     }
 
     /** Before the Deep wakes the nearest gate of this layer that is or can be powered, after that any that can still be cranked. */

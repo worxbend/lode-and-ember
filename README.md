@@ -26,8 +26,9 @@ explains the job, staying alive, ores, creatures, contracts, tools and the keys.
 
 ## An expedition
 
-1. **Pick a contract**: bring together a quota of ore, fill a crucible with molten gold, restart three boilers, or quench
-   the Mother Furnace at the bottom. Later ones may have a **condition**: more gas, richer veins, a broken gate network.
+1. **Pick a contract**: bring together a quota of ore, fill a crucible with molten gold, restart three boilers, choke
+   three vents of lava, or quench the Mother Furnace at the bottom. Later ones may have a
+   **condition**: more gas, richer veins, a broken gate network.
 2. **Dig.** The mountain is new every time: four layers, each more reactive than the last, and each with a second face
    that turns up now and then: loose sandstone, gas-filled works, drowned halls, glass. Drill the ore, or blast, burn,
    flood or freeze your way to it. A post with a picture marks a **short way** past the long dry one: quicker, with good

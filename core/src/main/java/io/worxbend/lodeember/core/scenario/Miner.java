@@ -66,6 +66,11 @@ final class Miner implements Scenario.Script {
     private boolean sucking;
     private boolean pouring;
     private boolean cooling;
+    /** The vent it is at, while it looks for water. */
+    private Prop bowl;
+    private int ventId;
+    private float ventLeft;
+    private long ventSince;
     private GateView exit;
     private long exitAt;
     /** Places that gave nothing for a long time. */
@@ -141,6 +146,7 @@ final class Miner implements Scenario.Script {
             over = 0;
             exitAt = 0;
             exit = null;
+            ventId = 0;
         }
         now = tick;
         buttons = 0;
@@ -187,6 +193,7 @@ final class Miner implements Scenario.Script {
             case "msn.haul" -> collect(run.spec().resourceId());
             case "msn.crucible" -> pour();
             case "msn.boilers" -> boil();
+            case "msn.vents" -> choke();
             default -> huntTheQueen();
         }
     }
@@ -341,7 +348,8 @@ final class Miner implements Scenario.Script {
         for (int dy = -reach; dy <= reach; dy += 2) {
             for (int dx = -reach; dx <= reach; dx += 2) {
                 float d = (float) Math.sqrt(dx * dx + dy * dy) + (dy < -20 ? 30 : 0);
-                if (d < least && wanted.test(world.mat(cx + dx, cy + dy)) && !shunned(cx + dx, cy + dy)) {
+                if (d < least && wanted.test(world.mat(cx + dx, cy + dy)) && !shunned(cx + dx, cy + dy)
+                        && !inBowl(cx + dx, cy + dy)) {
                     least = d;
                     best = new int[] {cx + dx, cy + dy};
                 }
@@ -419,7 +427,7 @@ final class Miner implements Scenario.Script {
         }
         PlayerView p = run.player();
         if (asks.startsWith("Needs water") && "tool.siphon".equals(p.utility())) {
-            fetchWater(next);
+            fetchWater(next.x() - 34, next.y(), next.x(), next.y() - 30);
             return;
         }
         holdX = next.state().equals("work") ? next.x() : 0;
@@ -432,13 +440,47 @@ final class Miner implements Scenario.Script {
         return Integer.parseInt(prompt.replaceAll("\\D", ""));
     }
 
-    private void fetchWater(Prop boiler) {
+    /** Water into the nearest vent, whatever is at hand; without any it waits beside the bowl for the air to do it. */
+    private void choke() {
+        Prop next = null;
+        for (Prop p : run.props()) {
+            if (p.type().equals("prop.vent") && !"open".equals(p.state()) && (next == null || far(p.x(), p.y()) < far(next.x(), next.y()))) {
+                next = p;
+            }
+        }
+        if (next == null) {
+            return;
+        }
+        int side = me().centerX() < next.x() ? -1 : 1;
+        if (next.value01() < ventLeft - 0.05f || next.id() != ventId) {
+            ventId = next.id();
+            ventLeft = next.value01();
+            ventSince = now;
+        }
+        if (now - ventSince > 60 * 25) {
+            // The water it knows of is out of reach: a minute beside the bowl does it as well.
+            go(next.x() + side * 64, next.y(), 8);
+            ventSince = now - ventSince > 60 * 85 ? now : ventSince;
+            return;
+        }
+        bowl = next;
+        fetchWater(next.x() + side * 64, next.y(), next.x(), next.y() - 20);
+        bowl = null;
+    }
+
+    /** What falls into the lava stays there. */
+    private boolean inBowl(int x, int y) {
+        return bowl != null && Math.abs(x - bowl.x()) < bowl.w() / 2 + 4 && Math.abs(y - bowl.y()) < 24;
+    }
+
+    /** With the siphon from the nearest water to where one stands, and out towards the aim. */
+    private void fetchWater(int standX, int footY, int toX, int toY) {
         PlayerView p = run.player();
         pouring = p.utilityAmount() > 0 && (pouring || p.utilityAmount() >= 380);
         if (pouring) {
             sucking = false;
-            if (go(boiler.x() - 34, boiler.y(), 8)) {
-                look(boiler.x(), boiler.y() - 30);
+            if (go(standX, footY, 8)) {
+                look(toX, toY);
                 buttons |= PlayerInput.UTILITY;
             }
             return;
@@ -450,7 +492,7 @@ final class Miner implements Scenario.Script {
         if (ore == null) {
             // It condenses by itself while somebody stands there.
             pouring = p.utilityAmount() > 0;
-            go(boiler.x() - 24, boiler.y(), 8);
+            go(standX, footY, 8);
             return;
         }
         if (far(ore[0], ore[1]) < 44 && clear(ore[0], ore[1])) {

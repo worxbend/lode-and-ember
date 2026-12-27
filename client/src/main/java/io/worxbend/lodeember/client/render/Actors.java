@@ -266,6 +266,11 @@ final class Actors {
                     out.add(p.x(), p.y() - 9, 60, Palette.EMBER[4], 0.5f * flicker, 1.1f);
                 }
             }
+            case "prop.vent" -> {
+                if (!gone(p) || p.state().equals("broken")) {
+                    out.add(p.x(), p.y() - 4, 96, Palette.EMBER[4], 0.3f + 0.3f * breath(run) * p.value01(), 1);
+                }
+            }
             case "prop.counterweight" -> {
                 if ("jammed".equals(p.state())) {
                     out.add(p.x(), p.y() - POST + 6, 60, Palette.EMBER[5], 0.6f * flicker, 1);
@@ -391,6 +396,10 @@ final class Actors {
             }
             return;
         }
+        if (type.equals("prop.vent")) {
+            vent(run, p);
+            return;
+        }
         if (type.equals("bld.ascender")) {
             standing(sprites.frame("prop.ascender", null, 0, false), p.x(), p.y());
             return;
@@ -451,6 +460,50 @@ final class Actors {
             boolean on = p.value01() * 12 > k;
             fill(p.x() - 24 + k * 4, p.y() - 1, 3, 2, on ? Palette.EMBER[6] : Palette.EMBER[2], on ? 0.99f : 0.45f);
         }
+    }
+
+    /** 0 to 1 and back in the four seconds in which a vent breathes; the sound comes at its height. */
+    private float breath(RunView run) {
+        return settings.reduceMotion ? 0.5f : 0.5f + 0.5f * (float) Math.cos(run.tick() * Math.TAU / 240);
+    }
+
+    /**
+     * The hot air over a vent, dots that rise on the back wall and swell before something comes out; grey wisps once it is
+     * choked. Below the bowl ten lamps tell how much lava is left, the first two of them apart: below that it goes out.
+     */
+    private void vent(RunView run, Prop p) {
+        boolean out = p.state().equals("open");
+        boolean swells = p.state().equals("swell");
+        float high = out ? 26 : (swells ? 78 : 26 + 26 * breath(run)) * (0.35f + 0.65f * p.value01());
+        long time = settings.reduceMotion ? 0 : run.tick();
+        int streaks = out ? 7 : 26;
+        for (int k = 0; k < streaks; k++) {
+            float u = (k + 0.5f) / streaks * 2 - 1;
+            float top = high * (1 - 0.75f * u * u);
+            for (int n = 0; n < (out ? 2 : 3); n++) {
+                // Each with a pace of its own, so that no rows form.
+                float rise = ((time * (0.35f + (k * 7 + n * 3) % 5 * 0.09f) + k * 37 + n * 29) % 90) / 90f;
+                int y = p.y() - Math.round(rise * top);
+                int x = p.x() + Math.round(u * p.w() * 0.46f + 2 * (float) Math.sin(rise * 7 + k));
+                if (out) {
+                    fill(x, y, 2, 1, Palette.STEEL[rise > 0.6f ? 3 : 4], 0);
+                } else {
+                    fill(x, y, 1, swells ? 3 : 2, Palette.EMBER[Math.clamp(Math.round((swells ? 6 : 5.2f) - 3 * rise), 1, 7)], 0.9f - 0.6f * rise);
+                }
+            }
+        }
+        if (out) {
+            return;
+        }
+        int y = p.y() + p.h() + 5;
+        for (int k = 0; k < 10; k++) {
+            boolean on = p.value01() > k / 10f + 0.001f;
+            int x = p.x() - 32 + k * 6 + (k > 1 ? 4 : 0);
+            fill(x, y, 6, 5, Palette.INK[0], 0);
+            fill(x + 1, y + 1, 4, 3, on ? Palette.EMBER[5] : Palette.INK[2], on ? 0.99f : 0);
+        }
+        // The mark at which it goes out.
+        fill(p.x() - 19, y - 2, 2, 9, Palette.BONE[5], 0.9f);
     }
 
     /** Five lamps on the ground in front, lit as it fills. */

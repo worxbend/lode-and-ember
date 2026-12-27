@@ -71,6 +71,24 @@ class WorldGenTest {
         check(SeedSweep.spec(seed));
     }
 
+    @ParameterizedTest
+    @CsvSource({"msn.vents, 3, 2", "msn.boilers, 1, 3"})
+    void theSitesOfAContractKeepTheirPromises(String contract, int tier, long seed) {
+        assertTrue(check(WorldPicture.spec(seed, contract, tier)));
+    }
+
+    @Tag("slow")
+    @Timeout(600)
+    @ParameterizedTest
+    @CsvSource({"2, 100", "3, 200", "4, 300"})
+    void ventsFindRoomInEveryMountain(int tier, long from) {
+        int good = 0;
+        for (long seed = from; seed < from + 20; seed++) {
+            good += check(WorldPicture.spec(seed, "msn.vents", tier)) ? 1 : 0;
+        }
+        assertTrue(good >= 16, "at the first attempt: " + good);
+    }
+
     /** @return true if the first attempt was good */
     private static boolean check(RunSpec spec) {
         String what = spec.toString();
@@ -124,7 +142,7 @@ class WorldGenTest {
             if (p.type() == Place.Type.VEIN || p.type() == Place.Type.WATER_POCKET) {
                 continue;
             }
-            int at = grid.openNode(p.type() == Place.Type.CRUCIBLE ? p.x() + 44 : p.x(), p.y() - 9);
+            int at = grid.openNode(p.type() == Place.Type.CRUCIBLE ? p.x() + 44 : p.type() == Place.Type.VENT ? p.x() + Plan.VENT_LEDGE : p.x(), p.y() - 9);
             assertTrue(down[at], p + " cannot be reached");
             if (p.type() != Place.Type.GLOWCAP) {
                 assertTrue(grid.climb(at, null).gets(grid.openNode(1290, 380)), "no way home from " + p);

@@ -15,6 +15,10 @@ final class Builder {
 
     private static final int SHAFT_END = 500;
 
+    private static final int PLUG_INTO = 5;
+    private static final int PLUG_CRUST = 4;
+    private static final int PLUG_WALL = 6;
+
     private final Brush brush;
     private final Plan plan;
     private final Rock rock;
@@ -43,12 +47,19 @@ final class Builder {
         switch (r.kind()) {
             case GATE -> gate(r);
             case CACHE, SHRINE, CRUCIBLE, BOILER -> hall(r);
+            case VENT -> vent(r);
             case POCKET -> pocket(r);
             case ARENA -> arena(r);
             case FORK -> fork(r);
             case WORKS -> works(r);
             case LANDING -> landing(r);
-            case LAKE, DOME -> { }
+            case PLUG -> plug(r);
+            case LAKE, DOME, BASIN -> { }
+        }
+        if (r.kind() == Room.Kind.BASIN) {
+            // Only below the floor: the hall above it stays open.
+            brush.flag(r.left() - 12, r.top(), r.w() + 24, r.h() + 12, Brush.SEALED | Brush.ROOM | Brush.WALL);
+            return;
         }
         if (r.kind() == Room.Kind.WORKS) {
             shut(r);
@@ -231,14 +242,16 @@ final class Builder {
     /** Closes what a tunnel took from a room's floor. */
     void mendFloor(Room r) {
         if (r.kind() == Room.Kind.LAKE || r.kind() == Room.Kind.DOME || r.kind() == Room.Kind.FORK
-                || r.kind() == Room.Kind.WORKS) {
+                || r.kind() == Room.Kind.WORKS || r.kind() == Room.Kind.BASIN || r.kind() == Room.Kind.PLUG) {
             return;
         }
         for (int y = r.y(); y < r.y() + 5; y++) {
             for (int x = r.left(); x < r.right(); x++) {
-                boolean hole = r.kind() == Room.Kind.LANDING && (x - r.x()) * r.side() + r.w() / 2 >= Plan.LANDING_OUT;
+                boolean hole = r.kind() == Room.Kind.LANDING && (x - r.x()) * r.side() + r.w() / 2 >= Plan.LANDING_OUT
+                        || r.kind() == Room.Kind.VENT && Math.abs(x - r.x()) <= VentBowl.HALF;
+                boolean pad = r.kind() == Room.Kind.BOILER && x >= r.x() - 22 && x < r.x() + 22 && y < r.y() + 4;
                 if (!hole && brush.air(x, y)) {
-                    brush.put(x, y, wall(r.tier()));
+                    brush.put(x, y, pad ? Mat.BUILT_METAL : wall(r.tier()));
                 }
             }
         }
@@ -273,6 +286,23 @@ final class Builder {
                 }
             }
             default -> { }
+        }
+    }
+
+    private void vent(Room r) {
+        hall(r);
+        VentBowl.carve(brush::put, r.x(), r.y(), r.tier());
+    }
+
+    /** Sand from the floor of a water pocket down to a crust over the hall. Whoever breaks the crust gets the sand first, then the water. */
+    private void plug(Room r) {
+        for (int y = r.top() - PLUG_INTO; y < r.y() + PLUG_CRUST; y++) {
+            // A thin collar where it reaches into the water, so that no grain can slide off.
+            int wall = y < r.top() ? PLUG_WALL / 2 : PLUG_WALL;
+            for (int x = r.left() - wall; x < r.right() + wall; x++) {
+                boolean core = y < r.y() && x >= r.left() && x < r.right();
+                brush.put(x, y, core ? Mat.SAND : wall(r.tier()));
+            }
         }
     }
 

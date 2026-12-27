@@ -27,11 +27,12 @@ final class WorldChecks {
         works(spec, w, places);
         landings(w, places);
         openShare(w);
-        nothingReacts(w);
+        nothingReacts(w, places);
         nothingIsAboutToMove(w);
         switch (spec.contractId()) {
             case "msn.crucible" -> crucible(spec, w, places);
             case "msn.boilers" -> boilers(spec, w, places);
+            case "msn.vents" -> vents(spec, w, places);
             case "msn.queen" -> arena(w, places);
             default -> { }
         }
@@ -203,7 +204,8 @@ final class WorldChecks {
         }
     }
 
-    private static void nothingReacts(CellWorld w) {
+    private static void nothingReacts(CellWorld w, List<Place> places) {
+        List<Place> boilers = of(places, Place.Type.BOILER);
         for (int y = 1; y < w.h - 1; y++) {
             for (int x = 1; x < w.w - 1; x++) {
                 int mat = w.mat(x, y);
@@ -211,8 +213,11 @@ final class WorldChecks {
                     int px = x;
                     int py = y;
                     for (int other : new int[] {w.mat(x + 1, y), w.mat(x - 1, y), w.mat(x, y + 1), w.mat(x, y - 1)}) {
+                        // The sand under the water of a boiler is walled in; that it rests is checked below.
+                        boolean plug = mat == Mat.WATER && other == Mat.SAND
+                                && boilers.stream().anyMatch(b -> Math.abs(px - b.x()) < 9 && py > b.y() - 100 && py < b.y() - 86);
                         // The words cost far more than the question.
-                        assertTrue(!Finish.reacts(mat, other), () -> Materials.id(mat) + " touches " + Materials.id(other) + " at " + px + ", " + py);
+                        assertTrue(plug || !Finish.reacts(mat, other), () -> Materials.id(mat) + " touches " + Materials.id(other) + " at " + px + ", " + py);
                     }
                 }
             }
@@ -273,6 +278,7 @@ final class WorldChecks {
     private static void boilers(RunSpec spec, CellWorld w, List<Place> places) {
         List<Place> boilers = of(places, Place.Type.BOILER);
         List<Place> pockets = of(places, Place.Type.WATER_POCKET).stream().filter(p -> p.ref().equals("msn.boilers")).toList();
+        Set<Integer> layouts = new HashSet<>();
         assertEquals(3, boilers.size());
         assertEquals(3, pockets.size());
         for (int i = 0; i < 3; i++) {
@@ -283,9 +289,55 @@ final class WorldChecks {
             assertTrue(apart >= 350 && apart <= 900, "boilers " + apart + " px apart");
             Place p = pockets.get(i);
             assertTrue(Tube.dist(b.x() - p.x(), b.y() - p.y()) <= 120);
-            assertTrue(p.y() < b.y(), "water runs down to the boiler");
+            boolean beside = p.y() == b.y() - 24;
+            boolean above = p.x() == b.x() && p.y() == b.y() - 90;
+            boolean below = p.y() == b.y() + 70;
+            assertTrue(beside || above || below, "one of three ways to the water: " + b + p);
+            layouts.add(beside ? 0 : above ? 1 : 2);
+            if (above) {
+                assertEquals(Mat.SAND, w.mat(b.x(), b.y() - 70), "sand holds the water back");
+                assertEquals(Kind.SOLID, Materials.KIND[w.mat(b.x(), b.y() - 58)], "and a crust holds the sand");
+            }
             assertTrue(sealed(w, p) >= 900, p + " holds " + sealed(w, p));
             assertEquals(Mat.BUILT_METAL, w.mat(b.x(), b.y()));
+        }
+        assertEquals(3, layouts.size(), "a different answer each time");
+    }
+
+    private static void vents(RunSpec spec, CellWorld w, List<Place> places) {
+        List<Place> vents = of(places, Place.Type.VENT);
+        List<Place> pockets = of(places, Place.Type.WATER_POCKET).stream().filter(p -> p.ref().equals("msn.vents")).toList();
+        assertEquals(3, vents.size());
+        assertEquals(3, pockets.size());
+        for (int i = 0; i < 3; i++) {
+            Place v = vents.get(i);
+            assertEquals(spec.tier(), v.tier());
+            Place next = vents.get((i + 1) % 3);
+            float apart = Tube.dist(v.x() - next.x(), v.y() - next.y());
+            assertTrue(apart >= 350 && apart <= 900, "vents " + apart + " px apart");
+            int deep = VentBowl.depth(v.tier());
+            int lava = 0;
+            for (int y = v.y() - 30; y < v.y() + deep; y++) {
+                for (int x = v.x() - VentBowl.HALF - 4; x < v.x() + VentBowl.HALF + 4; x++) {
+                    boolean melt = w.mat(x, y) == Mat.LAVA;
+                    lava += melt ? 1 : 0;
+                    assertTrue(!melt || y > v.y(), "below its brim");
+                }
+            }
+            int[] wanted = {0, 700, 900, 1100};
+            assertTrue(Math.abs(lava - wanted[v.tier() - 1]) < 60, v + " holds " + lava);
+            assertEquals(Mat.BUILT_METAL, w.mat(v.x(), v.y() + deep), "a grate");
+            int sump = 0;
+            for (int y = v.y() + deep; y < v.y() + VentBowl.height(v.tier()); y++) {
+                for (int x = v.x() - VentBowl.REACH; x < v.x() + VentBowl.REACH; x++) {
+                    sump += w.mat(x, y) == Mat.AIR ? 1 : 0;
+                }
+            }
+            assertTrue(sump > lava, "all of it fits into the sump: " + sump);
+            Place p = pockets.get(i);
+            int aside = Math.abs(p.x() - v.x());
+            assertTrue(aside >= 40 && aside <= 140 && p.y() < v.y() - 74, "above and to the side: " + p);
+            assertTrue(sealed(w, p) >= lava, p + " holds " + sealed(w, p));
         }
     }
 

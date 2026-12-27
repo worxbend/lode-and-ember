@@ -6,12 +6,14 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /** Draws the contracts on offer, game-design.md section 7. */
 public final class ContractBoard {
     private static final String HAUL = "msn.haul";
     private static final String CRUCIBLE = "msn.crucible";
     private static final String BOILERS = "msn.boilers";
+    private static final String VENTS = "msn.vents";
     private static final String QUEEN = "msn.queen";
     /** How often a contract that may have a condition has one. */
     private static final float CONDITION = 0.8f;
@@ -82,7 +84,8 @@ public final class ContractBoard {
     }
 
     private static String special(int tier, Rng rng) {
-        return tier >= ContractTypes.ALL.get(CRUCIBLE).minTier() && rng.chance(0.5f) ? CRUCIBLE : BOILERS;
+        List<String> open = Stream.of(BOILERS, CRUCIBLE, VENTS).filter(id -> tier >= ContractTypes.ALL.get(id).minTier()).toList();
+        return open.get(rng.below(open.size()));
     }
 
     private static boolean repeats(List<RunSpec> board, RunSpec s) {
@@ -95,6 +98,7 @@ public final class ContractBoard {
             case HAUL -> ContractTypes.quotas(tier).get(rng.below(ContractTypes.quotas(tier).size()));
             case CRUCIBLE -> new ContractTypes.Quota("res.gold", ContractTypes.crucibleCells(tier));
             case BOILERS -> new ContractTypes.Quota("res.coal", 3);
+            case VENTS -> new ContractTypes.Quota("mat.lava", 3);
             case QUEEN -> new ContractTypes.Quota("res.heartstone", 1);
             default -> throw new IllegalArgumentException(contract);
         };

@@ -48,7 +48,7 @@ class MonkeyTest {
     @ParameterizedTest
     @CsvSource({"msn.haul, 1, 41", "msn.haul, 2, 42", "msn.haul, 3, 43", "msn.haul, 4, 44", "msn.boilers, 1, 45", "msn.boilers, 2, 46",
         "msn.boilers, 3, 47", "msn.boilers, 4, 48", "msn.crucible, 2, 49", "msn.crucible, 3, 50", "msn.crucible, 4, 51", "msn.queen, 4, 52",
-        "msn.queen, 4, 53", "msn.haul, 2, 54", "msn.haul, 4, 55"})
+        "msn.queen, 4, 53", "msn.haul, 2, 54", "msn.haul, 4, 55", "msn.vents, 2, 56", "msn.vents, 3, 57", "msn.vents, 4, 58"})
     void nothingBreaksAnywhere(String contract, int tier, long seed) {
         play(contract, tier, seed);
         play(contract, tier, seed + 100);

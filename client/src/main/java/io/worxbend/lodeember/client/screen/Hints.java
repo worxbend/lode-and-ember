@@ -102,6 +102,8 @@ final class Hints {
     /** The nearest boiler and crucible within {@link #SITE}, or null. */
     private Prop boiler;
     private Prop crucible;
+    private Prop vent;
+    private boolean choked;
     /** The nearest sign of a short way, or null; and whether one has been left behind. */
     private Prop sign;
     private boolean signPassed;
@@ -144,6 +146,7 @@ final class Hints {
         add("hint.boiler_hold", "Stay close until it holds. Drill it if it stalls", () -> wants(boiler) == Want.COMPANY, () -> heldOut);
         add("hint.pour", "Molten gold pays more here than thrown nuggets", () -> crucible != null && !crucible.state().equals("open"),
                 () -> goldPoured);
+        add("hint.vent", "Put the lava out: water, cold, or a hole from below", () -> unfinished(vent), () -> choked);
         add("hint.satchel", "{UTILITY} throws a charge, once more sets it off",
                 () -> "tool.satchel".equals(run.player().utility()) && run.player().utilityAmount() > 0 && !home(), () -> blown);
         add("hint.fork", "Two ways: the one with the sign is shorter, and dangerous", () -> sign != null, () -> signPassed);
@@ -277,7 +280,7 @@ final class Hints {
     /** Somebody who stands still because the work or a fight asks for it is not stuck. */
     private boolean waiting() {
         Channel c = run.channel();
-        return danger || run.paused() || c != null && c.id().equals("crank") || unfinished(boiler) || unfinished(crucible);
+        return danger || run.paused() || c != null && c.id().equals("crank") || unfinished(boiler) || unfinished(crucible) || unfinished(vent);
     }
 
     private static boolean unfinished(Prop site) {
@@ -301,6 +304,8 @@ final class Hints {
         Prop last = boiler;
         boiler = near(b, "prop.boiler");
         crucible = near(b, "prop.crucible");
+        vent = near(b, "prop.vent");
+        choked |= vent != null && !unfinished(vent);
         Prop passed = sign;
         sign = near(b, "prop.fork");
         // Only a tip that was on the screen counts as read: others go first on a new profile.

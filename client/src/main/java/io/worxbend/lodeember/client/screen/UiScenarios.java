@@ -33,6 +33,7 @@ import io.worxbend.lodeember.core.api.Status;
 import io.worxbend.lodeember.core.cell.Mat;
 import io.worxbend.lodeember.core.gen.LayeredWorldGen;
 import io.worxbend.lodeember.core.gen.Place;
+import io.worxbend.lodeember.core.gen.VentBowl;
 import io.worxbend.lodeember.core.gen.WorldGen;
 import io.worxbend.lodeember.core.meta.Conditions;
 import io.worxbend.lodeember.core.meta.ContractTypes;
@@ -86,6 +87,7 @@ public final class UiScenarios {
         SCREENS.put("ui-hud", "The HUD with everything lit");
         SCREENS.put("ui-hurt", "Hits from three sides and two attacks from outside the picture");
         SCREENS.put("ui-boilers", "Three boilers to find, the bag nearly full");
+        SCREENS.put("ui-vents", "A vent half drowned, one choked, one far away");
         SCREENS.put("ui-shop", "At the base with enough in the Vault for a purchase");
         SCREENS.put("ui-finds", "A mark set on the map and a cache that has been seen");
         SCREENS.put("ui-surge", "The HUD in the surge");
@@ -182,7 +184,7 @@ public final class UiScenarios {
             });
             case "ui-contracts-changed" -> new ContractsScreen(services, veteran().withSeals(3), _ -> List.of(
                     new RunSpec(3, "msn.haul", 1, "res.iron", 60, 1, false, Conditions.GASSY),
-                    new RunSpec(3, "msn.crucible", 3, "res.gold", 1200, 1, false),
+                    new RunSpec(3, "msn.vents", 3, "mat.lava", 3, 1, false),
                     new RunSpec(3, "msn.boilers", 4, "res.coal", 3, 2, false, Conditions.QUIET)));
             case "ui-contracts-last" -> new ContractsScreen(services, veteran().withSeals(3), _ -> List.of(
                     new RunSpec(seed, "msn.queen", 4, "res.heartstone", 1, 1, false),
@@ -444,6 +446,13 @@ public final class UiScenarios {
                 s.with("spec", new RunSpec(seed, "msn.boilers", 1, "res.coal", 3, 1, false));
                 s.with("mission", new Mission("Cold Boilers", "Coal 4/20, water 120/400", 1, 3));
                 s.with("markers", List.of(new Marker("objective", x + 700, y + 60), new Marker("objective", x - 420, y + 340)));
+            }
+            case "ui-vents" -> {
+                VentBowl.carve(real.world()::put, x + 74, y, 2);
+                s.with("spec", new RunSpec(seed, "msn.vents", 2, "mat.lava", 3, 1, false));
+                s.with("mission", new Mission("Choke the Vents", "Drown, freeze or drain the lava: 46% left", 1, 3));
+                s.with("markers", List.of(new Marker("objective", x + 74, y), new Marker("objective", x - 420, y + 340)));
+                s.with("props", List.of(new Prop(5000, "prop.vent", null, x + 74, y, 86, VentBowl.depth(2), "idle", 0.46f, null)));
             }
             case "ui-shop" -> s.with("phase", RunPhase.BRIEF).with("props", real.props()).with("profile",
                     Profile.fresh(1).withBank(Map.of("res.iron", 44, "res.coal", 31)).withHints(Set.of("hint.move", "hint.ore", "hint.shoot")))

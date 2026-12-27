@@ -25,6 +25,7 @@ final class MissionSystem implements MissionView {
             case "msn.haul" -> new HaulContract(run);
             case "msn.crucible" -> new CrucibleContract(run);
             case "msn.boilers" -> new BoilersContract(run);
+            case "msn.vents" -> new VentsContract(run);
             case "msn.queen" -> new QueenContract(run);
             default -> throw new IllegalArgumentException("Unknown contract: " + spec.contractId());
         };
