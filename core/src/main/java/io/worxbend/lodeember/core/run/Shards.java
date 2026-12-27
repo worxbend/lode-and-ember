@@ -33,6 +33,10 @@ final class Shards {
     private static final int DEEP = 330;
     private static final int GATE = 200;
     private static final int APART = 160;
+    /** Around the sign of an old work: the whole room, its shell and the crust of a shard. */
+    private static final int WORKS_BEFORE = 46;
+    private static final int WORKS_BEYOND = 200;
+    private static final int WORKS_HIGH = 130;
     /** Gates tried as the beginning of the way home. */
     private static final int STARTS = 4;
     /** Places looked at for each, one a tick. */
@@ -195,7 +199,7 @@ final class Shards {
         for (int side = first; Math.abs(side) == 1; side = side == first ? -first : 3) {
             int length = pockets ? POCKET + rng.below(POCKET_MORE) : 0;
             int x = map.x(node) + side * (length + 14);
-            if (rock(x, foot - 9) && (!pockets || solid(map.x(node), foot, side, length)) && returns(node)) {
+            if (rock(x, foot - 9) && !inWorks(x, foot) && !inWorks(map.x(node), foot) && (!pockets || solid(map.x(node), foot, side, length)) && returns(node)) {
                 carve(map.x(node), foot, side, length);
                 all.add(new Shard(x, foot - 9, crust(x, foot - 9)));
                 next();
@@ -270,6 +274,21 @@ final class Shards {
             }
         }
         return true;
+    }
+
+    /** In an old work or its shell: a hole there would let out what the room holds back. */
+    private boolean inWorks(int x, int y) {
+        List<Place> prizes = run.layout().places(Place.Type.STORE);
+        List<Place> signs = run.layout().places(Place.Type.WORKS);
+        for (int i = 0; i < signs.size(); i++) {
+            Place sign = signs.get(i);
+            // From the sign, which stands just inside the door, towards the prize.
+            int in = (x - sign.x()) * Integer.signum(prizes.get(i).x() - sign.x());
+            if (in > -WORKS_BEFORE && in < WORKS_BEYOND && Math.abs(y - sign.y()) < WORKS_HIGH) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean near(int dx, int dy, int reach) {

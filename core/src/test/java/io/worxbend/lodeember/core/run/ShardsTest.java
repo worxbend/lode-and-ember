@@ -61,6 +61,10 @@ class ShardsTest {
         run.player().teleport(s.x() + side, s.y() + 9);
         int before = run.shards().carried();
         for (int i = 0; i < 600 && run.shards().carried() == before; i++) {
+            if (run.player().body().footY() > s.y() + 12) {
+                // Over a drop a player hovers.
+                run.player().teleport(s.x() + side, s.y() + 9);
+            }
             safely(run, PlayerInput.DRILL, s.x(), s.y());
         }
         assertEquals(before + 1, run.shards().carried(), "dug free with the drill of a beginner");
@@ -68,7 +72,7 @@ class ShardsTest {
 
     @Test
     void theyOpenAboveBesideTheWayAndPayOnlyAfterTheSiege() {
-        try (Expedition run = woken(2, 2, false)) {
+        try (Expedition run = woken(2, 3, false)) {
             int start = Math.round(run.player().body().footY());
             safely(run, 0, 0, 0);
             assertEquals(RunPhase.SURGE, run.phase());

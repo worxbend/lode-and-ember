@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.worxbend.lodeember.core.api.Command;
+import io.worxbend.lodeember.core.api.Director;
 import io.worxbend.lodeember.core.api.GameEvent;
 import io.worxbend.lodeember.core.api.PlayerInput;
 import io.worxbend.lodeember.core.api.Prop;
@@ -246,13 +247,15 @@ class WorksTest {
         walk(30, 999, 999, 300);
         int gold = count(Mat.GOLD, 50, 130, 0, 34);
         run.player().equip(0, "wpn.flamer");
+        // This is about the fire: whoever stands still for 50 s in tier 3 is bitten to death by the swarm.
+        run.director().mode(Director.Mode.OFF);
         int molten = 0;
         for (int i = 0; i < 3000; i++) {
             tick(i < 90 ? PlayerInput.FIRE : 0, x(58), sign.y() + 14);
             molten = Math.max(molten, i % 20 == 0 ? count(Mat.MOLTEN_GOLD, 50, 130, 0, 34) : 0);
         }
         assertTrue(molten > gold * 0.5f, "molten at once: " + molten + " of " + gold);
-        assertFalse(run.player().dead());
+        assertTrue(run.player().health() > 50, "health " + run.player().health());
     }
 
     /** Layer 4: a hole in the ceiling lays a crust over the lava. */
