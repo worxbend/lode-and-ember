@@ -62,6 +62,7 @@ final class MissionSystem implements MissionView {
             contract.markers(out);
         }
         run.phases().weights().markers(out);
+        run.phases().shards().markers(out);
         return out;
     }
 

@@ -177,6 +177,13 @@ final class SoundTable {
                 .shape(gate(flat(13))).drive(2).add(clank(s), 0.35, 0.3).add(clank(s).speed(0.8), 0.3, 0.62));
         once("weight_drop", URGENT, 1, 0.7, s -> s.osc(SINE, 0.5, sweep(85, 32, 0.25), hit(0.002, 0.42)).add(bell(s, 38, 0.9), 0.45)
                 .add(clank(s).speed(0.6), 0.4, 0.01).reverb(0.25, 0.6));
+        // Glass that sings: heard through rock, and it ends when somebody lifts it.
+        once("shard_ping", REST, 1, 0.34, s -> s.sine(1.1, Synth.midi(86), hit(0.01, 0.8)).add(s.sine(1.1, Synth.midi(93), hit(0.05, 0.6)), 0.4)
+                .add(s.sine(1.1, Synth.midi(86) * 1.006, hit(0.01, 0.8)), 0.6).reverb(0.4, 0.8));
+        once("shard_open", URGENT, 1, 0.5, s -> shatter(s).speed(0.6).add(bell(s, 74, 0.7), 0.5, 0.1).add(bell(s, 81, 0.9), 0.5, 0.25).reverb(0.4, 0.8));
+        once("shard_take", URGENT, 1, 0.5, s -> bell(s, 74, 0.4).add(bell(s, 81, 0.6), 0.9, 0.09).add(s.osc(SINE, 0.7, sweep(60, 110, 0.6), swell(0.3, 0.3, 0.1)), 0.7, 0.1)
+                .reverb(0.3, 0.7));
+        once("shard_lost", REST, 1, 0.4, s -> s.noise(0.7, hit(0.01, 0.6)).filter(Pass.HIGH, sweep(4000, 900, 0.6), 0.8).add(shatter(s).speed(0.8), 0.5));
         once("shift_done", URGENT, 1, 0.5, s -> bell(s, 69, 0.4).add(bell(s, 74, 0.5), 1, 0.14).add(bell(s, 78, 0.9), 1, 0.28)
                 .reverb(0.35, 0.7));
         once("icicle", REST, 1, 0.3, s -> shatter(s).speed(1.4));

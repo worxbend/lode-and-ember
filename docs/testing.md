@@ -104,6 +104,8 @@ in `tier2`, `swarm` and `siege` for both; no measurable difference.
 - Look at the world before blaming the numbers. Queen runs of 25 to 30 minutes were the bot, waiting 110 px away with rock in
   between while she healed, and the queen, held by a splinter of obsidian. With only the numbers changed seeds 161 to 163
   gave 0 of 3 after 23 to 26 minutes; with both mended 2 of 3 after 9 to 12. Queen results from before are not comparable.
+- `SurgeBench` (test sources; arguments: contract, tier, first seed, seeds) prints how near the tide came in the flight and the embershards the bot
+  took; `ShardSweep` (first seed, seeds, tier) wakes the Deep at every gate of a layer and prints where they open and what the search costs.
 - A bot run that never ends is usually the bot out of the besieged base, where the charge stands still, or a hand of
   cards nobody takes. `Miner.pickCards` hears every hand; use it for every new scripted run.
 - `StandSiege` (test sources; arguments: tier, first seed, seeds) starts at the siege a bot has reached and plays it three ways:

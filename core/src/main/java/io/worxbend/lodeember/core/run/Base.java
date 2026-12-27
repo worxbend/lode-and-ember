@@ -9,6 +9,7 @@ import io.worxbend.lodeember.core.api.Stat;
 import io.worxbend.lodeember.core.api.Unlock;
 import io.worxbend.lodeember.core.meta.BuildingDef;
 import io.worxbend.lodeember.core.meta.Buildings;
+import io.worxbend.lodeember.core.meta.Conditions;
 import io.worxbend.lodeember.core.meta.Profile;
 import io.worxbend.lodeember.core.meta.Purchases;
 import io.worxbend.lodeember.core.phys.Body;
@@ -49,6 +50,8 @@ final class Base {
     private final Expedition run;
     /** Utility tools lent for this run, not owned. */
     private final Set<String> lent = new TreeSet<>();
+    /** Units banked from the bag under Heavy ore, by resource. */
+    private final Map<String, Integer> weighed = new TreeMap<>();
 
     Base(Expedition run) {
         this.run = run;
@@ -102,9 +105,33 @@ final class Base {
         Map<String, Integer> units = run.loot().empty();
         if (!units.isEmpty()) {
             run.bank().bringHome(units);
+            addShare(units);
             run.events().emit(new GameEvent.Banked(units.values().stream().mapToInt(Integer::intValue).sum()));
             run.events().cue("sfx.bank_done", x() + VAULT, ground());
         }
+    }
+
+    /** Heavy ore: the Vault adds its share, rounded down for each ore over the whole run. It counts for no quota. */
+    private void addShare(Map<String, Integer> units) {
+        if (!Conditions.is(run.spec(), Conditions.HEAVY_BAG)) {
+            return;
+        }
+        Map<String, Integer> more = new TreeMap<>();
+        units.forEach((id, n) -> {
+            int sum = weighed.merge(id, n, Integer::sum);
+            int add = (int) (sum * Conditions.HEAVY_ADDS) - (int) ((sum - n) * Conditions.HEAVY_ADDS);
+            if (add > 0) {
+                more.put(id, add);
+            }
+        });
+        if (!more.isEmpty()) {
+            run.bank().giveBack(more);
+            run.notice("msg.heavy_share");
+        }
+    }
+
+    int hiddenState() {
+        return weighed.hashCode();
     }
 
     void spots(List<Spot> out) {

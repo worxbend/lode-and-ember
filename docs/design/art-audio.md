@@ -535,6 +535,7 @@ No information is carried by colour alone. Even with flash reduction off, no ful
 | `sfx.surge_horn` | O(saw 73.4, 73.9, 110) LP(200>1100/.8) e(.25,2.5), drive 2, rev(.6), 3 s |
 | `sfx.wake` (objective done) | O(sine 36>24/3) + collapse x3 + horn an octave lower |
 | `sfx.chain_grind` / `sfx.weight_drop` | O(saw 74, wobbling) LP(700) + metal, repeated every 2 s while a weight is stuck / O(sine 85>32/.25) + bell at 38 |
+| `sfx.shard_ping`, `shard_open`, `shard_take`, `shard_lost` | glass that sings (D6 and A6, slightly detuned); breaking glass under two bells; two bells over a rising hum; a hiss |
 | `sfx.tide_loop` | lava_loop + O(sine 32) x1.2; volume by distance from 700 px |
 | `sfx.ascender_loop` / `sfx.extracted` | O(saw 55>110/75) LP(400), rises with charge / D major resolution: D3 A3 D4 F#4 A4, rev(.6); with `sfx.vein_done` the only major chord in the game |
 

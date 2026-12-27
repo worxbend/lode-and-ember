@@ -91,6 +91,10 @@ final class ContractCard implements Disposable {
             case Conditions.RICH -> Glyph.VEIN;
             case Conditions.QUIET -> Glyph.HEART;
             case Conditions.BROKEN_GATES -> Glyph.GATE;
+            case Conditions.BRITTLE -> Glyph.BLASTSPAR;
+            case Conditions.LIGHTS_OUT -> Glyph.GLIMMER;
+            case Conditions.HEAVY_BAG -> Glyph.IRON;
+            case Conditions.RESTLESS -> Glyph.CLOCK;
             default -> Glyph.SKULL;
         };
     }

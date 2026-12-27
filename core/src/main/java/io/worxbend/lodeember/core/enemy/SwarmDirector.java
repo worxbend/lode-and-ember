@@ -113,7 +113,19 @@ public final class SwarmDirector implements Director {
         return new Theme(notice, List.copyOf(parts));
     }
 
+    /** Restless: no lull to speak of, short waves, and as many points a minute as ever. */
+    private static final float[] RESTLESS = {4, 22, 18, 0.04f, 0.46f, 0.50f};
+    private static final float[] USUAL = {LULL, BUILD, SURGE, LULL_SHARE, BUILD_SHARE, SURGE_SHARE};
+
     private final RunContext ctx;
+    /** Seconds and shares of the three beats, and the whole cycle. */
+    private final float lull;
+    private final float build;
+    private final float surge;
+    private final float lullShare;
+    private final float buildShare;
+    private final float surgeShare;
+    private final float whole;
     private final Rng rng;
     private final Rng waves;
     private final Rng landings;
@@ -171,6 +183,14 @@ public final class SwarmDirector implements Director {
 
     public SwarmDirector(RunContext ctx) {
         this.ctx = ctx;
+        float[] beats = Conditions.is(ctx.spec(), Conditions.RESTLESS) ? RESTLESS : USUAL;
+        lull = beats[0];
+        build = beats[1];
+        surge = beats[2];
+        lullShare = beats[3];
+        buildShare = beats[4];
+        surgeShare = beats[5];
+        whole = lull + build + surge;
         rng = ctx.rng("director");
         waves = ctx.rng("waves");
         landings = ctx.rng("landings");
@@ -272,9 +292,9 @@ public final class SwarmDirector implements Director {
         }
         // The wave that this cycle ends in, counted from 0.
         boolean before = left <= NOTICE && left + RunContext.DT > NOTICE;
-        int wave = (int) (cycle / CYCLE);
+        int wave = (int) (cycle / whole);
         boolean easy = ctx.spec().tier() == 1;
-        if (!before || ctx.spec().firstRun() || (wave * CYCLE + LULL + BUILD) / 60 < (easy ? THEMES_FIRST_TIER : THEMES)
+        if (!before || ctx.spec().firstRun() || (wave * whole + lull + build) / 60 < (easy ? THEMES_FIRST_TIER : THEMES)
                 || easy && wave % 2 == 0) {
             return;
         }
@@ -311,17 +331,17 @@ public final class SwarmDirector implements Director {
 
     /** Points per second right now. */
     float rate() {
-        float perCycle = perMinute() * CYCLE / 60;
+        float perCycle = perMinute() * whole / 60;
         return switch (mode) {
             case OFF -> 0;
-            case FLIGHT -> perCycle * BUILD_SHARE / BUILD * FLIGHT_FACTOR;
+            case FLIGHT -> perCycle * buildShare / build * FLIGHT_FACTOR;
             case SIEGE -> Math.max(SIEGE_FLOOR, perMinute() / 60 * SIEGE_FACTOR) * (act == SiegeAct.HEAVY ? HEAVY_RATE : 1)
                     * (1 + OVERTIME * overtime) * slack;
-            case SURGE -> perCycle * SURGE_SHARE / SURGE;
+            case SURGE -> perCycle * surgeShare / surge;
             case CYCLE -> (queen ? QUEEN_SHARE : 1) * switch (beat()) {
-                case LULL -> perCycle * LULL_SHARE / LULL;
-                case BUILD -> perCycle * BUILD_SHARE / BUILD;
-                default -> perCycle * SURGE_SHARE / SURGE;
+                case LULL -> perCycle * lullShare / lull;
+                case BUILD -> perCycle * buildShare / build;
+                default -> perCycle * surgeShare / surge;
             };
         };
     }
@@ -353,7 +373,7 @@ public final class SwarmDirector implements Director {
             return;
         }
         // The next lull cannot give more than it has.
-        float left = perMinute() * CYCLE / 60 * LULL_SHARE - borrowed;
+        float left = perMinute() * whole / 60 * lullShare - borrowed;
         float now = Math.clamp(points, 0, Math.max(0, left));
         borrowed += now;
         purse = Math.min(PURSE, purse + now);
@@ -616,6 +636,11 @@ public final class SwarmDirector implements Director {
     }
 
     @Override
+    public void lure(int points) {
+        purse = Math.min(PURSE, purse + points);
+    }
+
+    @Override
     public void overtime(int shift) {
         overtime = shift;
     }
@@ -670,8 +695,8 @@ public final class SwarmDirector implements Director {
             case FLIGHT -> Beat.BUILD;
             case SURGE, SIEGE -> Beat.SURGE;
             case CYCLE -> {
-                float at = cycle % CYCLE;
-                yield at < LULL ? Beat.LULL : at < LULL + BUILD ? Beat.BUILD : Beat.SURGE;
+                float at = cycle % whole;
+                yield at < lull ? Beat.LULL : at < lull + build ? Beat.BUILD : Beat.SURGE;
             }
         };
     }
@@ -681,9 +706,9 @@ public final class SwarmDirector implements Director {
         return mode == Mode.CYCLE ? untilSurge(cycle) : 0;
     }
 
-    private static float untilSurge(float cycle) {
-        float at = cycle % CYCLE;
-        return at < LULL + BUILD ? LULL + BUILD - at : 0;
+    private float untilSurge(float cycle) {
+        float at = cycle % whole;
+        return at < lull + build ? lull + build - at : 0;
     }
 
     @Override

@@ -270,6 +270,7 @@ final class Actors {
                     out.add(p.x(), p.y() - 6, 40, Palette.EMBER[5], 0.35f, 0.7f);
                 }
             }
+            case "prop.embershard" -> out.add(p.x(), p.y() - 7, 70, Palette.EMBER[5], settings.reduceMotion ? 0.6f : 0.6f + 0.12f * (float) Math.sin(t * 0.05), 1.2f);
             case "prop.vault_pad" -> out.add(p.x(), p.y() - 3, 26, Palette.EMBER[5], 0.3f, 0.5f);
             default -> { }
         }

@@ -25,6 +25,7 @@ import io.worxbend.lodeember.core.api.Prop;
 import io.worxbend.lodeember.core.api.Run;
 import io.worxbend.lodeember.core.api.RunPhase;
 import io.worxbend.lodeember.core.api.RunSpec;
+import io.worxbend.lodeember.core.api.ShardsView;
 import io.worxbend.lodeember.core.api.SiegeAct;
 import io.worxbend.lodeember.core.api.RunSummary;
 import io.worxbend.lodeember.core.api.Stat;
@@ -104,6 +105,7 @@ public final class UiScenarios {
         SCREENS.put("ui-levelup-halves", "Halves that belong with two others, or with none owned");
         SCREENS.put("ui-levelup-overclocks", "Cards that change a weapon");
         SCREENS.put("ui-contracts-changed", "The board with contracts in changed layers");
+        SCREENS.put("ui-contracts-rules", "The board with conditions that change a rule");
         SCREENS.put("ui-contracts-last", "The board with the queen on it");
         SCREENS.put("ui-cache", "Three things in an old cache");
         SCREENS.put("ui-commissions", "What the guild would like");
@@ -183,6 +185,10 @@ public final class UiScenarios {
                     new RunSpec(3, "msn.haul", 1, "res.iron", 60, 1, false, Conditions.GASSY),
                     new RunSpec(3, "msn.crucible", 3, "res.gold", 1200, 1, false),
                     new RunSpec(3, "msn.boilers", 4, "res.coal", 3, 2, false, Conditions.QUIET)));
+            case "ui-contracts-rules" -> new ContractsScreen(services, veteran().withSeals(3), _ -> List.of(
+                    new RunSpec(3, "msn.haul", 2, "res.gold", 180, 1, false, Conditions.HEAVY_BAG),
+                    new RunSpec(3, "msn.boilers", 3, "res.coal", 3, 1, false, Conditions.RESTLESS),
+                    new RunSpec(3, "msn.haul", 3, "res.rimeglass", 220, 1, false, Conditions.LIGHTS_OUT)));
             case "ui-contracts-last" -> new ContractsScreen(services, veteran().withSeals(3), _ -> List.of(
                     new RunSpec(seed, "msn.queen", 4, "res.heartstone", 1, 1, false),
                     new RunSpec(seed + 1, "msn.haul", 4, "res.ember", 120, 1, false, Conditions.HUNTED),
@@ -450,7 +456,8 @@ public final class UiScenarios {
             case "ui-surge" -> {
                 s.with("phase", RunPhase.SURGE).with("tideY", y + 214).with("channel", new Channel("crank", 0.4f));
                 s.with("mission", new Mission("Ore Quota: Iron", "Get back to the base and start the Ascender", 60, 60));
-                s.with("markers", List.of(new Marker("home", x - 700, y - 500)));
+                s.with("markers", List.of(new Marker("home", x - 700, y - 500), new Marker("shard", x + 420, y - 260)));
+                s.with("shards", new ShardsView(3, 1, 2, Cost.of("10 Fe 5 Co")));
                 events.add(new GameEvent.PhaseChanged(RunPhase.OBJECTIVE, RunPhase.SURGE));
                 s.with("spec", board(seed).get(0)).with("siegePlan", List.of(SiegeAct.HEAVY, SiegeAct.BALLOONS, SiegeAct.ALL));
                 events.add(new GameEvent.Notice("msg.siege_plan"));

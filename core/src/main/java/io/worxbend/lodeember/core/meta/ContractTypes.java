@@ -45,6 +45,8 @@ public final class ContractTypes {
     /** What a shift pays is a share of the table times this: the first, the second, and every later one. */
     private static final float SHIFT_BASE = 2.5f;
     private static final float[] SHIFT_SHARE = {0.15f, 0.20f, 0.25f};
+    /** Of the table, for every embershard carried through the siege. */
+    private static final float SHARD_SHARE = 0.25f;
     /** The guild pays for so many shifts. A good base can hold for ever, and must not be a mint. */
     public static final int PAID_SHIFTS = 6;
 
@@ -90,6 +92,11 @@ public final class ContractTypes {
             share += SHIFT_SHARE[Math.min(i, SHIFT_SHARE.length - 1)];
         }
         return table(spec, share * SHIFT_BASE * Conditions.pay(spec));
+    }
+
+    /** What so many embershards add to it. A share of the table as well, for the same reason. */
+    public static Cost shardPay(RunSpec spec, int shards) {
+        return shards <= 0 ? Cost.FREE : table(spec, shards * SHARD_SHARE * Conditions.pay(spec));
     }
 
     /** The table alone, for whatever is a share of it. */

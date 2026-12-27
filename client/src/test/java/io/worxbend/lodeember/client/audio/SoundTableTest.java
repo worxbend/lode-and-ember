@@ -72,7 +72,7 @@ class SoundTableTest {
                 "gate_power", "gate_dead", "gate_travel", "recall_charge", "level_up", "card_pick", "upgrade", "wake", "extracted", "surge_horn",
                 "gold_pour", "ore_chip", "build", "explosion_s", "siphon_loop", "skitter_bite", "skitter_die", "borer_rumble", "borer_lunge",
                 "tick_fuse", "gasbag_leak", "gasbag_pop", "spitter_inhale", "spitter_spit", "rimeback_slam", "magmaw_leap", "lodeback_eat",
-                "lodeback_charge", "chain_grind", "weight_drop", "nest_land", "nest_hatch", "nest_break", "boss_step", "boss_lob", "boss_inhale", "boss_cone", "boss_quench", "boss_roar", "boss_die")) {
+                "lodeback_charge", "chain_grind", "weight_drop", "shard_ping", "shard_open", "shard_take", "shard_lost", "nest_land", "nest_hatch", "nest_break", "boss_step", "boss_lob", "boss_inhale", "boss_cone", "boss_quench", "boss_roar", "boss_die")) {
             assertTrue(SoundTable.ALL.has("sfx." + id), id);
         }
     }

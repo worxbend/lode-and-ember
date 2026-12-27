@@ -26,6 +26,7 @@ import io.worxbend.lodeember.core.api.RunContext;
 import io.worxbend.lodeember.core.api.RunPhase;
 import io.worxbend.lodeember.core.api.RunSpec;
 import io.worxbend.lodeember.core.api.RunSummary;
+import io.worxbend.lodeember.core.api.ShardsView;
 import io.worxbend.lodeember.core.api.SiegeAct;
 import io.worxbend.lodeember.core.api.Stats;
 import io.worxbend.lodeember.core.api.StructureView;
@@ -293,6 +294,7 @@ public final class Expedition implements Run, RunContext {
     public Map<String, Integer> marks() {
         Map<String, Integer> all = feats.marks();
         all.put("tasks", tasks.finished());
+        all.put("shards", phases.shards().carried());
         return all;
     }
 
@@ -378,6 +380,7 @@ public final class Expedition implements Run, RunContext {
         }
         h = Rng.mix(h * 31 + player.hiddenState());
         h = Rng.mix(h * 31 + projectiles.hiddenState());
+        h = Rng.mix(h * 31 + base.hiddenState());
         h = Rng.mix(h * 31 + commissions.hiddenState());
         h = Rng.mix(h * 961 + (feats.hiddenState() * 31L + tasks.hiddenState()) * 31 + bounties.hiddenState());
         return h;
@@ -670,6 +673,11 @@ public final class Expedition implements Run, RunContext {
     @Override
     public List<SiegeAct> siegePlan() {
         return phases.plan();
+    }
+
+    @Override
+    public ShardsView shards() {
+        return phases.shards().view();
     }
 
     @Override

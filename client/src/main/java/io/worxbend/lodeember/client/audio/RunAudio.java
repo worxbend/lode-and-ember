@@ -182,6 +182,8 @@ public final class RunAudio {
             case "sfx.borer_rumble" -> "Something digs";
             case "sfx.tick_fuse" -> "A fuse burns";
             case "sfx.chain_grind" -> "A chain grinds";
+            case "sfx.shard_ping" -> "An embershard sings";
+            case "sfx.shard_lost" -> "A shard hisses in the lava";
             case "sfx.nest_land" -> "A nest lands";
             case "sfx.nest_hatch" -> "A nest cracks open";
             case "sfx.glutton_chew" -> "Something chews";

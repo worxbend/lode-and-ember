@@ -31,6 +31,9 @@ public interface Director extends DirectorView {
     /** The attacks of a siege get harder with every shift stayed after it, counted from 1. */
     default void overtime(int shift) {}
 
+    /** Something the swarm wants has been picked up: points at once, in whatever mode. */
+    default void lure(int points) {}
+
     /** Loud acts bring points of the next lull forward. */
     void noise(int points);
 }

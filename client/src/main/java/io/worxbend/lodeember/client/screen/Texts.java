@@ -1,6 +1,7 @@
 package io.worxbend.lodeember.client.screen;
 
 import io.worxbend.lodeember.core.api.Bonus;
+import io.worxbend.lodeember.core.api.ShardsView;
 import io.worxbend.lodeember.core.api.SiegeAct;
 import io.worxbend.lodeember.core.api.Stat;
 import io.worxbend.lodeember.core.enemy.EnemyTypes;
@@ -47,6 +48,10 @@ final class Texts {
             Map.entry("msg.siege_plan", "The swarm gathers at the base"),
             Map.entry("msg.weight_left", "Left weight stuck. Stand by it"),
             Map.entry("msg.weight_right", "Right weight stuck. Stand by it"),
+            Map.entry("msg.shards_open", "Embershards open above. The lava wants them"),
+            Map.entry("msg.shard_taken", "Embershard: the lava climbs faster now"),
+            Map.entry("msg.shard_lost", "The lava took an embershard"),
+            Map.entry("msg.heavy_share", "Heavy ore: the Vault adds a quarter"),
             Map.entry("msg.ice_above", "Ice above the ceiling: shoot it down on her"),
             Map.entry("msg.joy.shift", "Shift done: more pay at the Ascender"),
             Map.entry("msg.joy.shift_unpaid", "Shift done: the guild pays for no more"),
@@ -96,6 +101,12 @@ final class Texts {
     static String refund(Map<String, Integer> units) {
         return "+" + units.entrySet().stream().map(e -> e.getValue() + " " + Resources.ALL.get(e.getKey()).name().toLowerCase(Locale.ROOT))
                 .collect(Collectors.joining(", ")) + " back in the Vault";
+    }
+
+    /** "Shards 2 of 3: +20 iron, 10 coal". */
+    static String shards(ShardsView s) {
+        return "Shards " + s.carried() + " of " + s.opened() + ": +" + s.pay().units().entrySet().stream()
+                .map(e -> e.getValue() + " " + Resources.ALL.get(e.getKey()).name().toLowerCase(Locale.ROOT)).collect(Collectors.joining(", "));
     }
 
     static String stat(Stat stat) {

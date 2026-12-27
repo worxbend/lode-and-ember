@@ -40,6 +40,8 @@ final class Lamp {
     float x;
     float y;
     float aim;
+    /** Factor on how far it reaches; half with the lights out. */
+    float reach = 1;
 
     void shine(CellWorld world, float atX, float atY, float direction) {
         x = atX;
@@ -71,13 +73,17 @@ final class Lamp {
         if (d >= REACH) {
             return 0;
         }
+        float faint = d / reach;
+        if (faint >= REACH) {
+            return 0;
+        }
         double angle = Math.atan2(dy, dx);
         double off = Math.abs(Math.IEEEremainder(angle - aim, 2 * Math.PI));
         float cone = 1 - ease(0.30f, 0.62f, (float) off);
-        float light = 0.80f * (float) Math.exp(-d / 100) + cone * 0.95f * (float) Math.exp(-d / 240);
+        float light = 0.80f * (float) Math.exp(-faint / 100) + cone * 0.95f * (float) Math.exp(-faint / 240);
         int a = Math.floorMod((int) Math.round(angle / (2 * Math.PI) * ANGLES), ANGLES);
         int s = Math.min(STEPS - 1, (int) (d / STEP));
-        return light * (through[s * ANGLES + a] & 255) / 255f * (1 - ease(130, REACH, d));
+        return light * (through[s * ANGLES + a] & 255) / 255f * (1 - ease(130, REACH, faint));
     }
 
     private static float ease(float from, float to, float v) {

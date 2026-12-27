@@ -10,6 +10,7 @@ import io.worxbend.lodeember.core.api.Stat;
 import io.worxbend.lodeember.core.cell.CellEvents;
 import io.worxbend.lodeember.core.cell.Mat;
 import io.worxbend.lodeember.core.cell.Materials;
+import io.worxbend.lodeember.core.meta.Conditions;
 import io.worxbend.lodeember.core.meta.ResourceDef;
 import io.worxbend.lodeember.core.meta.Resources;
 import io.worxbend.lodeember.core.phys.Yield;
@@ -30,6 +31,7 @@ final class LootSystem implements Loot, BagView {
 
     private final Expedition run;
     private final NuggetField nuggets;
+    private final boolean heavy;
     private final Map<String, Integer> bag = new TreeMap<>();
     /** Thousandths of a cell not yet worth a whole unit, by resource id. */
     private final Map<String, Integer> remainder = new TreeMap<>();
@@ -45,6 +47,7 @@ final class LootSystem implements Loot, BagView {
     LootSystem(Expedition run) {
         this.run = run;
         nuggets = new NuggetField(run);
+        heavy = Conditions.is(run.spec(), Conditions.HEAVY_BAG);
         run.events().on(GameEvent.EnemyKilled.class, k -> {
             if (k.cost() > 0) {
                 nuggets.drop(GLIMMER, k.cost(), k.x(), k.y());
@@ -63,6 +66,11 @@ final class LootSystem implements Loot, BagView {
     public void tick() {
         bagFullWait = Math.max(0, bagFullWait - RunContext.DT);
         nuggets.tick(run.phase(), this::pickUp);
+        if (heavy) {
+            // In twentieths, so that not every pebble works out all numbers anew.
+            float full = Math.min(1, used() / (float) Math.max(1, capacity()));
+            run.sheet().load(Stat.WALK_SPEED, -Conditions.HEAVY_SLOWS * (int) (full * 20) / 20f);
+        }
     }
 
     /** With 0 units: is there room for one? Else takes what fits. */

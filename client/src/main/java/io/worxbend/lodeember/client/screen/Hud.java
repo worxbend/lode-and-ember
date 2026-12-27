@@ -22,6 +22,7 @@ import io.worxbend.lodeember.core.api.Marker;
 import io.worxbend.lodeember.core.api.MissionView;
 import io.worxbend.lodeember.core.api.PlayerView;
 import io.worxbend.lodeember.core.api.Prop;
+import io.worxbend.lodeember.core.api.ShardsView;
 import io.worxbend.lodeember.core.api.SiegeAct;
 import io.worxbend.lodeember.core.api.Run;
 import io.worxbend.lodeember.core.api.RunPhase;
@@ -448,7 +449,7 @@ final class Hud {
         c.bar(x + 5, 21, w - 10, 2, share, Palette.EMBER);
         c.text(left, x + 5, 27, rgb);
         // What to do now comes first, then what may be done besides.
-        int y = plan(c, x + w, step(c, x, 43, w), w);
+        int y = shards(c, x + w, plan(c, x + w, step(c, x, 43, w), w), w);
         if (side != null && run.phase() != RunPhase.BRIEF) {
             int have = m.sideDone();
             boolean done = have >= side.units();
@@ -478,6 +479,28 @@ final class Hud {
             int wide = PixelFont.width(line);
             c.fill(right - wide - 3, y - 2, wide + 6, 10, Palette.INK[0], 0.55f);
             c.textRight(line, right, y, Palette.FLESH[5]);
+            y += 10;
+        }
+        return y + 2;
+    }
+
+    /** What the escape has to offer, and then what is on the back and pays if the siege is won. Returns where it ends. */
+    private int shards(Canvas c, int right, int top, int w) {
+        ShardsView s = run.shards();
+        boolean on = run.phase() == RunPhase.SURGE && s.carried() + s.left() > 0 || run.phase() == RunPhase.SIEGE && s.carried() > 0;
+        if (!on || announcing()) {
+            return top;
+        }
+        int y = top;
+        String text = s.carried() == 0 ? "Embershards: " + s.left() + " on the way up" : Texts.shards(s);
+        List<String> lines = PixelFont.wrap(text, w - 12);
+        for (int i = 0; i < lines.size(); i++) {
+            int wide = PixelFont.width(lines.get(i)) + (i == 0 ? 11 : 0);
+            c.fill(right - wide - 3, y - 2, wide + 6, 10, Palette.INK[0], 0.55f);
+            if (i == 0) {
+                c.glyph(Glyph.EMBER, right - wide, y);
+            }
+            c.textRight(lines.get(i), right, y, Palette.EMBER[5]);
             y += 10;
         }
         return y + 2;
@@ -872,9 +895,15 @@ final class Hud {
             return;
         }
         boolean fleeing = run.phase() == RunPhase.SURGE;
+        Marker shard = fleeing ? shard(run) : null;
+        GateView way = fleeing ? gate(b, true) : null;
+        if (shard != null) {
+            point(c, shard.x(), shard.y() - 4, Glyph.EMBER, Palette.EMBER[5], true, null);
+        }
         int shown = 0;
         for (Marker m : tasks(run)) {
-            if (shown == TASK_ARROWS) {
+            // Two arrows are enough: with a gate and a shard to choose from, up is home.
+            if (shown == TASK_ARROWS || shard != null && way != null) {
                 break;
             }
             shown++;
@@ -908,6 +937,13 @@ final class Hud {
         boolean fleeing = run.phase() == RunPhase.SURGE;
         return run.markers().stream().filter(m -> m.type().equals("home") == fleeing)
                 .sorted(Comparator.comparingDouble(m -> Math.hypot(m.x() - b.centerX(), m.y() - b.centerY()))).toList();
+    }
+
+    /** The nearest embershard that can still be fetched, or null. */
+    static Marker shard(RunView run) {
+        Body b = run.player().body();
+        return run.markers().stream().filter(m -> m.type().equals("shard"))
+                .min(Comparator.comparingDouble(m -> Math.hypot(m.x() - b.centerX(), m.y() - b.centerY()))).orElse(null);
     }
 
     /** The nearest cache or shrine that has been seen and not used, or null. */

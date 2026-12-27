@@ -354,6 +354,12 @@ public final class SummaryScreen extends UiScreen {
         int row = y + 23;
         if (won) {
             row = list(c, "Reward", out.summary().reward().units(), right, row, x + w - 8, Palette.FUNGUS[2]) + 5;
+            int shards = out.marks().getOrDefault("shards", 0);
+            if (shards > 0) {
+                c.glyph(Glyph.EMBER, right, row - 3);
+                c.text(shards == 1 ? "1 embershard in it" : shards + " embershards in it", right + 11, row - 3, Palette.EMBER[1]);
+                row += 9;
+            }
         } else if (!out.lost().isEmpty()) {
             row = list(c, out.crate() ? "Lost: the bag and the crate" : "Lost with the bag", out.lost(), right, row, x + w - 8, Palette.FLESH[3]) + 5;
         }
