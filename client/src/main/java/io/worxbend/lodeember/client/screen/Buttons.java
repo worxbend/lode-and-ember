@@ -103,6 +103,10 @@ final class Buttons {
     private float lastY = Float.NaN;
     private int held;
     private boolean acted;
+    /** The interact key chooses buttons that are not held as well. */
+    private boolean interacts;
+    /** The interact key has not been up since this screen came. */
+    private boolean fresh = true;
     private boolean scrolling;
     /** The button a drag began on, or null. */
     private String dragged;
@@ -276,6 +280,14 @@ final class Buttons {
         act(in, hover);
     }
 
+    /**
+     * For panels that tell to hold the interact key for a purchase: there it must do for the other buttons too. Not everywhere, for on
+     * the summary the press that has just bought something would leave the page.
+     */
+    void withInteract() {
+        interacts = true;
+    }
+
     /** A drag goes on until the button is let go, wherever the mouse is. True while it does. */
     private boolean drag(InputState in) {
         Button b = dragged == null ? null : find(dragged);
@@ -291,10 +303,12 @@ final class Buttons {
     private void act(InputState in, Button hover) {
         Button now = find(focus);
         boolean mouse = hover != null && hover == now;
+        boolean use = interacts && !fresh && in.pressed(Action.INTERACT);
+        fresh &= in.held(Action.INTERACT);
         if (now.hold == 0) {
             if (mouse && in.clicked() && now.enabled && now.pointer != null && now.pointer.at(in.mouseX() - now.x, true)) {
                 dragged = now.id;
-            } else if (in.pressed(Action.CONFIRM) || mouse && in.clicked()) {
+            } else if (in.pressed(Action.CONFIRM) || use || mouse && in.clicked()) {
                 fire(now);
             }
             return;

@@ -68,6 +68,7 @@ final class BuildingScreen extends UiScreen {
         super(services);
         this.play = play;
         def = Buildings.ALL.get(id);
+        buttons.withInteract();
     }
 
     private Profile profile() {

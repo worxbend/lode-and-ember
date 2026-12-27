@@ -140,6 +140,29 @@ class ButtonsTest {
     }
 
     @Test
+    void theInteractKeyChoosesButNotWithThePressThatOpenedThePanel() {
+        buttons.withInteract();
+        layout = () -> buttons.add("a", 0, 0, 40, 12, () -> chosen.add("a"));
+        in.keyDown(Keys.E);
+        tick();
+        tick();
+        assertEquals(List.of(), chosen);
+        in.keyUp(Keys.E);
+        tick();
+        press(Keys.E);
+        assertEquals(List.of("a"), chosen);
+    }
+
+    /** On the summary the press that has just bought something would leave the page. */
+    @Test
+    void elsewhereTheInteractKeyOnlyHolds() {
+        layout = () -> buttons.add("a", 0, 0, 40, 12, () -> chosen.add("a"));
+        tick();
+        press(Keys.E);
+        assertEquals(List.of(), chosen);
+    }
+
+    @Test
     void whatCannotBeDoneDoesNothing() {
         layout = () -> buttons.add("no", 0, 0, 40, 12, () -> chosen.add("no")).enabled(false);
         tick();

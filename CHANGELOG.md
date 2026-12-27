@@ -33,6 +33,7 @@ next version, and the release page on GitHub shows it. Put a line where it belon
 - The handbook explains ore in the gun and the Forge, the records show your fittings, and the summary counts packed magazines you
   lost.
 - In long panels the arrow keys walk through every row, up and down, before they reach "Back", and left and right stay in their row.
+  In building panels E presses every button, not only those that are held.
 
 ## 0.2.0 (2026-12-27)
 
