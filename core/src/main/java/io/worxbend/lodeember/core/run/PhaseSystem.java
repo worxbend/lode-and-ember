@@ -11,6 +11,7 @@ import io.worxbend.lodeember.core.api.RunPhase;
 import io.worxbend.lodeember.core.api.SiegeAct;
 import io.worxbend.lodeember.core.meta.Conditions;
 import io.worxbend.lodeember.core.meta.ContractTypes;
+import io.worxbend.lodeember.core.meta.Novelty;
 import io.worxbend.lodeember.core.meta.Resources;
 import io.worxbend.lodeember.core.meta.SideJob;
 import io.worxbend.lodeember.core.meta.UpgradeDef;
@@ -79,7 +80,7 @@ final class PhaseSystem {
         this.run = run;
         tide = new Tide(run);
         side = run.rng("siege").below(2) * 2 - 1;
-        plan = plan(run.rng("siege.acts"), run.spec().firstRun());
+        plan = plan(run.rng("siege.acts"), run.spec().firstRun() || !run.shows(Novelty.SIEGE_PLANS));
         more = run.rng("siege.shifts");
         weights = new Counterweights(run);
         shards = new Shards(run);
@@ -211,7 +212,7 @@ final class PhaseSystem {
         } else {
             enter(RunPhase.SURGE);
             shards.wake();
-            if (!run.spec().firstRun()) {
+            if (!run.spec().firstRun() && run.shows(Novelty.SIEGE_PLANS)) {
                 run.notice("msg.siege_plan");
             }
             run.director().mode(Director.Mode.FLIGHT);

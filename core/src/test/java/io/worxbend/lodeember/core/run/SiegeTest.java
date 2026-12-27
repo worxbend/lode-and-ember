@@ -166,6 +166,9 @@ class SiegeTest {
             assertEquals(2 / 3f, p.value01(), 0.05f);
             int under = run.swarm().spawn("enm.nest", p.x() + 14, p.y());
             int beside = run.swarm().spawn("enm.nest", p.x() + 70, p.y());
+            for (int i = 0; i < 9; i++) {
+                run.swarm().spawn("enm.nest", p.x() - 16 + 4 * i, p.y());
+            }
             float before = health(run, under);
             float free = health(run, beside);
             run.player().teleport(p.x(), p.y());
@@ -177,6 +180,7 @@ class SiegeTest {
             RunRules.idle(run, 20);
             assertTrue(health(run, under) < before - 0.3f, "it fell on it");
             assertEquals(free, health(run, beside), 0.01f);
+            assertTrue(run.feats().stream().anyMatch(f -> f.id().equals("feat.weight") && f.finished()), "ten below it");
             left = run.siegeLeft();
             hold(run, 60, false);
             assertEquals(left - 1, run.siegeLeft(), 0.05f);

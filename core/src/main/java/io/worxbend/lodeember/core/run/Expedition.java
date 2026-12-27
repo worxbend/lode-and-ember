@@ -44,6 +44,7 @@ import io.worxbend.lodeember.core.enemy.Swarm;
 import io.worxbend.lodeember.core.enemy.SwarmDirector;
 import io.worxbend.lodeember.core.gen.Layout;
 import io.worxbend.lodeember.core.gen.WorldGen;
+import io.worxbend.lodeember.core.meta.Novelty;
 import io.worxbend.lodeember.core.meta.Profile;
 import io.worxbend.lodeember.core.phys.Blast;
 import io.worxbend.lodeember.core.phys.BlastQueue;
@@ -110,6 +111,8 @@ public final class Expedition implements Run, RunContext {
     private int kills;
     /** Assist: factor on all damage to the player. */
     private final float damageTaken;
+    /** Contracts brought home before this one. */
+    private final int practice;
     /** Health and shield lost, by cause. Told to the summary, never asked by the simulation. */
     private final Map<String, Float> hurtBy = new TreeMap<>();
     private String lastHurtBy;
@@ -119,6 +122,7 @@ public final class Expedition implements Run, RunContext {
     private Expedition(RunSetup setup, WorldGen.Result made) {
         spec = setup.spec();
         damageTaken = setup.damageTaken();
+        practice = setup.practice();
         // Counted from here, so a crash after the first save is an expedition left early.
         Profile profile = setup.profile().withRunStarted();
         world = made.world();
@@ -275,6 +279,15 @@ public final class Expedition implements Run, RunContext {
 
     Base base() {
         return base;
+    }
+
+    @Override
+    public boolean shows(Novelty n) {
+        return n.shownAfter(practice);
+    }
+
+    FeatTracker featTracker() {
+        return feats;
     }
 
     CommissionTracker commissionTracker() {
@@ -678,7 +691,7 @@ public final class Expedition implements Run, RunContext {
 
     @Override
     public List<SiegeAct> siegePlan() {
-        return phases.plan();
+        return shows(Novelty.SIEGE_PLANS) ? phases.plan() : List.of();
     }
 
     @Override

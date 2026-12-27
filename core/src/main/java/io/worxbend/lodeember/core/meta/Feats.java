@@ -31,6 +31,8 @@ public final class Feats {
     /** Layers stood in, tiers won in and ores banked, each followed by which. */
     public static final String LAYER = TOP + "layer.";
     public static final String TIER = SUM + "won.";
+    /** Old works solved, by layer. */
+    public static final String WORKS = SUM + "works.";
     public static final String ORE = SUM + "ore.";
 
     /** A building counts as finished from here on, or at its highest level. */
@@ -59,6 +61,8 @@ public final class Feats {
         add("chain", group, "On a roll", "Kill 20 in a row", 20, Grade.SILVER, "top.chain");
         add("multi", group, "Five at a stroke", "Kill 5 at once", 5, Grade.SILVER, "top.multi");
         add("burnt", group, "Well done", "Kill 40 burning enemies in all", 40, Grade.BRONZE, "sum.burnt");
+        add("weight", group, "Dead weight", "Drop a counterweight on 8 enemies at once", 8, Grade.SILVER, "top.weight");
+        add("scouts", group, "Hush", "Stop 3 scouts before they call", 3, Grade.BRONZE, "sum.scouts");
         add("clean", group, "Hardly a scratch", "Complete tier 2 or deeper, losing 40 health at most", 1, Grade.SILVER, "sum.clean");
         group = "Builder";
         add("structures", group, "Master builder", "Set up 30 structures in all", 30, Grade.SILVER, "sum.built");
@@ -71,17 +75,23 @@ public final class Feats {
         add("gates", group, "Lamplighter", "Bring power to 5 gates in one expedition", 5, Grade.SILVER, "top.gates");
         add("chests", group, "Finders keepers", "Open 15 caches in all", 15, Grade.SILVER, "sum.chests");
         add("shrines", group, "Pilgrim", "Use 5 shrines in all", 5, Grade.SILVER, "sum.shrines");
+        add("works", group, "The old masters", "Solve the old works of all four layers", TIERS, Grade.SILVER, "works");
         add("cards", group, "Full hand", "Pick 10 cards in one expedition", 10, Grade.SILVER, "top.cards");
         group = "Master";
         add("tiers", group, "Four floors", "Complete a contract in every tier", TIERS, Grade.GOLD, "tiers");
         add("hazard", group, "Danger money", "Complete a contract at Hazard 3", 1, Grade.GOLD, "sum.hazard_3");
         add("queen", group, "The fire is out", "Kill the Mother Furnace", 1, Grade.GOLD, "sum.queens");
+        add("shards", group, "Hands full of embers", "Bring 3 embershards through one siege", 3, Grade.GOLD, "top.shards");
         add("shifts", group, "Overtime", "Work 5 overtime shifts in one expedition", 5, Grade.GOLD, "top.shifts");
         group = "Secret";
         secret("close", group, "By a hair", "Board the Ascender with less than 5 health", Grade.GOLD, "sum.close",
                 "The Ascender takes anybody who can still stand");
         secret("pacifist", group, "Not a shot", "Complete a contract without firing a weapon", Grade.GOLD, "sum.no_shots",
                 "A drill, some walls and steady nerves");
+        secret("short_way", group, "Against the arrow", "Escape up a short way while the lava climbs", Grade.SILVER, "sum.short_ways",
+                "Short ways lead up as well");
+        secret("vents", group, "All three ways", "Choke three vents: by water, by cold and by draining", Grade.GOLD, "sum.vents_all_ways",
+                "Three vents, and no trick twice");
     }
 
     private Feats() {}
@@ -125,6 +135,7 @@ public final class Feats {
             case "melted" -> records.applyAsInt("sum.gold_cells") / Resources.CELLS_PER_UNIT;
             case "ores" -> (int) Resources.ALL.all().stream().filter(r -> r.ore() != 0 && records.applyAsInt(ORE + r.id()) > 0).count();
             case "layers" -> numbered(LAYER, records);
+            case "works" -> numbered(WORKS, records);
             case "tiers" -> numbered(TIER, records);
             default -> records.applyAsInt(f.measure());
         };

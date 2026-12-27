@@ -107,6 +107,7 @@ class ShardsTest {
             assertEquals(RunPhase.EXTRACTED, run.phase());
             assertEquals(ContractTypes.reward(run.spec()).plus(pay), run.summary().reward());
             assertEquals(2, run.marks().get("shards"));
+            assertEquals(2, run.profile().records().get("top.shards"), "for the feat, once they are home");
         }
     }
 

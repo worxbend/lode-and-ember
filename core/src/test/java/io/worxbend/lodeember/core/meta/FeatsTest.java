@@ -42,6 +42,7 @@ class FeatsTest {
         for (int i = 1; i <= 4; i++) {
             records.put(Feats.LAYER + i, 1);
             records.put(Feats.TIER + i, 1);
+            records.put(Feats.WORKS + i, 1);
         }
         Resources.ALL.all().forEach(r -> records.put(Feats.ORE + r.id(), 1));
         records.put("sum.gold_cells", 200 * Resources.CELLS_PER_UNIT);

@@ -12,6 +12,7 @@ import io.worxbend.lodeember.core.cell.Materials;
 import io.worxbend.lodeember.core.gen.Fork;
 import io.worxbend.lodeember.core.gen.Place;
 import io.worxbend.lodeember.core.meta.ContractTypes;
+import io.worxbend.lodeember.core.meta.Novelty;
 import io.worxbend.lodeember.core.phys.Body;
 import io.worxbend.lodeember.core.util.Rng;
 import java.util.ArrayList;
@@ -104,7 +105,7 @@ final class Shards {
         Body b = run.player().body();
         int ground = run.layout().groundY();
         startFoot = Math.round(b.footY());
-        if (!run.spec().firstRun() && startFoot - ABOVE[0][1] > ground + DEEP) {
+        if (!run.spec().firstRun() && run.shows(Novelty.SHARDS) && startFoot - ABOVE[0][1] > ground + DEEP) {
             map = new FlightMap(run.world(), ground - 64, startFoot + 64);
         }
     }

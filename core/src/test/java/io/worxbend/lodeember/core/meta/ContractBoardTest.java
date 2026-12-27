@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 /** What the board promises, over many boards. */
 class ContractBoardTest {
     private static Profile at(int hearth, long seed) {
-        return Profile.fresh(seed).withBuildings(Map.of("bld.hearth", hearth)).withRunStarted().withExtraction();
+        return Profile.fresh(seed).withBuildings(Map.of("bld.hearth", hearth)).withRunStarted().withExtraction().withExtraction();
     }
 
     @Test
@@ -113,6 +113,9 @@ class ContractBoardTest {
         for (long seed = 0; seed < 50; seed++) {
             assertTrue(ContractBoard.offers(Profile.fresh(seed).withRunStarted(), 0).stream().allMatch(s -> s.condition() == null),
                     "none before the first contract is done");
+            Profile second = Profile.fresh(seed).withBuildings(Map.of("bld.hearth", 2)).withRunStarted().withExtraction();
+            assertTrue(ContractBoard.offers(second, 0).stream().allMatch(s -> s.condition() == null && !s.contractId().equals("msn.vents")),
+                    "nor on the second, which has enough that is new");
         }
     }
 

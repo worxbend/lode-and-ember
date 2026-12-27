@@ -45,7 +45,7 @@ public final class ContractBoard {
             // Nobody has to learn on a contract meant for those who know: the first one waits until it is done.
             board.add(RunSpec.first(seed));
         } else {
-            board.add(top == 4 ? spec(seed, 0, QUEEN, 4, first) : spec(seed, 0, special(top, first), top, first));
+            board.add(top == 4 ? spec(seed, 0, QUEEN, 4, first) : spec(seed, 0, special(profile, top, first), top, first));
         }
         Rng second = Rng.of(seed, "board.1");
         board.add(spec(seed, 1, HAUL, second.between(1, top), second));
@@ -54,10 +54,10 @@ public final class ContractBoard {
         RunSpec last;
         int tries = 0;
         do {
-            last = spec(seed, 2, third.chance(0.4f) ? HAUL : special(tier, third), tier, third);
+            last = spec(seed, 2, third.chance(0.4f) ? HAUL : special(profile, tier, third), tier, third);
         } while (repeats(board, last) && ++tries < 40);
         board.add(last);
-        if (!profile.novice()) {
+        if (Novelty.CONDITIONS.shownAfter(profile.extractions())) {
             conditions(seed, board);
         }
         return List.copyOf(board);
@@ -83,8 +83,9 @@ public final class ContractBoard {
         }
     }
 
-    private static String special(int tier, Rng rng) {
-        List<String> open = Stream.of(BOILERS, CRUCIBLE, VENTS).filter(id -> tier >= ContractTypes.ALL.get(id).minTier()).toList();
+    private static String special(Profile profile, int tier, Rng rng) {
+        List<String> open = Stream.of(BOILERS, CRUCIBLE, VENTS).filter(id -> tier >= ContractTypes.ALL.get(id).minTier()
+                && (!id.equals(VENTS) || Novelty.VENTS.shownAfter(profile.extractions()))).toList();
         return open.get(rng.below(open.size()));
     }
 

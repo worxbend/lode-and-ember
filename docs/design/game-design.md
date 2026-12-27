@@ -635,7 +635,18 @@ Expeditions are not resumable in the first build. The save is written on every b
 
 ### 17.1 The guide
 
-On the first expedition a panel under the contract shows one step at a time, with a bar where progress can be counted and one arrow to where it is done; all other arrows are hidden. Steps: legs, shaft, drill, 40 ore, gate, bank, purchase, quota, flight, Ascender, siege, boarding. If the Vault can pay for something at the start (after a first death), the purchase comes first. "Defend yourself" interrupts them while an enemy is near and fewer than 3 have died (a glutton does not count); it gives way within 60 px of a gate, for good once a gate has power, and after 12 s. "Hold the base" counts the waves of the siege, a third of the charge each, with a bar. "A chest" does the same while a closed cache is within 200 px, until it is 260 px away, open, or enemies are near. The world of a first expedition has a cache within 330 px of its first gate (measured: 40 of 40 worlds, 10 of 40 before). The guide only looks on: steps that are already done, or no longer matter, are skipped, and doing a later step proves all before it (who has dug 150 cells or is 50 px down needs no word about walking). Hints about single ores wait until "Fill your pockets". Switching hints off switches it off. Before the first drop the loading screen shows four lines and waits for a key. After a loss the summary names the cause, what helps against it and what hurt most. Every wound carries its cause and direction (`GameEvent.PlayerHurt`), and the amounts add up to the health and shield lost. The handbook (`HandbookScreen`) is on the title and in the pause menu.
+On the first expedition a panel under the contract shows one step at a time, with a bar where progress can be counted and one arrow to where it is done; all other arrows are hidden, also at the base while a step has none. Steps: legs, shaft, drill, 40 ore, gate, bank, purchase, quota, flight, Ascender, siege, boarding. If the Vault can pay for something at the start (after a first death), the purchase comes first. "Defend yourself" interrupts them while an enemy is near and fewer than 3 have died (a glutton does not count); it gives way within 60 px of a gate, for good once a gate has power, and after 12 s. "Hold the base" counts the waves of the siege, a third of the charge each, with a bar. "A chest" does the same while a closed cache is within 200 px, until it is 260 px away, open, or enemies are near. The world of a first expedition has a cache within 330 px of its first gate (measured: 40 of 40 worlds, 10 of 40 before). The guide only looks on: steps that are already done, or no longer matter, are skipped, and doing a later step proves all before it (who has dug 150 cells or is 50 px down needs no word about walking). Hints about single ores wait until "Fill your pockets". Switching hints off switches it off. Before the first drop the loading screen shows four lines and waits for a key. After a loss the summary names the cause, what helps against it and what hurt most. Every wound carries its cause and direction (`GameEvent.PlayerHurt`), and the amounts add up to the health and shield lost. The handbook (`HandbookScreen`) is on the title and in the pause menu.
+
+**One thing at a time.** What an expedition holds depends on the contracts brought home before it (`Novelty`, handed to the run as `RunSetup.practice`), so the same setup plays out the same. A lost run holds nothing new back and brings nothing new.
+
+| Contracts done | New |
+|---|---|
+| 0 | the ground rules, one stuck weight in the siege |
+| 1 | short ways and old works in the first layer, the side job; a weight in every act |
+| 2 | conditions on the board, Choke the Vents, coats, new acts of the siege and the plan that tells of them |
+| 3 | embershards, scouts |
+
+Until then the siege has the three acts of the first one. Scenarios, tests and the bench see everything unless they say otherwise. Landings, vents and scouts also need tier 2, so Hearth 2.
 
 ### 17.2 What to buy
 
@@ -647,13 +658,15 @@ A hint has 15 s of screen time per run, then makes room for the next.
 
 Hints about ore, drill, bag, building and satchel show only before the Deep wakes. Those about a single ore take at most 5 s at a time and come twice a run, at least 20 s apart, and never while an enemy is near.
 
-News at the top stands on a dark strip between the panels, with large text below those at the left, two lines at most (`Notices`). Warnings of waves, siege and the waking come first and push praise out; of praise one line shows at a time and two may wait. Under the contract panel comes the current step, then the side job, then one or two short tasks. On the way out and in the siege at most one short task is shown, and with large text none on the way out; there a feat waits until no news is on the screen.
+News at the top stands on a dark strip between the panels, with large text below those at the left, two lines at most (`Notices`). Warnings of waves, siege and the waking come first and push praise out; of praise one line shows at a time and two may wait. What explains something new (a layer, an old work, a coat, the embershards) comes one line at a time and never beside a warning: it waits for up to 12 s, and one that a warning cut short in its first 75 ticks comes again.
+
+Below the contract panel stand at most three lines, two with large text once the Deep is awake, one beside the guide; what finds no room is left out. The order is: the current step (for 10 s, for as long as it changes in boilers, crucible and vents, and in the siege), embershards with what they pay in all, the plan of the siege, the side job, short tasks. In the siege short tasks go before the side job. With large text no short task shows on the way out, and a feat waits until no news is on the screen.
 
 One line at a time, bottom centre, never pausing. Each is shown until done, then never again. They can be turned off.
 
 | Id | When | Text | Done when |
 |---|---|---|---|
-| `hint.move` | first spawn | A/D to walk, Space to jump, hold Space to fly | flew 40 px |
+| `hint.move` | first spawn | A/D to walk, Space to jump, hold Space to fly | flew 40 px (the step of the guide: 24) |
 | `hint.drill` | near the shaft | Hold right mouse to drill | 100 cells dug |
 | `hint.fork` | a sign of a short way within 170 px | Two ways: the one with the sign is shorter, and dangerous | that sign left behind |
 | `hint.ore` | iron within 80 px | Ore glints. Drill it, then walk over the nuggets | 5 units carried |
@@ -675,7 +688,7 @@ One line at a time, bottom centre, never pausing. Each is shown until done, then
 | `hint.boiler_water` | boiler with coal, without water | Now water: pour it in, or dig it a channel | tank is full |
 | `hint.boiler_hold` | boiler lit or stalled | Stay close until it holds. Drill it if it stalls | it holds |
 | `hint.pour` | crucible within 170 px | Molten gold pays more here than thrown nuggets | poured from the siphon there |
-| `hint.vent` | open vent within 170 px | Put the lava out: water, cold, or a hole from below | one is choked |
+| `hint.vent` | open vent within 170 px | Water or cold puts it out. Or cut the grate and stand clear | one is choked |
 | `hint.satchel` | satchel in hand, outside the base | F throws a charge, once more sets it off | set one off |
 
 ### 17.4 Assists
@@ -721,7 +734,7 @@ There is always a small goal that is nearly done, and a career that grows after 
 
 ### Feats
 
-Earned once and kept for ever (`Feats`, 35 of them). `FeatTracker` counts from events and state and changes nothing but the profile and the Vault.
+Earned once and kept for ever (`Feats`, 41 of them). `FeatTracker` counts from events and state and changes nothing but the profile and the Vault.
 
 | Group | Id (`feat.`) | Name | For | Grade | Counted as |
 |---|---|---|---|---|---|
@@ -743,6 +756,8 @@ Earned once and kept for ever (`Feats`, 35 of them). `FeatTracker` counts from e
 | Fighter | `chain` | On a roll | Kill 20 in a row | silver | `top.chain` |
 | Fighter | `multi` | Five at a stroke | Kill 5 at once | silver | `top.multi` |
 | Fighter | `burnt` | Well done | Kill 40 burning enemies in all | bronze | `sum.burnt` |
+| Fighter | `weight` | Dead weight | Drop a counterweight on 8 enemies at once | silver | `top.weight` |
+| Fighter | `scouts` | Hush | Stop 3 scouts before they call | bronze | `sum.scouts` |
 | Fighter | `clean` | Hardly a scratch | Complete tier 2 or deeper, losing 40 health at most | silver | `sum.clean` |
 | Builder | `structures` | Master builder | Set up 30 structures in all | silver | `sum.built` |
 | Builder | `turrets` | Crossfire | Have 4 of your turrets standing at once | silver | `top.turrets` |
@@ -753,13 +768,17 @@ Earned once and kept for ever (`Feats`, 35 of them). `FeatTracker` counts from e
 | Explorer | `gates` | Lamplighter | Bring power to 5 gates in one expedition | silver | `top.gates` |
 | Explorer | `chests` | Finders keepers | Open 15 caches in all | silver | `sum.chests` |
 | Explorer | `shrines` | Pilgrim | Use 5 shrines in all | silver | `sum.shrines` |
+| Explorer | `works` | The old masters | Solve the old works of all four layers | silver | `works` |
 | Explorer | `cards` | Full hand | Pick 10 cards in one expedition | silver | `top.cards` |
 | Master | `tiers` | Four floors | Complete a contract in every tier | gold | `tiers` |
 | Master | `hazard` | Danger money | Complete a contract at Hazard 3 | gold | `sum.hazard_3` |
 | Master | `queen` | The fire is out | Kill the Mother Furnace | gold | `sum.queens` |
+| Master | `shards` | Hands full of embers | Bring 3 embershards through one siege | gold | `top.shards` |
 | Master | `shifts` | Overtime | Work 5 overtime shifts in one expedition | gold | `top.shifts` |
 | Secret | `close` | By a hair | Board the Ascender with less than 5 health | gold | `sum.close` |
 | Secret | `pacifist` | Not a shot | Complete a contract without firing a weapon | gold | `sum.no_shots` |
+| Secret | `short_way` | Against the arrow | Escape up a short way while the lava climbs | silver | `sum.short_ways` |
+| Secret | `vents` | All three ways | Choke three vents: by water, by cold and by draining | gold | `sum.vents_all_ways` |
 
 - **Pay**, into the Vault at once: bronze 20 Fe 10 Co, silver 40 Fe 20 Co, gold 60 Fe and from Hearth 3 also 20 Au. No Seals and no stats.
 - **Records** live in the open map `records` of the profile, so the format of the save stays at version 1: `feat.*` = 1 once earned, `sum.*` for totals over all expeditions, `top.*` for the best single one, `seen.*` for kinds of enemies killed. During a run the profile holds the records of before and the tracker what came on top. Both are added up when the run ends, however it ends. The profile is written when a feat is earned and at the end.
@@ -767,6 +786,7 @@ Earned once and kept for ever (`Feats`, 35 of them). `FeatTracker` counts from e
 - Structures and turrets of the Ramparts do not count, only what the player builds. A shot is a shot when the ammunition of a weapon goes down.
 - A secret feat shows `???` and a clue until it is earned.
 - The longest chain comes from `KillChain`: every kill in a row counts, up to the last one the player had a hand in. A gate counts once per expedition, also if the surge puts it out and it is cranked again.
+- Old works are kept by layer (`sum.works.1` to `4`), at the moment one is solved. A short way counts from its lower end through its hall to its upper end, in the surge. A vent went out by draining if its grate has a hole, by cold if the cryo lance was pointed at its bowl for 2 s, else by water; all three have to be of one contract.
 - Kills at once, veins cleared and overtime shifts are read from the cues `vfx.multi`, `vfx.vein_done` and `vfx.shift_done`; their strength is the number.
 - **Shown** as a plate above the item slots (8 ticks to slide in, 150 to stay, one after another, no sliding with "Less motion", never under a banner) with `sfx.feat`, the commission bells and one more. After a win they go on showing beside the Ascender, 60 ticks each, those earned by winning first; the look at the win lasts 100 ticks, and up to 280 while there are plates left. Any key ends it. Also in a list opened from the title and the pause menu, the three nearest to done on top; and on the summary.
 

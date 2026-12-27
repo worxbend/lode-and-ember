@@ -1,6 +1,7 @@
 package io.worxbend.lodeember.core.run;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.worxbend.lodeember.core.api.Command;
@@ -105,6 +106,31 @@ class VentsTest {
                 }
             }
             assertTrue(below > 400, "it lies in the sump: " + below);
+        }
+    }
+
+    @Test
+    void threeVentsInThreeWaysAreAFeat() {
+        try (Expedition run = RunRules.scenario("vents")) {
+            beside(run, 0);
+            RunRules.idle(run, 2);
+            flood(run, 0, 900);
+            secondsUntilChoked(run, 0, 40);
+            beside(run, 1);
+            breakTheGrate(run, 1);
+            secondsUntilChoked(run, 1, 40);
+            assertFalse(run.feats().stream().anyMatch(f -> f.id().equals("feat.vents") && f.finished()));
+            beside(run, 2);
+            Prop v = vent(run, 2);
+            for (int t = 0; t < 60 * 30 && !vent(run, 2).state().equals("open"); t++) {
+                run.heat(new HeatZone(v.x() + t % 60 - 30, v.y() + 6, 20, 60, true));
+                if (t % 6 == 0) {
+                    run.events().emit(new GameEvent.Beam("vfx.cryo", v.x() - 60, v.y() - 10, v.x(), v.y() + 4));
+                }
+                wait(run, 1);
+            }
+            assertEquals(3, run.mission().done());
+            assertTrue(run.feats().stream().anyMatch(f -> f.id().equals("feat.vents") && f.finished()));
         }
     }
 

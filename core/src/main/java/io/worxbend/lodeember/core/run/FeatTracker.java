@@ -8,6 +8,7 @@ import io.worxbend.lodeember.core.api.RunPhase;
 import io.worxbend.lodeember.core.api.StructureView;
 import io.worxbend.lodeember.core.cell.CellEvents;
 import io.worxbend.lodeember.core.cell.Mat;
+import io.worxbend.lodeember.core.gen.Fork;
 import io.worxbend.lodeember.core.meta.Feats;
 import io.worxbend.lodeember.core.meta.Feats.Feat;
 import io.worxbend.lodeember.core.meta.Profile;
@@ -29,6 +30,8 @@ final class FeatTracker {
     /** Only from tier 2 on: at the start everybody gets away with little. */
     private static final float SCRATCH = 40;
     private static final float A_HAIR = 5;
+    /** px around the end of a short way that count as being there. */
+    private static final int MOUTH = 44;
     /** What the summary may show, and the record each is measured against. */
     private static final Map<String, String> MARKS = Map.of("chain", "top.chain", "veins", "top.veins", "shifts", "top.shifts",
             "cells", "sum.cells", "kills", "top.kills", "home", "top.home");
@@ -49,6 +52,9 @@ final class FeatTracker {
     private Profile judged;
     private float hurt;
     private boolean shot;
+    /** Layer of the short way whose lower end was passed on the escape, else 0, and whether its hall was too. */
+    private int fork;
+    private boolean through;
     /** The bag could not have taken more at the end of the last tick. */
     private boolean full;
 
@@ -77,6 +83,7 @@ final class FeatTracker {
             add("sum.queens", k.type().equals(QueenContract.BOSS) ? 1 : 0);
             add("sum.burnt", CommissionTracker.burning(run, k) ? 1 : 0);
         });
+        events.on(GameEvent.Notice.class, n -> add("sum.scouts", n.id().equals("msg.joy.scout") ? 1 : 0));
         events.on(GameEvent.PlayerHurt.class, h -> hurt += h.amount());
         events.on(GameEvent.StructureBuilt.class, s -> add("sum.built", mine(s.type()) ? 1 : 0));
         events.on(GameEvent.Acquired.class, a -> add("top.cards", a.id().startsWith("up.") ? 1 : 0));
@@ -114,6 +121,43 @@ final class FeatTracker {
         }
     }
 
+    /** The puzzle of an old work in this layer. */
+    void solvedWork(int layer) {
+        add(Feats.WORKS + layer, 1);
+    }
+
+    /** So many enemies were below a counterweight when it came down. */
+    void crushed(int enemies) {
+        best("top.weight", enemies);
+    }
+
+    /** One contract, three vents, and each went out in another way. */
+    void ventsAllWays() {
+        add("sum.vents_all_ways", 1);
+    }
+
+    /** From the lower end of a short way through its hall to the upper one, with the lava behind. */
+    private void escape(Body b) {
+        for (Fork f : run.layout().forks()) {
+            int last = f.x().length - 1;
+            if (at(b, f.x()[last], f.y()[last])) {
+                fork = f.tier();
+                through = false;
+            } else if (fork == f.tier()) {
+                through |= f.inHall(b.centerX(), b.centerY());
+                if (through && at(b, f.x()[0], f.y()[0])) {
+                    add("sum.short_ways", 1);
+                    fork = 0;
+                    through = false;
+                }
+            }
+        }
+    }
+
+    private static boolean at(Body b, int x, int y) {
+        return Math.abs(b.centerX() - x) < MOUTH && Math.abs(b.centerY() - y) < MOUTH;
+    }
+
     void tick() {
         look();
         judge();
@@ -138,6 +182,9 @@ final class FeatTracker {
         int layer = run.layout().tierAt((int) b.centerX(), (int) b.centerY());
         if (layer > 0 && !now.containsKey(LAYERS[layer])) {
             best(LAYERS[layer], 1);
+        }
+        if (run.phase() == RunPhase.SURGE) {
+            escape(b);
         }
         int turrets = 0;
         for (StructureView s : run.structures()) {
@@ -164,6 +211,7 @@ final class FeatTracker {
             add("sum.hazard_3", run.spec().hazard() >= 3 ? 1 : 0);
             add("sum.close", run.player().health() < A_HAIR ? 1 : 0);
             add("sum.no_shots", shot ? 0 : 1);
+            best("top.shards", run.phases().shards().carried());
         }
         judge();
         Profile p = run.profile();
@@ -225,6 +273,7 @@ final class FeatTracker {
     }
 
     int hiddenState() {
-        return ((now.hashCode() * 31 + Float.floatToIntBits(hurt)) * 31 + ammo.hashCode() * 31 + gates.hashCode()) * 4 + (shot ? 2 : 0) + (full ? 1 : 0);
+        return ((now.hashCode() * 31 + Float.floatToIntBits(hurt)) * 31 + ammo.hashCode() * 31 + gates.hashCode()) * 4 + (shot ? 2 : 0) + (full ? 1 : 0)
+                + (fork * 2 + (through ? 1 : 0)) * 961;
     }
 }
