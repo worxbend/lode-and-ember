@@ -733,7 +733,7 @@ One line at a time, bottom centre, never pausing. Each is shown until done, then
 | `hint.shoot` | first enemy on screen | Left mouse to fire | first kill |
 | `hint.swap` | magazine empty, an enemy close | Empty? Q takes the other gun | swapped twice |
 | `hint.pocket` | a packed magazine along, an enemy near; from the second contract on | C loads a packed magazine at once | one used |
-| `hint.load` | ore for a load in the bag, an enemy near; from the second contract on | C loads coal: the next magazine burns (or the ore at hand: leaps, bursts, freezes) | a loaded magazine is in |
+| `hint.load` | ore for a load in the bag, an enemy near; from the second contract on | C loads coal: the next magazine burns (or the ore at hand: leaps, bursts, freezes; a stream reaches further) | a loaded magazine is in |
 | `hint.gate` | first gate found | Feed it ore, or stand by and crank it. Cranking is loud (in a broken network or once the Deep is awake: Stand by the gate to crank it. Cranking is loud) | gate powered |
 | `hint.bag` | bag at 70% | Bag filling up. Loot is only safe at the Vault: take the gate home | loot banked |
 | `hint.coal` | first coal within 80 px | Coal burns. One spark sets the vein alight | 5 Co carried or 40 coal cells burnt |

@@ -12,6 +12,7 @@ import io.worxbend.lodeember.core.api.PlayerInput;
 import io.worxbend.lodeember.core.api.PlayerView.WeaponView;
 import io.worxbend.lodeember.core.api.RunSpec;
 import io.worxbend.lodeember.core.api.Status;
+import io.worxbend.lodeember.core.cell.Cell;
 import io.worxbend.lodeember.core.cell.Mat;
 import io.worxbend.lodeember.core.meta.Profile;
 import io.worxbend.lodeember.core.meta.SaveStores;
@@ -340,6 +341,41 @@ class LoadsTest {
                 cryo = Math.max(cryo, s.count(Mat.CRYO));
             }
             assertTrue(cryo >= 8 && cryo <= 20, "14 cells, a few still fly or boil away: " + cryo);
+        }
+    }
+
+    /** Every shell of a magazine spills once, however many are in the air. */
+    @Test
+    void noShellOfAMagazineIsForgotten() {
+        for (boolean cluster : new boolean[] {false, true}) {
+            try (Stage s = with("wpn.mortar")) {
+                if (cluster) {
+                    s.rank("up.oc_mortar");
+                }
+                s.run.director().mode(Director.Mode.OFF);
+                s.run.player().pack(0, Loads.FROST);
+                press(s).ticks(31);
+                int rounds = hand(s).ammo();
+                // Straight up, so that the first are still in the air when the last one leaves.
+                s.aim(60, -100);
+                int spilt = 0;
+                int before = 0;
+                for (int i = 0; i < 600; i++) {
+                    s.hold(hand(s).load() != null ? PlayerInput.FIRE : 0).ticks(1);
+                    int cold = 0;
+                    for (int k = 0; k < s.ctx.debris().count(); k++) {
+                        cold += Cell.mat(s.ctx.debris().cell(k)) == Mat.CRYO ? 1 : 0;
+                    }
+                    spilt += Math.max(0, cold - before);
+                    before = cold;
+                }
+                long blasts = s.events.stream().filter(e -> e instanceof GameEvent.Exploded).count();
+                assertEquals(rounds * (cluster ? 3 : 1), blasts);
+                assertEquals(0, s.ctx.projectiles().count());
+                int all = rounds * (cluster ? 15 : 14);
+                // Some land in the tick they start, some that lie there are blown up again by the next shell.
+                assertTrue(spilt > all * 0.8 && spilt < all * 1.2, spilt + " cells of " + all);
+            }
         }
     }
 

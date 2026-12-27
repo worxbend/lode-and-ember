@@ -432,6 +432,8 @@ final class Hints {
         boolean loaded;
         /** An ore that is carried and that the gun in hand takes, or null. The one of the contract is not suggested. */
         LoadDef ore;
+        /** The gun in hand is a stream, for which its ore means reach. */
+        private boolean stream;
         private int slot;
         private int pockets;
 
@@ -446,6 +448,7 @@ final class Hints {
                 slot = p.weaponSlot();
             }
             empty = gun != null && gun.reload01() > 0 && gun.ammo() == 0 && !gun.choosing() && other != null && other.reload01() == 0;
+            stream = gun != null && (gun.id().equals("wpn.flamer") || gun.id().equals("wpn.cryo_lance"));
             boolean plain = p.loads() && gun != null && gun.load() == null;
             pockets = filled();
             packed = plain && p.pockets().stream().anyMatch(l -> l != null && Loads.ALL.get(l).fits(gun.id()));
@@ -465,7 +468,7 @@ final class Hints {
         String words() {
             LoadDef d = ore == null ? told : ore;
             told = d;
-            String does = switch (d.id()) {
+            String does = stream ? "reaches further" : switch (d.id()) {
                 case Loads.JUMP -> "leaps";
                 case Loads.BURST -> "bursts";
                 case Loads.FROST -> "freezes";

@@ -190,6 +190,17 @@ class GunSignsTest {
         assertTrue(learned.contains("hint.load"));
     }
 
+    /** Ore in a stream gives reach and nothing else, so the hint must not promise fire. */
+    @Test
+    void theHintSaysWhatAStreamGets() {
+        run.player().equip(0, "wpn.flamer");
+        Hints h = hints(new ArrayList<>());
+        carry("res.coal", 20);
+        enemy();
+        look(h, 0, 20);
+        assertEquals("{LOAD} loads coal: the next magazine reaches further", h.current());
+    }
+
     @Test
     void packedMagazinesAndTheOtherGunAreExplained() {
         List<String> learned = new ArrayList<>();

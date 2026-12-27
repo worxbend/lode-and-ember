@@ -141,6 +141,9 @@ final class Shellfire {
         int h = 1;
         for (Shell s : shells) {
             h = ((h * 31 + Float.floatToIntBits(s.x)) * 31 + Float.floatToIntBits(s.y)) * 31 + s.gone;
+            // Not the hash of the whole spec: that of an enum differs from one start of the game to the next.
+            h = (h * 31 + Float.floatToIntBits(s.step)) * 31 + s.spec.flight().load().hashCode();
+            h = (h * 31 + Float.floatToIntBits(s.spec.damage())) * 31 + s.spec.blastRadius();
         }
         return h;
     }

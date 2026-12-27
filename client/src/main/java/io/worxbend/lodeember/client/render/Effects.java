@@ -15,6 +15,7 @@ import io.worxbend.lodeember.core.api.RunContext;
 import io.worxbend.lodeember.core.api.RunPhase;
 import io.worxbend.lodeember.core.api.RunView;
 import io.worxbend.lodeember.core.cell.Mat;
+import io.worxbend.lodeember.core.phys.Body;
 import io.worxbend.lodeember.core.player.LoadDef;
 import io.worxbend.lodeember.core.player.Loads;
 import io.worxbend.lodeember.core.util.Rng;
@@ -136,7 +137,12 @@ final class Effects {
         }
     }
 
+    /** An arc that starts so near to the player's middle left his own gun. */
+    private static final float MUZZLE_NEAR = 16;
+
     private final List<Loaded> loaded = new ArrayList<>();
+    /** The weapon in hand as it was a tick ago. */
+    private PlayerView.WeaponView handBefore;
     final Particles particles = new Particles();
     final Impact impact;
     final List<Number> numbers = new ArrayList<>();
@@ -429,14 +435,35 @@ final class Effects {
         }
     }
 
-    /** What the shots of the weapon in hand carry, or null. */
-    private String loadInHand() {
+    private PlayerView.WeaponView hand() {
         if (run == null) {
             return null;
         }
         List<PlayerView.WeaponView> all = run.player().weapons();
-        int hand = run.player().weaponSlot();
-        return hand < all.size() && all.get(hand) != null ? all.get(hand).load() : null;
+        int slot = run.player().weaponSlot();
+        return slot < all.size() ? all.get(slot) : null;
+    }
+
+    /** What the shot of this tick carried: after the last round of a magazine the gun knows nothing of its ore any more. */
+    private String loadShot() {
+        PlayerView.WeaponView gun = hand();
+        if (gun == null || gun.load() != null) {
+            return gun == null ? null : gun.load();
+        }
+        return handBefore != null && handBefore.id().equals(gun.id()) ? handBefore.load() : null;
+    }
+
+    /** Does this arc come from the coil in hand, or go on from one that does? Turrets and cards throw arcs too. */
+    private boolean ownArc(GameEvent.Beam b) {
+        PlayerView.WeaponView gun = hand();
+        if (gun == null || !gun.id().equals("wpn.arc_coil")) {
+            return false;
+        }
+        Body body = run.player().body();
+        if (Math.hypot(b.x0() - body.centerX(), b.y0() - body.centerY()) < MUZZLE_NEAR) {
+            return true;
+        }
+        return bolts.stream().anyMatch(o -> o.born == now && o.load != null && Math.hypot(o.x1 - b.x0(), o.y1 - b.y0()) < 1);
     }
 
     /** The ore of the shot that struck here: the nearest that was on its way in the tick before. Null for a plain one. */
@@ -536,10 +563,10 @@ final class Effects {
 
     private void beam(GameEvent.Beam b) {
         boolean arc = b.id().contains("arc");
-        boolean own = b.id().equals("vfx.flame") || b.id().equals("vfx.cryo") || arc;
+        String load = (arc ? ownArc(b) : b.id().equals("vfx.flame") || b.id().equals("vfx.cryo")) ? loadShot() : null;
         bolts.removeIf(o -> !arc && o.id.equals(b.id()) && Math.hypot(o.x0 - b.x0(), o.y0 - b.y0()) < 24);
         if (bolts.size() < 60) {
-            bolts.add(new Bolt(b.id(), b.x0(), b.y0(), b.x1(), b.y1(), now, arc ? 5 : b.id().contains("siphon") ? 8 : 3, own ? loadInHand() : null));
+            bolts.add(new Bolt(b.id(), b.x0(), b.y0(), b.x1(), b.y1(), now, arc ? 5 : b.id().contains("siphon") ? 8 : 3, load));
         }
         if (b.id().contains("siphon")) {
             return;
@@ -547,8 +574,7 @@ final class Effects {
         if (arc) {
             flash(b.x1(), b.y1(), 60, Palette.ICE, 0.5f, 3, true);
             burst(ARC, b.x1(), b.y1(), 6, 130, 7);
-            String load = loadInHand();
-            if (load != null && run.player().weapons().get(run.player().weaponSlot()).id().equals("wpn.arc_coil")) {
+            if (load != null) {
                 burst(ORE_SPARKS.get(load), b.x1(), b.y1(), 6, 90, 14);
             }
         } else if (cold(b.id())) {
@@ -734,6 +760,7 @@ final class Effects {
         run = view;
         now++;
         rememberLoaded(view.projectiles());
+        handBefore = hand();
         puffs = 0;
         oreCoins = 0;
         hauled.tick();
