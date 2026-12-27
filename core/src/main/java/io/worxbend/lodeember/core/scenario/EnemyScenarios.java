@@ -203,7 +203,7 @@ final class EnemyScenarios {
     }
 
     /** A room around the player, for worlds where there is only rock at that spot. */
-    private static void open(RunContext run, int x, int y) {
+    static void open(RunContext run, int x, int y) {
         hollow(run.world(), x - 60, y - 40, 120, 40);
         run.player().teleport(x, y);
     }
@@ -225,7 +225,7 @@ final class EnemyScenarios {
         return new PlayerInput(0, b.centerX() + 60, b.centerY());
     }
 
-    private static PlayerInput shootNearest(long tick, RunView run) {
+    static PlayerInput shootNearest(long tick, RunView run) {
         Body b = run.player().body();
         Body best = null;
         float nearest = 250;

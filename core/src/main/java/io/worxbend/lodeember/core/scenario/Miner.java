@@ -25,6 +25,7 @@ import io.worxbend.lodeember.core.meta.Resources;
 import io.worxbend.lodeember.core.phys.Body;
 import io.worxbend.lodeember.core.player.LoadDef;
 import io.worxbend.lodeember.core.player.Loads;
+import io.worxbend.lodeember.core.player.Weapons;
 import java.util.ArrayDeque;
 import java.util.Comparator;
 import java.util.Deque;
@@ -852,7 +853,7 @@ final class Miner implements Scenario.Script {
             select(queen ? cryo : 1 - cryo);
         }
         if (!stocking(best) && cryo < 0) {
-            swapEmpty();
+            swapEmpty(least);
         }
         Body b = best.body();
         float lead = least / 520;
@@ -901,14 +902,18 @@ final class Miner implements Scenario.Script {
         return null;
     }
 
-    /** Takes the other weapon while this one reloads, if that is ready. */
-    private void swapEmpty() {
+    /** Takes the other weapon while this one reloads or does not reach, if that one is ready and does. */
+    private void swapEmpty(float distance) {
         int hand = run.player().weaponSlot();
         PlayerView.WeaponView gun = weapon(hand);
         PlayerView.WeaponView other = weapon(1 - hand);
-        if (gun != null && gun.reload01() > 0 && other != null && other.reload01() == 0) {
+        if (gun != null && (gun.reload01() > 0 || distance > reach(gun)) && other != null && other.reload01() == 0 && distance <= reach(other)) {
             select(1 - hand);
         }
+    }
+
+    private static float reach(PlayerView.WeaponView gun) {
+        return Weapons.ALL.get(gun.id()).reach();
     }
 
     private PlayerView.WeaponView weapon(int slot) {
