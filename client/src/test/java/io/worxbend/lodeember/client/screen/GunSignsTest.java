@@ -197,17 +197,23 @@ class GunSignsTest {
         run.player().pack(0, Loads.FIRE);
         enemy();
         look(h, 0, 20);
-        assertEquals("A packed magazine: {LOAD}, ready at once", h.current());
+        assertEquals("{LOAD} loads a packed magazine at once", h.current());
         look(h, PlayerInput.LOAD, 1);
         look(h, 0, 60);
         assertTrue(learned.contains("hint.pocket"));
         for (int i = 0; i < 2; i++) {
             run.player().selectWeapon(1);
             look(h, 0, 16);
-            // A shot, so that there is something to reload.
             look(h, PlayerInput.FIRE, 2);
-            look(h, PlayerInput.RELOAD, 1);
+            look(h, PlayerInput.LOAD, 1);
             look(h, 0, 16);
+            assertFalse(String.valueOf(h.current()).startsWith("Empty?"), "loading on purpose is no empty gun");
+            look(h, 0, 120);
+            for (int t = 0; t < 600 && run.player().weapons().get(1).ammo() > 0; t++) {
+                look(h, PlayerInput.FIRE, 1);
+            }
+            enemy();
+            look(h, PlayerInput.FIRE, 16);
             assertEquals("Empty? {NEXT_WEAPON} takes the other gun", h.current());
             run.player().selectWeapon(0);
             look(h, 0, 120);

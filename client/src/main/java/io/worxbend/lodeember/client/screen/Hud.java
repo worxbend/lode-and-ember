@@ -328,7 +328,7 @@ final class Hud {
         payday(c, tasks);
         Body b = run.player().body();
         dangers.draw(c, b, screenX(c, b.centerX()), screenY(c, b.centerY()), services.settings().reduceFlashes);
-        plate.paint(c, run.profile(), tick, compact ? Math.min(above + (build.on() ? 0 : 13), h - 32) : h - 33, texts);
+        plate.paint(c, run.profile(), tick, compact ? Math.min(above + (build.on() ? 0 : 13), h - 32) : h - 33 - (packed().isEmpty() ? 0 : 9), texts);
         reticle(c);
     }
 

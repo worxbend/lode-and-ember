@@ -150,8 +150,9 @@ Ore loads: the bot now loads spare ore against a crowd and changes guns while on
   What little changed in tier 2 comes mostly from changing guns.
 - `swarm_loads` is the scene for the clock, a Scattergun and 60 enemies: `step 2 --hold C:1`, `step 100`, then `live 8 --real "LMB+ wait:3.4 C"`,
   and the same without C. Four pairs in turn, other programs keeping the four cores at a load of 13 to 16: median plain 12.3 to 17.4 ms,
-  Burst 9.4 to 15.0; p95 plain 21.9 to 29.8, Burst 21.7 to 26.8. So Burst costs no more, but whether both stay below 16 ms has to be
-  measured on a quiet machine. `live` does not run the script of a scene, and a first contract has no loads.
+  Burst 9.4 to 15.0; p95 plain 21.9 to 29.8, Burst 21.7 to 26.8. Three more pairs at a load of 6 to 8, in order:
+  median plain 7.6, 19.4, 10.1, Burst 7.7, 8.2, 9.0; p95 plain 11.8, 45.5, 21.9, Burst 12.4, 15.5, 17.0. Burst costs no more than plain, and
+  the quietest pair stays below 16 ms; the rest says how busy the machine was. `live` does not run the script of a scene, and a first contract has no loads.
 - `loads_rivet_gun`, `loads_mortar` and so on put every weapon before a crowd with ore and two packed magazines.
 
 After scouts, mixed waves and faster lulls (tiers 2 and 3), the bot, no aid, the code before in brackets. Few runs, on a crowded machine:

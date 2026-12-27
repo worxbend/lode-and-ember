@@ -149,7 +149,7 @@ final class Hints {
                 () -> run.phase() == RunPhase.SIEGE || run.phase() == RunPhase.EXTRACTED);
         add("hint.shoot", "{FIRE} to fire", () -> enemyNear(), () -> killed);
         add("hint.swap", "Empty? {NEXT_WEAPON} takes the other gun", () -> hands.empty && enemyWithin(CLOSE), () -> hands.swaps >= 2);
-        add("hint.pocket", "A packed magazine: {LOAD}, ready at once", () -> hands.packed && enemyNear(), () -> hands.usedPacked);
+        add("hint.pocket", "{LOAD} loads a packed magazine at once", () -> hands.packed && enemyNear(), () -> hands.usedPacked);
         hints.add(new Hint("hint.load", () -> "{LOAD} loads " + hands.words(), () -> hands.ore != null && enemyNear(), () -> hands.loaded));
         add("hint.boiler_coal", "A boiler wants coal first. {INTERACT} puts it in", () -> wants(boiler) == Want.COAL, () -> coaled);
         add("hint.siphon", "Hold {UTILITY} at water to fill the siphon, elsewhere to pour",
@@ -424,7 +424,7 @@ final class Hints {
 
     /** What the player does with magazines. */
     private final class Hands {
-        /** The gun in hand reloads while the other one is ready. */
+        /** The gun in hand was shot empty and reloads while the other one is ready. */
         boolean empty;
         int swaps;
         boolean packed;
@@ -445,7 +445,7 @@ final class Hints {
                 swaps += other != null && other.reload01() > 0 && enemyWithin(CLOSE) ? 1 : 0;
                 slot = p.weaponSlot();
             }
-            empty = gun != null && gun.reload01() > 0 && other != null && other.reload01() == 0;
+            empty = gun != null && gun.reload01() > 0 && gun.ammo() == 0 && !gun.choosing() && other != null && other.reload01() == 0;
             boolean plain = p.loads() && gun != null && gun.load() == null;
             pockets = filled();
             packed = plain && p.pockets().stream().anyMatch(l -> l != null && Loads.ALL.get(l).fits(gun.id()));

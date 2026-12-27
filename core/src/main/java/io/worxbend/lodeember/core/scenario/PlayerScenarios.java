@@ -19,6 +19,7 @@ import io.worxbend.lodeember.core.run.StatSheet;
 import io.worxbend.lodeember.core.util.Registry;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 
 /** Movement, weapons, tools and structures. */
@@ -116,7 +117,8 @@ final class PlayerScenarios {
                 run.player().pack(1, Loads.BURST);
                 crowd(run, "enm.skitterling", 250, 9, 8);
                 crowd(run, "enm.lodeback", 330, 30, 1);
-            }, (_, run) -> at(run, 0, 60, 0)).withProfile(Profile.fresh(1).withBuildings(ARMED)));
+            }, (_, run) -> at(run, 0, 60, 0)).withSpec(new RunSpec(1, "msn.haul", 4, "res.gold", 90, 1, false))
+                    .withProfile(Profile.fresh(1).withBuildings(ARMED).withHints(Set.of("hint.move", "hint.shoot", "hint.drill", "hint.ore"))));
         }
         all.add(Scenario.named("swarm_loads", "A crowd in a full world, a Scattergun and blastspar to load; for the clock")
                 .withProfile(Profile.fresh(1).withBuildings(ARMED)).withSpec(new RunSpec(1, "msn.haul", 1, "res.ember", 50, 1, false))
