@@ -8,6 +8,7 @@ import io.worxbend.lodeember.core.api.Projectiles;
 import io.worxbend.lodeember.core.api.RunContext;
 import io.worxbend.lodeember.core.api.TargetGroup;
 import io.worxbend.lodeember.core.api.Team;
+import io.worxbend.lodeember.core.cell.Cell;
 import io.worxbend.lodeember.core.cell.Kind;
 import io.worxbend.lodeember.core.cell.Mat;
 import io.worxbend.lodeember.core.cell.Materials;
@@ -37,6 +38,9 @@ public final class ProjectileSystem implements Projectiles {
     /** A body that carries so many rivets already takes so much more from the next: the gun for large single ones. */
     static final int PINNED = 5;
     static final float PINNED_FACTOR = 1.5f;
+    /** A leaping shot looks for the next body so far away, and loses so much of its damage on the way. */
+    private static final float HOP_REACH = 70;
+    private static final float HOP_FADE = 0.7f;
     private static final String RIVET = "shot.rivet";
 
     private static final class Shot {
@@ -55,6 +59,13 @@ public final class ProjectileSystem implements Projectiles {
         /** Ticks a stuck rivet stays live. */
         int charge;
         boolean spent;
+        /** Bodies it may still pass through, and leaps it has left. */
+        int pierces;
+        int hops;
+        /** Bodies it has been in already: a shot strikes each only once. */
+        final List<Integer> struck = new ArrayList<>();
+        /** What is left of its damage after leaps. */
+        float force = 1;
     }
 
     private final RunContext ctx;
@@ -88,6 +99,8 @@ public final class ProjectileSystem implements Projectiles {
         s.vx = vx;
         s.vy = vy;
         s.life = spec.lifeTicks();
+        s.pierces = spec.flight().pierces();
+        s.hops = spec.flight().hops();
         shots.add(s);
     }
 
@@ -158,19 +171,22 @@ public final class ProjectileSystem implements Projectiles {
         s.vy += GRAVITY * s.spec.gravity() * RunContext.DT;
         float nx = s.x + s.vx * RunContext.DT;
         float ny = s.y + s.vy * RunContext.DT;
-        int target = ctx.targets().sweep(s.team, s.x, s.y, nx, ny, s.spec.radius(), targetHit);
+        int target = s.struck.isEmpty() ? ctx.targets().sweep(s.team, s.x, s.y, nx, ny, s.spec.radius(), targetHit) : another(s, nx, ny);
         boolean wall = ctx.terrain().raycast(s.x, s.y, nx, ny, wallHit);
         // A structure is rock and target at once; the target counts.
         float slack = wall && wallHit.mat == Mat.BUILT_METAL ? 2 : 0;
         if (target != TargetGroup.NONE && (!wall || targetHit.dist <= wallHit.dist + slack)) {
-            strike(s, target);
-            return true;
+            return strike(s, target);
         }
         if (wall) {
             return meetRock(s);
         }
         s.x = nx;
         s.y = ny;
+        if (s.spec.flight().fuse() > 0 && inFuse(s)) {
+            explode(s, (int) Math.floor(s.x), (int) Math.floor(s.y));
+            return true;
+        }
         if (--s.life <= 0) {
             if (s.spec.blastRadius() > 0 && !s.spec.sticks()) {
                 explode(s, (int) Math.floor(s.x), (int) Math.floor(s.y));
@@ -180,7 +196,53 @@ public final class ProjectileSystem implements Projectiles {
         return false;
     }
 
-    private void strike(Shot s, int target) {
+    private boolean inFuse(Shot s) {
+        for (EnemyView e : Foes.near(ctx, s.x, s.y, s.spec.flight().fuse())) {
+            if (Foes.sees(ctx, s.x, s.y, e.body())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The nearest enemy on the next step that the shot has not been in, for shots of the player that go on. */
+    private int another(Shot s, float nx, float ny) {
+        Terrain.Hit at = new Terrain.Hit();
+        int found = TargetGroup.NONE;
+        for (EnemyView e : ctx.swarm().living()) {
+            if (!s.struck.contains(e.id()) && e.health01() > 0 && Sweep.box(e.body(), s.x, s.y, nx, ny, s.spec.radius(), at)
+                    && (found == TargetGroup.NONE || at.dist < targetHit.dist)) {
+                found = e.id();
+                targetHit.x = at.x;
+                targetHit.y = at.y;
+                targetHit.dist = at.dist;
+            }
+        }
+        return found;
+    }
+
+    /** Sends the shot from the body it has struck to the nearest other one it can see. False if there is none. */
+    private boolean hop(Shot s) {
+        for (EnemyView e : Foes.near(ctx, s.x, s.y, HOP_REACH)) {
+            if (s.struck.contains(e.id()) || e.health01() <= 0 || !Foes.sees(ctx, s.x, s.y, e.body())) {
+                continue;
+            }
+            float dx = e.body().centerX() - s.x;
+            float dy = e.body().centerY() - s.y;
+            float far = Math.max(1, (float) Math.sqrt(dx * dx + dy * dy));
+            float speed = (float) Math.sqrt(s.vx * s.vx + s.vy * s.vy);
+            s.vx = dx / far * speed;
+            s.vy = dy / far * speed;
+            s.life = Math.max(s.life, (int) Math.ceil(HOP_REACH / speed / RunContext.DT) + 1);
+            s.hops--;
+            s.force *= HOP_FADE;
+            return true;
+        }
+        return false;
+    }
+
+    /** True when the shot is spent. */
+    private boolean strike(Shot s, int target) {
         Spec spec = s.spec;
         ctx.events().cue("vfx.spark", targetHit.x, targetHit.y);
         // An explosive hurts through its blast, which reaches this target in full.
@@ -188,10 +250,22 @@ public final class ProjectileSystem implements Projectiles {
             float speed = Math.max(1, (float) Math.sqrt(s.vx * s.vx + s.vy * s.vy));
             float push = Math.min(80, spec.damage() * 4) / speed;
             boolean deep = spec.sprite().equals(RIVET) && ctx.swarm().pin(target) >= PINNED;
-            ctx.targets().damage(target, new Damage(deep ? spec.damage() * PINNED_FACTOR : spec.damage(), spec.kind(), s.source, s.vx * push, s.vy * push,
+            float amount = spec.damage() * s.force;
+            ctx.targets().damage(target, new Damage(deep ? amount * PINNED_FACTOR : amount, spec.kind(), s.source, s.vx * push, s.vy * push,
                     spec.status(), spec.statusSeconds()));
+            s.struck.add(target);
+            s.x = targetHit.x + 0.5f;
+            s.y = targetHit.y + 0.5f;
+            if (s.pierces > 0) {
+                s.pierces--;
+                return false;
+            }
+            if (s.hops > 0 && hop(s)) {
+                return false;
+            }
         }
         land(s, targetHit.x + 0.5f, targetHit.y + 0.5f, targetHit.x, targetHit.y);
+        return true;
     }
 
     private boolean meetRock(Shot s) {
@@ -257,7 +331,7 @@ public final class ProjectileSystem implements Projectiles {
         for (int i = 0; i < s.spec.spillCells(); i++) {
             ctx.debris().spray(s.spec.spillMat(), openX, openY, rng.range(-90, 90), rng.range(-130, 10));
         }
-        if (s.spec.spillCells() > 0 && Materials.KIND[s.spec.spillMat()] == Kind.POWDER) {
+        if (s.spec.spillCells() > 0 && Materials.KIND[Cell.mat(s.spec.spillMat())] == Kind.POWDER) {
             ctx.events().cue("sfx.shatter", x, y);
         }
         if (s.spec.blastRadius() > 0) {
@@ -281,7 +355,7 @@ public final class ProjectileSystem implements Projectiles {
     public int hiddenState() {
         int h = 1;
         for (Shot s : shots) {
-            h = h * 31 + s.charge;
+            h = (((h * 31 + s.charge) * 31 + s.pierces) * 31 + s.hops) * 31 + s.struck.hashCode();
         }
         return h;
     }

@@ -249,6 +249,8 @@ public final class Expedition implements Run, RunContext {
             case Command.UpgradeBuilding u -> base.upgrade(u.buildingId());
             case Command.Craft c -> base.craft(c.itemId());
             case Command.Equip e -> base.equip(e.slot(), e.itemId());
+            case Command.Fit f -> base.fit(f.weaponId(), f.fittingId());
+            case Command.Pack p -> base.pack(p.pocket(), p.loadId());
             case Command.SelectWeapon s -> player.selectWeapon(s.slot());
             case Command.SwapUtility _ -> base.swapUtility();
             case Command.Build b -> notice(structures.build(b.structureId(), b.x(), b.y(), b.rotation()));

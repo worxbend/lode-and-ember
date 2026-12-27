@@ -60,7 +60,10 @@ final class Firing {
     private final Lightning lightning;
     private final Rng rng;
     private final Terrain.Hit hit = new Terrain.Hit();
+    /** Weapons with a part from the Forge. */
+    final Fitted fitted = new Fitted();
     private float damage;
+    private Round round = Round.PLAIN;
 
     Firing(RunContext ctx, Body body, Lightning lightning) {
         this.ctx = ctx;
@@ -69,9 +72,16 @@ final class Firing {
         rng = ctx.rng("weapons");
     }
 
-    /** @param fury extra factor on the damage */
-    void shoot(WeaponDef gun, Aim aim, float fury) {
+    /**
+     * @param with ore load and fitting of this shot
+     * @param fury extra factor on the damage
+     */
+    void shoot(WeaponDef gun, Round with, Aim aim, float fury) {
+        round = with;
         damage = gun.damage() * ctx.stats().get(Stat.WEAPON_DAMAGE) * fury;
+        if (with.fitting() != null && fitted.shoot(gun, with, aim, damage)) {
+            return;
+        }
         switch (gun.id()) {
             case "wpn.rivet_gun" -> rivet(gun, aim);
             case "wpn.scattergun" -> scatter(gun, aim);
@@ -86,7 +96,7 @@ final class Firing {
     // Shots
 
     private void rivet(WeaponDef gun, Aim aim) {
-        launch("shot.rivet", gun, aim, rng.range(-0.015f, 0.015f), true);
+        launch("shot.rivet", gun, aim, rng.range(-0.015f, 0.015f), true, round.load(), round.third());
         ctx.events().cue("sfx.rivet_shot", aim.x(), aim.y());
     }
 
@@ -95,18 +105,20 @@ final class Firing {
         int pellets = gun.pellets() + (has("up.oc_scatter") ? Math.min(MORE_PELLETS, blown / CELLS_PER_PELLET) : 0);
         for (int i = 0; i < pellets; i++) {
             float even = pellets == 1 ? 0 : 2f * i / (pellets - 1) - 1;
-            launch("shot.pellet", gun, aim, even * SCATTER + rng.range(-0.03f, 0.03f), false);
+            launch("shot.pellet", gun, aim, even * SCATTER + rng.range(-0.03f, 0.03f), false,
+                    // The burst is for a few pellets of a shot: seven at once would be one mortar shell after the other.
+                    i % 3 == 0 || !round.loaded(Loads.BURST) ? round.load() : null, i % 3 == 0);
         }
         kick(aim, SCATTER_KICK);
         ctx.events().cue("sfx.scatter_shot", aim.x(), aim.y());
     }
 
-    private void launch(String sprite, WeaponDef gun, Aim aim, float angle, boolean sticks) {
+    private void launch(String sprite, WeaponDef gun, Aim aim, float angle, boolean sticks, String load, boolean spills) {
         float start = Foes.muzzle(ctx, aim.x(), aim.y(), aim.dx(), aim.dy(), MUZZLE);
         int life = Math.max(1, Math.round(gun.reach() / gun.speed() / RunContext.DT));
         int status = rollStatus();
-        ctx.projectiles().fire(new Projectiles.Spec(sprite, 0, 1, life, damage, Damage.Kind.BULLET, status,
-                seconds(status), sticks, gun.digEnergy(), 0, 0, Mat.AIR, 0), Team.FRIENDLY, TargetGroup.PLAYER,
+        ctx.projectiles().fire(Charge.of(new Projectiles.Spec(sprite, 0, 1, life, damage, Damage.Kind.BULLET, status,
+                seconds(status), sticks, gun.digEnergy(), 0, 0, Mat.AIR, 0), load, spills), Team.FRIENDLY, TargetGroup.PLAYER,
                 aim.atX(start), aim.atY(start), aim.turnedX(angle) * gun.speed(), aim.turnedY(angle) * gun.speed());
     }
 

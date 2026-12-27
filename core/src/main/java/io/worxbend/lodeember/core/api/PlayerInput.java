@@ -19,6 +19,8 @@ public record PlayerInput(int buttons, float aimX, float aimY) {
     public static final int RELOAD = 1 << 8;
     /** Hold for the emergency recall. */
     public static final int RECALL = 1 << 9;
+    /** Ore into the next magazine; each press while it goes in takes the next ore. */
+    public static final int LOAD = 1 << 10;
 
     public static final PlayerInput NONE = new PlayerInput(0, 0, 0);
 

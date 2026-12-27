@@ -9,6 +9,7 @@ import io.worxbend.lodeember.core.api.Team;
 import io.worxbend.lodeember.core.cell.Mat;
 import io.worxbend.lodeember.core.combat.Lightning;
 import io.worxbend.lodeember.core.combat.Sweep;
+import io.worxbend.lodeember.core.meta.Novelty;
 import io.worxbend.lodeember.core.phys.Blast;
 import io.worxbend.lodeember.core.phys.Body;
 import io.worxbend.lodeember.core.phys.Terrain;
@@ -138,7 +139,7 @@ public final class Prospector implements Player {
 
     @Override
     public int hiddenState() {
-        return vitals.hiddenState() * 31 + perks.hiddenState();
+        return (vitals.hiddenState() * 31 + perks.hiddenState()) * 31 + arsenal.hiddenState();
     }
 
     @Override
@@ -169,6 +170,26 @@ public final class Prospector implements Player {
         } else {
             arsenal.equip(place, itemId);
         }
+    }
+
+    @Override
+    public void fit(String weaponId, String fittingId) {
+        arsenal.fit(weaponId, fittingId);
+    }
+
+    @Override
+    public void pack(int pocket, String loadId) {
+        arsenal.pack(pocket, loadId);
+    }
+
+    @Override
+    public List<String> pockets() {
+        return arsenal.pockets();
+    }
+
+    @Override
+    public boolean loads() {
+        return ctx.shows(Novelty.LOADS);
     }
 
     @Override

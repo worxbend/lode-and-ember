@@ -211,6 +211,7 @@ public final class InputState extends InputAdapter {
         b |= held(Action.UTILITY) || pressed(Action.UTILITY) ? PlayerInput.UTILITY : 0;
         b |= held(Action.INTERACT) || pressed(Action.INTERACT) ? PlayerInput.INTERACT : 0;
         b |= pressed(Action.RELOAD) ? PlayerInput.RELOAD : 0;
+        b |= pressed(Action.LOAD) ? PlayerInput.LOAD : 0;
         b |= held(Action.RECALL) ? PlayerInput.RECALL : 0;
         return new PlayerInput(b, aimX, aimY);
     }

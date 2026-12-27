@@ -79,7 +79,7 @@ Effects apply to player and enemies alike unless stated.
 
 ### 2.4 Controls
 
-A/D walk, Space jump and jetpack, S drop through platforms, mouse aim, LMB fire, RMB drill, wheel, Q or 1/2 swap weapon, R reload, F use utility (`tool.satchel` or `tool.siphon`), G swap utility, B build mode (T rotates), E interact, Tab map, H (hold) emergency recall, Esc pause. All are rebindable. The simulation pauses in every menu, in level-up choice and while a base building panel is open.
+A/D walk, Space jump and jetpack, S drop through platforms, mouse aim, LMB fire, RMB drill, wheel, Q or 1/2 swap weapon, R reload, C load ore (11.1), F use utility (`tool.satchel` or `tool.siphon`), G swap utility, B build mode (T rotates), E interact, Tab map, H (hold) emergency recall, Esc pause. All are rebindable. The simulation pauses in every menu, in level-up choice and while a base building panel is open.
 
 ## 3. Materials
 
@@ -249,6 +249,8 @@ Generation guarantees (checked by tests over many seeds):
 | T3 | 180 | 30 | 90 | 35 | 75 | 0 |
 | T4 | 190 | 20 | 100 | 20 | 50 | 65 |
 
+Counted around the bot later (hazard 1, two or three seeds each, all won, everything that enters the Vault): it brings home far more iron and coal than this table says. Hauls: T1 620 to 700 Fe, 168 to 205 Co; T2 340 to 430 Fe, 142 to 186 Co; T3 390 to 531 Fe, 160 to 221 Co; T4 515 to 689 Fe, 190 to 230 Co. Boilers and crucible of T1 and T2 240 to 282 Fe, 91 to 131 Co. Gold, blastspar and rimeglass are the brakes, so new prices should be iron and coal first.
+
 A failed run is assumed to bank half of this. At a 75% success rate, the pacing target is: Hearth 2 after 2 to 4 runs, Hearth 3 after 7 to 11, Hearth 4 after 17 to 20, Hearth 5 after 28 to 32, everything bought by about 40. (Checked with a simple purchase simulation against the cost tables below; the income table itself is an estimate until playtests replace it.)
 
 ## 7. Contracts (missions)
@@ -380,7 +382,7 @@ Every building's level is capped by the Hearth level. Upgrades apply immediately
 |---|---|---|---|
 | `bld.hearth` | Hearth | 1 | base level; contract tier T1 / T2 / T3 / T4 / T4; level-up rerolls per run 1 / 1 / 2 / 2 / 3 |
 | `bld.vault` | Vault | 1 | bag 100 / 140 / 180 / 220 / 260; pickup radius 28 / 32 / 36 / 40 / 48 |
-| `bld.forge` | Forge | 1 | weapon damage +0 / 10 / 20 / 35 / 50%; unlocks weapon recipes |
+| `bld.forge` | Forge | 1 | weapon damage +0 / 10 / 20 / 35 / 50%; unlocks weapon recipes and fittings (11.2); pockets for packed magazines 0 / 1 / 2 / 2 / 3 (11.3) |
 | `bld.workshop` | Workshop | 1 | drill 1100 / 1450 / 1850 / 2350 / 3000 E/s; unlocks tool recipes |
 | `bld.medbay` | Medbay | 0 | max health 110 / 120 / 135 / 150 / 170; base healing 10 / 15 / 20 / 30 / 40 per s. Level 3: one revive per run at 40% health. Damage from heat -0 / 15 / 30 / 40 / 50%; with cards it never falls below 20% |
 | `bld.gatehouse` | Gatehouse | 1 | gate fuel 20 / 16 / 12 / 8 / 4 units; crank time 20 / 18 / 15 / 12 / 9 s. Level 2: gates show on the map within 600 px. Level 4: recall loses 25% instead of 50% |
@@ -438,7 +440,9 @@ The threat clock starts when the player first leaves the safe zone and runs unti
 
 ## 11. Weapons
 
-Two weapon slots, chosen at the Forge (also mid-run). Ammunition is unlimited; magazines reload by themselves when empty. Weapons differ by *what they do to material*, not only by damage.
+The whole system in four sentences: **Plain rounds never run out. {C} packs ore from your bag into the next magazine: coal burns, gold leaps, blastspar bursts, rimeglass freezes. At the Forge, banked ore buys each weapon one fitting that changes how it shoots. And the Forge packs magazines at home, ready in half a second when it goes wrong below.** The fitting decides how a shot flies, the load what it carries, the packed magazines what you brought.
+
+Two weapon slots, chosen at the Forge (also mid-run). Magazines reload by themselves when empty, both slots at once, and a half-empty plain one is topped up after 2.5 s without a shot; firing breaks that off at once, so it never costs a shot. Weapons differ by *what they do to material*, not only by damage.
 
 | Id | Name | Damage | Rate /s | Magazine / reload | Reach | Dig E per hit | Material effect |
 |---|---|---|---|---|---|---|---|
@@ -463,6 +467,57 @@ Two weapon slots, chosen at the Forge (also mid-run). Ammunition is unlimited; m
 Measured in the arena of `OverclockBench`, hazard 2, player mortal, 20 skitterlings and 3 borers, 12 worlds, seconds to clear, before and after: Cinder Sprayer 2.6 / 3.6, Cryo Lance 4.6 / 4.6, mortar 6.2 / 6.2, Arc Coil 6.4 / 6.4, Scattergun 11.8 / 11.8, Rivet Gun 16.3 / 15.8. One lodeback, 6 worlds: Rivet Gun 6.6 / 5.0, Cinder Sprayer 5.0 / 8.5; one rimeback: 6.8 / 6.1 and 2.2 / 3.2. The cap on bodies alone hardly changed the sprayer (2.8 s): burning does the rest, so its damage went from 5 to 3 as well.
 
 Self-damage from the player's own explosions is 40%; from materials it is 100%.
+
+### 11.1 Ore loads
+
+| Id | Ore | Price | A hit | Taken by |
+|---|---|---|---|---|
+| `load.coal` Fire | coal | 8 | sets alight; every third round leaves a cell of burning oil. For crowds; lights gas, coal and blastspar, melts gold | all but the Cryo Lance |
+| `load.gold` Jump | gold | 5 | leaps to the nearest other enemy in sight within 70 px, twice, x0.7 of the damage each time. No danger to oneself | Rivet Gun, Scattergun, mortar, Arc Coil |
+| `load.blastspar` Burst | blastspar | 6 | explodes, radius 9, 6 E, own damage as ever 40%; sets off blastspar veins. Rounds do not stick, so nothing gets pinned | Rivet Gun, Scattergun (every third pellet), mortar |
+| `load.rimeglass` Frost | rimeglass | 6 | chills and freezes for 1.5 s, leaves cryo that freezes water and lava and quenches ember. For single large ones; rimebacks and the queen do not feel it | all but the Cinder Sprayer |
+
+Weapons that throw no single rounds use a load their own way. **Mortar**: 10 cells of burning oil; three bolts of 40% to the nearest within 70 px of the blast; radius +6; freezes in its radius and leaves 14 cells of cryo. **Arc Coil**: sets alight; two more jumps, x0.9 each; chills. **Cinder Sprayer** with coal and **Cryo Lance** with rimeglass reach 40 px further.
+
+- **One key, one magazine.** LOAD starts a reload, even of a full magazine, that ends in a loaded one. Each further press while it runs takes the next ore that the weapon takes and the bag can pay, in the order of the table, the contract's own ore last; after the last one plain rounds, then round again. The first press offers the load used last. The time already spent counts, and a reload never ends sooner than 0.3 s after a press.
+- **The ore is paid when the magazine is in**, once, from the bag and never from the Vault. Looking is free. If the ore has gone meanwhile the magazine is plain and full.
+- **A load lasts until it is shot.** The reload after it is plain: spending stays a deed. R does nothing while ore rounds are left, they are not topped up, and they stay in the gun when it goes on the back or into the rack. Another load replaces them; choosing nothing keeps them.
+- **No soft lock**: plain rounds cost nothing, no load is ever taken without the key, and a reload always ends in a full magazine.
+- From the second contract on (`Novelty.LOADS`), so nothing of it shows on the first.
+
+Measured with `GunBench`, hazard 2, 6 worlds, one loaded magazine and then plain ones, seconds for the crowd of 20 skitterlings and 3 borers / one lodeback / one rimeback:
+
+| | plain | Fire | Jump | Burst | Frost |
+|---|---|---|---|---|---|
+| Rivet Gun | 15.7 / 5.0 / 6.4 | 5.1 / 3.5 / 1.7 | 7.6 / 5.0 / 6.4 | 5.6 / 6.8 / 3.3 | 11.2 / 3.0 / 6.4 |
+| Scattergun | 11.0 / 11.3 / 6.7 | 5.1 / 9.9 / 2.7 | 7.9 / 11.0 / 6.7 | 6.6 / 10.7 / 2.4 | 8.9 / 10.8 / 6.7 |
+
+Rule for tuning: a loaded magazine clears the crowd in 4.5 to 10 s, and none beats the plain Cinder Sprayer (3.5 s). Change the spilled cells first: fire on the floor is what kills crowds.
+
+### 11.2 Fittings
+
+One place on every weapon, plain or with its fitting. Bought once at the Forge, where weapons are chosen, by whoever owns the weapon; changed for nothing at the base. A choice against the plain weapon, not a step up.
+
+| Id | Weapon | Forge | Price | What it does | What it gives up |
+|---|---|---|---|---|---|
+| `fit.bolts` Through Bolts | Rivet Gun | 2 | 120 Fe, 60 Co | bolts of 18 damage and 10 E that pass through two bodies and stop in the third | 2 rounds a shot, 3 shots a second |
+| `fit.double` Double Trigger | Scattergun | 2 | 120 Fe, 60 Co | both barrels, 14 pellets; the kick is 200 px/s instead of 60, so a shot at the floor is a leap; upward speed never above 320 | 2 rounds a shot, one shot in 1.33 s |
+| `fit.air_fuse` Air Fuse | mortar | 2 | 150 Fe, 60 Co, 20 Au | bursts 14 px before an enemy, radius 26, 60 damage, and never hurts its owner | digs nothing, does not set off blastspar |
+| `fit.nozzle` Raw Nozzle | Cinder Sprayer | 3 | 160 Fe, 80 Co, 30 Au | pours unlit oil, 8 cells a tick of 0.1 s, reach 110; letting go or the last round throws a spark that lights it | no damage while it pours |
+| `fit.icicle` Icicle Press | Cryo Lance | 3 | 180 Fe, 80 Co, 40 Rg | an icicle of 45 cold damage, speed 420, reach 260; chills 3 s, the second within that freezes; on liquid it freezes a disc of radius 8 | 8 rounds a shot, 1.25 shots a second, no stream |
+| `fit.fence` Fence Rods | Arc Coil | 4 | 220 Fe, 100 Co, 40 Rg | a shot at rock leaves a rod for 8 s, at most two; two within 120 px that see each other carry a current: 10 arc damage every 0.25 s to bodies between them, lights methane | a shot at rock takes 5 rounds |
+
+With too few rounds left for a fitted shot the weapon fires a plain one. Loads work with every fitting. Iron and coal carry the prices, because those pile up in the Vault; none asks for blastspar, the brake on Hearth 4.
+
+A bought fitting stands in `Profile.unlocked`, the one in use in `Profile.loadout` under `fit.<weapon id>`. The save format is unchanged: 0.1.0 and 0.2.0 skip both.
+
+### 11.3 Packed magazines
+
+The Forge gives 0 / 1 / 2 / 2 / 3 pockets by level (`Stat.POCKETS`). At its panel a pocket takes a magazine with one of the loads, at the price of 11.1, **paid by the Vault**. A pocket belongs to no weapon: LOAD uses it before ore from the bag, and it goes in within 0.5 s.
+
+- Emptying or changing a pocket at the base gives the price back in full. So does the end of a run at the base for what was not used. Neither counts as brought home, and a loaded magazine never turns back into ore, so banked ore cannot be carried in circles to fill a quota.
+- Dead or lost below, the packed ones are lost like the bag.
+- They can be packed again whenever one is home, also between two shifts of the siege; the Ascender is a good moment to think of it.
 
 ## 12. Tools and structures
 
@@ -617,6 +672,7 @@ Expeditions cannot be resumed. The save is written on every banking, purchase an
 
 | Risk | Rule that prevents it |
 |---|---|
+| Out of ammunition | plain rounds are endless; ore loads and packed magazines come on top and are never taken by themselves |
 | Stuck in a pit or sealed in | drill needs no fuel, jetpack always recharges, free platform every 10 s, recall |
 | No fuel for a gate | cranking is always free |
 | Mission ore burnt, eaten or flooded | `sys.vein_guard`: if ore of the target type left in the biome falls below 1.5x what is still needed, a new vein of 400 cells is placed in solid rock 200 to 500 px from the player, off screen, with a rumble and a map mark |
@@ -642,7 +698,7 @@ On the first expedition a panel under the contract shows one step at a time, wit
 | Contracts done | New |
 |---|---|
 | 0 | the ground rules, one stuck weight in the siege |
-| 1 | short ways and old works in the first layer, the side job; a weight in every act |
+| 1 | ore loads (11.1); short ways and old works in the first layer, the side job; a weight in every act |
 | 2 | conditions on the board, Choke the Vents, coats, new acts of the siege and the plan that tells of them |
 | 3 | embershards, scouts |
 

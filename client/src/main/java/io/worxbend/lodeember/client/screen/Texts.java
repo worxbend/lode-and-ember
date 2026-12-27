@@ -16,6 +16,8 @@ import java.util.stream.Collectors;
 final class Texts {
     private static final Map<String, String> MESSAGES = Map.ofEntries(
             Map.entry("msg.not_ready", "Not now"),
+            Map.entry("msg.no_load", "No ore to load"), Map.entry("msg.load_gone", "The ore is gone: plain rounds"),
+            Map.entry("msg.load_in", "Shoot the ore rounds first"),
             Map.entry("msg.bag_full", "Bag full"),
             Map.entry("msg.cannot_pay", "Not enough ore"),
             Map.entry("msg.joy.lodeback", "The lodeback carried something rare"),
@@ -90,7 +92,8 @@ final class Texts {
             Map.entry(Stat.DRILL_POWER, "Drill power"), Map.entry(Stat.REROLLS, "Card rerolls per run"), Map.entry(Stat.GATE_FUEL, "Gate fuel"),
             Map.entry(Stat.GATE_CRANK, "Seconds to crank"), Map.entry(Stat.RECALL_LOSS, "Lost by a recall"),
             Map.entry(Stat.STRUCTURE_COST, "Price of structures"), Map.entry(Stat.RAMPART_TURRETS, "Turrets in the siege"),
-            Map.entry(Stat.RAMPART_TURRET_DAMAGE, "Turret damage"), Map.entry(Stat.RAMPART_HEALTH, "Wall health"));
+            Map.entry(Stat.RAMPART_TURRET_DAMAGE, "Turret damage"), Map.entry(Stat.RAMPART_HEALTH, "Wall health"),
+            Map.entry(Stat.POCKETS, "Packed magazines"));
 
     /** Good news, which has sounds of its own. */
     private static final String JOY = "msg.joy.";

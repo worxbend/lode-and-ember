@@ -73,6 +73,20 @@ class BindingsTest {
     }
 
     @Test
+    void anOldKeyFileGivesTheNewActionAKeyThatIsFree() {
+        Bindings old = new Bindings();
+        old.bind(Action.JUMP, Keys.C, Keys.X);
+        Map<String, List<String>> file = new java.util.HashMap<>(old.toNames());
+        file.remove("LOAD");
+        bindings.fromNames(file);
+        assertArrayEquals(new int[] {Keys.V}, bindings.codes(Action.LOAD));
+        assertEquals(List.of(), bindings.conflicts(Action.LOAD));
+        tap(Keys.V);
+        assertTrue(next(PlayerInput.LOAD));
+        assertFalse(next(PlayerInput.LOAD), "a press, not a hold");
+    }
+
+    @Test
     void theLastBindingOfAnActionStays() {
         assertFalse(bindings.clear(Action.FIRE, 0));
         bindings.set(Action.FIRE, 1, Keys.X);

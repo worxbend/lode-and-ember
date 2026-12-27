@@ -5,6 +5,8 @@ package io.worxbend.lodeember.core.meta;
  * 17.1. The first contract teaches the ground rules and one stuck weight, the second adds short ways and old works.
  */
 public enum Novelty {
+    /** Ore loads, and the key for them. */
+    LOADS(1),
     /** What changes a contract or a layer: conditions on the board, coats on the skitterlings, the contract about vents. */
     CONDITIONS(2), COATS(2), VENTS(2),
     /** Acts of the siege other than one side, heavy ones and all of them, and the plan that tells of them. */

@@ -61,7 +61,7 @@ class NoveltyTest {
         for (int done = 0; done < 5; done++) {
             int n = done;
             long shown = List.of(Novelty.values()).stream().filter(v -> v.shownAfter(n)).count();
-            assertEquals(done < 2 ? 0 : done == 2 ? 4 : 6, shown, "after " + done);
+            assertEquals(new int[] {0, 1, 5, 7, 7}[done], shown, "after " + done);
         }
         assertTrue(List.of(Novelty.values()).stream().allMatch(v -> v.shownAfter(Novelty.VETERAN)));
     }

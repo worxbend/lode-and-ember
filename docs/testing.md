@@ -12,6 +12,7 @@ Unit tests say whether rules hold. This says whether the game is any good: play 
 | What happens when I do this? Is it clear, fair, fun? | `scripts/play.py step` |
 | Do real keys, mouse, window and graphics card work? Is it fast? | `scripts/play.py live` |
 | How does it sound together? | `RunTape` in the client tests: records a run of the bot as WAV, mixed like the game, and lists which sounds take the most room |
+| What is a load or a fitting worth? | `GunBench` in the core tests: seconds for a crowd, a lodeback and a rimeback, per weapon: `java -cp core/build/classes/java/main:core/build/classes/java/test io.worxbend.lodeember.core.player.GunBench 2 6 1 rivet` (hazard, worlds, Forge level, weapons) |
 | Is it repeatable? Did my change alter an old session? | `scripts/play.py replay` |
 | Is the harness itself in order? | `scripts/play.py selftest` |
 

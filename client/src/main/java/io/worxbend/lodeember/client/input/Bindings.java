@@ -23,6 +23,7 @@ public final class Bindings {
         bind(Action.UTILITY, Keys.F);
         bind(Action.SWAP_UTILITY, Keys.G);
         bind(Action.RELOAD, Keys.R);
+        bind(Action.LOAD, Keys.C);
         bind(Action.INTERACT, Keys.E);
         bind(Action.RECALL, Keys.H);
         bind(Action.WEAPON_1, Keys.NUM_1);
@@ -184,6 +185,15 @@ public final class Bindings {
                     .filter(c -> c != Keys.UNKNOWN).distinct().limit(2).toArray();
             if (list.length > 0) {
                 bind(action, list);
+            }
+        }
+        if (!names.isEmpty() && !names.containsKey(Action.LOAD.name())) {
+            // A file from before this action: its key may have been given away by hand.
+            for (int key : new int[] {Keys.C, Keys.X, Keys.V, Keys.Z, Keys.N}) {
+                if (others(Action.LOAD, key).isEmpty()) {
+                    bind(Action.LOAD, key);
+                    return;
+                }
             }
         }
     }

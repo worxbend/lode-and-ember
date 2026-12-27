@@ -14,11 +14,17 @@ public sealed interface Command {
     /** Buys the next level of a building. */
     record UpgradeBuilding(String buildingId) implements Command {}
 
-    /** Buys a weapon or tool recipe. */
+    /** Buys a weapon or tool recipe, or a fitting. */
     record Craft(String itemId) implements Command {}
 
     /** @param slot 0 and 1 are weapons, 2 is the utility tool */
     record Equip(int slot, String itemId) implements Command {}
+
+    /** Puts a fitting that is owned on its weapon, or takes it off with null. Only at the base, and free. */
+    record Fit(String weaponId, String fittingId) implements Command {}
+
+    /** Packs a magazine at the Forge from the Vault, or gives it back with null. Only at the base. */
+    record Pack(int pocket, String loadId) implements Command {}
 
     record SelectWeapon(int slot) implements Command {}
 

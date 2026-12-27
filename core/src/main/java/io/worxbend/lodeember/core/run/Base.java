@@ -10,9 +10,13 @@ import io.worxbend.lodeember.core.api.Unlock;
 import io.worxbend.lodeember.core.meta.BuildingDef;
 import io.worxbend.lodeember.core.meta.Buildings;
 import io.worxbend.lodeember.core.meta.Conditions;
+import io.worxbend.lodeember.core.meta.Novelty;
 import io.worxbend.lodeember.core.meta.Profile;
 import io.worxbend.lodeember.core.meta.Purchases;
 import io.worxbend.lodeember.core.phys.Body;
+import io.worxbend.lodeember.core.player.FittingDef;
+import io.worxbend.lodeember.core.player.Fittings;
+import io.worxbend.lodeember.core.player.Loads;
 import io.worxbend.lodeember.core.player.ToolDef;
 import io.worxbend.lodeember.core.player.Tools;
 import io.worxbend.lodeember.core.player.WeaponDef;
@@ -20,6 +24,7 @@ import io.worxbend.lodeember.core.player.Weapons;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -78,7 +83,14 @@ final class Base {
 
     /** Hands out what the profile has equipped. Ids this version does not know are left in the profile, unused. */
     void outfit() {
+        Weapons.ALL.all().forEach(w -> {
+            FittingDef f = Fittings.on(run.profile(), w.id());
+            run.player().fit(w.id(), f == null ? null : f.id());
+        });
         run.profile().loadout().forEach((slot, item) -> {
+            if (!slot.startsWith("slot.")) {
+                return;
+            }
             int place = slot.charAt(slot.length() - 1) - '0';
             if (place == 2 ? Tools.ALL.has(item) : Weapons.ALL.has(item)) {
                 run.player().equip(place, item);
@@ -169,14 +181,15 @@ final class Base {
 
     void craft(String itemId) {
         boolean tool = Tools.ALL.has(itemId);
-        if (!tool && !Weapons.ALL.has(itemId)) {
+        boolean part = Fittings.ALL.has(itemId);
+        if (!tool && !part && !Weapons.ALL.has(itemId)) {
             return;
         }
         Unlock recipe = recipe(itemId);
         Profile p = run.profile();
         if (!open()) {
             run.notice("msg.not_ready");
-        } else if (p.owns(itemId, recipe) || p.level(recipe.buildingId()) < recipe.level()) {
+        } else if (p.owns(itemId, recipe) || part && !ownsWeaponOf(itemId) || p.level(recipe.buildingId()) < recipe.level()) {
             run.notice("msg.limit_reached");
         } else if (buy(recipe.cost())) {
             Set<String> recipes = new TreeSet<>(run.profile().unlocked());
@@ -184,6 +197,11 @@ final class Base {
             run.bank().commit(run.profile().withUnlocked(recipes));
             lent.remove(itemId);
             obtained(itemId, 1);
+            if (part) {
+                // Whoever pays for a part wants to try it.
+                fit(Fittings.ALL.get(itemId).weapon(), itemId);
+                return;
+            }
             // A new thing goes straight into an empty hand.
             String slot = tool ? "slot.2" : "slot.1";
             if (!run.profile().loadout().containsKey(slot)) {
@@ -192,7 +210,78 @@ final class Base {
         }
     }
 
+    private boolean ownsWeaponOf(String fitting) {
+        String weapon = Fittings.ALL.get(fitting).weapon();
+        return run.profile().owns(weapon, recipe(weapon));
+    }
+
+    /** Changes the part on a weapon, free of charge. */
+    void fit(String weapon, String fitting) {
+        if (!Weapons.ALL.has(weapon) || fitting != null && !Fittings.ALL.has(fitting)) {
+            return;
+        }
+        if (!open()) {
+            run.notice("msg.not_ready");
+            return;
+        }
+        Map<String, String> loadout = new HashMap<>(run.profile().loadout());
+        put(loadout, Fittings.key(weapon), fitting);
+        Profile next = run.profile().withLoadout(loadout);
+        if (fitting != null && Fittings.on(next, weapon) == null) {
+            run.notice("msg.limit_reached");
+            return;
+        }
+        run.player().fit(weapon, fitting);
+        run.bank().commit(next);
+    }
+
+    /** Packs a magazine from the Vault, null to give one back. What the pocket held is paid back in full first. */
+    void pack(int pocket, String load) {
+        List<String> pockets = run.player().pockets();
+        if (pocket < 0 || pocket >= pockets.size() || load != null && !Loads.ALL.has(load)) {
+            return;
+        }
+        if (!open() || !run.shows(Novelty.LOADS)) {
+            run.notice("msg.not_ready");
+            return;
+        }
+        String old = pockets.get(pocket);
+        if (Objects.equals(old, load)) {
+            return;
+        }
+        Map<String, Integer> bank = new TreeMap<>(run.profile().bank());
+        if (old != null) {
+            Loads.ALL.get(old).cost().units().forEach((ore, n) -> bank.merge(ore, n, Integer::sum));
+        }
+        Profile paid = run.profile().withBank(bank);
+        if (load != null) {
+            Cost cost = Loads.ALL.get(load).cost();
+            if (!cost.coveredBy(bank)) {
+                run.notice("msg.cannot_pay");
+                return;
+            }
+            paid = Purchases.paid(paid, cost);
+        }
+        run.player().pack(pocket, load);
+        run.bank().commit(paid);
+        run.events().cue("sfx.pack", run.player().body().centerX(), run.player().body().centerY());
+    }
+
+    /** The end of a run at the base: what was packed and not used goes back into the Vault. */
+    void unpack() {
+        List<String> pockets = run.player().pockets();
+        for (int i = 0; i < pockets.size(); i++) {
+            if (pockets.get(i) != null) {
+                run.bank().giveBack(Loads.ALL.get(pockets.get(i)).cost().units());
+                run.player().pack(i, null);
+            }
+        }
+    }
+
     private static Unlock recipe(String itemId) {
+        if (Fittings.ALL.has(itemId)) {
+            return Fittings.ALL.get(itemId).unlock();
+        }
         if (Tools.ALL.has(itemId)) {
             ToolDef t = Tools.ALL.get(itemId);
             return t.unlock();

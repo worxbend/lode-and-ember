@@ -124,6 +124,12 @@ final class SoundTable {
         });
         once("reload_start", REST, 1, 0.3, s -> click(s, 1800));
         once("reload_end", REST, 1, 0.38, s -> click(s, 1800).add(click(s, 1200), 1.4, 0.04));
+        // An ore load goes in: the clack of the magazine and a voice for each ore.
+        once("load_coal", REST, 1, 0.4, s -> click(s, 900).add(s.noise(0.25, hit(0.01, 0.2)).low(1200), 0.7, 0.03));
+        once("load_gold", REST, 1, 0.4, s -> click(s, 900).add(bell(s, 76, 0.25), 0.6, 0.04));
+        once("load_blastspar", REST, 1, 0.4, s -> click(s, 900).add(s.osc(SQUARE, 0.12, sweep(300, 700, 0.1), hit(0.001, 0.1)).low(2500), 0.5, 0.04));
+        once("load_rimeglass", REST, 1, 0.4, s -> click(s, 900).add(bell(s, 93, 0.3), 0.5, 0.04));
+        once("pack", REST, 1, 0.4, s -> clank(s).add(click(s, 1200), 0.8, 0.08));
         once("hit_flesh", REST, 3, 0.35, s -> s.noise(0.08, hit(0.001, 0.05)).low(900)
                 .add(s.osc(SINE, 0.08, sweep(180, 80, 0.04), hit(0.001, 0.06)), 1));
         once("hit_armor", REST, 2, 0.35, s -> clank(s));

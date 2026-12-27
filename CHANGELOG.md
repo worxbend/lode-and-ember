@@ -5,6 +5,14 @@ next version, and the release page on GitHub shows it. Put a line where it belon
 
 ## Unreleased
 
+### Ore in the gun
+
+- **Ore loads.** From the second contract on, C packs ore from your bag into the next magazine. Coal burns, gold leaps from one
+  enemy to the next, blastspar bursts, rimeglass freezes. Press again while it goes in for the next ore. Plain rounds stay endless.
+- A half-empty magazine tops itself up when you have not fired for a moment. Pull the trigger and it fires at once.
+
+### The Forge
+
 ## 0.2.0 (2026-12-27)
 
 Saves from 0.1.0 go on as they are.

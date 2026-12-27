@@ -19,6 +19,8 @@ import io.worxbend.lodeember.core.meta.Feats;
 import io.worxbend.lodeember.core.meta.Profile;
 import io.worxbend.lodeember.core.meta.Resources;
 import io.worxbend.lodeember.core.meta.Upgrades;
+import io.worxbend.lodeember.core.player.Fittings;
+import io.worxbend.lodeember.core.player.Loads;
 import io.worxbend.lodeember.core.player.ToolDef;
 import io.worxbend.lodeember.core.player.Tools;
 import io.worxbend.lodeember.core.player.WeaponDef;
@@ -32,6 +34,8 @@ class ContentTest {
     @Test
     void countsMatchTheDesign() {
         assertEquals(6, Weapons.ALL.size());
+        assertEquals(4, Loads.ALL.size());
+        assertEquals(6, Fittings.ALL.size());
         assertEquals(4, Tools.ALL.size());
         assertEquals(6, StructureTypes.ALL.size());
         assertEquals(11, EnemyTypes.ALL.size());
@@ -66,6 +70,8 @@ class ContentTest {
         for (WeaponDef w : Weapons.ALL.all()) {
             check(w.unlock());
         }
+        Fittings.ALL.all().forEach(f -> check(f.unlock()));
+        Loads.ALL.all().forEach(l -> Resources.ALL.get(l.resource()));
         for (ToolDef t : Tools.ALL.all()) {
             check(t.unlock());
         }

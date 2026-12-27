@@ -20,6 +20,12 @@ public interface Player extends PlayerView, TargetGroup {
 
     void selectWeapon(int slot);
 
+    /** The part from the Forge a weapon carries from now on, null for none. */
+    default void fit(String weaponId, String fittingId) {}
+
+    /** Puts a packed magazine into a pocket, null to empty it. Who pays is not its business. */
+    default void pack(int pocket, String loadId) {}
+
     /** Gives back one charge or shell that has been used. */
     default void resupply() {}
 

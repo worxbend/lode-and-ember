@@ -11,6 +11,7 @@ public enum Action {
     UTILITY("Use tool"),
     SWAP_UTILITY("Swap tool"),
     RELOAD("Reload"),
+    LOAD("Load ore"),
     INTERACT("Interact"),
     RECALL("Emergency recall"),
     WEAPON_1("Weapon 1"),

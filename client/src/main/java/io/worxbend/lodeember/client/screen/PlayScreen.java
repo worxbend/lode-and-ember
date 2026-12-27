@@ -25,7 +25,8 @@ import java.util.function.BiPredicate;
 /** Drives a run and shows it with the HUD on top. Menus over it hold the run still until they close. */
 public final class PlayScreen implements Screen {
     /** What a press during a hit-stop must not lose. */
-    private static final int PRESSES = PlayerInput.JUMP | PlayerInput.FIRE | PlayerInput.UTILITY | PlayerInput.INTERACT | PlayerInput.RELOAD;
+    private static final int PRESSES = PlayerInput.JUMP | PlayerInput.FIRE | PlayerInput.UTILITY | PlayerInput.INTERACT | PlayerInput.RELOAD
+            | PlayerInput.LOAD;
     /** Ticks between death and the summary. */
     private static final int LAST_LOOK = 70;
     /** The same after a contract that was fulfilled, and from when on any key ends it. */

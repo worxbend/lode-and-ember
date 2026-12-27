@@ -25,7 +25,7 @@ public final class Buildings {
         add("bld.forge", "Forge", "Weapon damage and recipes",
                 costs("start", "90 Fe 50 Co", "150 Fe 50 Co 50 Au 40 Bs", "200 Fe 80 Au 50 Bs 60 Rg",
                         "260 Fe 120 Au 80 Rg 80 Em"),
-                levels(percent(Stat.WEAPON_DAMAGE, 0, 0.10f, 0.20f, 0.35f, 0.50f)));
+                levels(percent(Stat.WEAPON_DAMAGE, 0, 0.10f, 0.20f, 0.35f, 0.50f), set(Stat.POCKETS, 0, 1, 2, 2, 3)));
         add("bld.workshop", "Workshop", "Drill power and tool recipes",
                 costs("start", "90 Fe 40 Co", "150 Fe 50 Au 40 Bs", "200 Fe 80 Au 60 Rg", "260 Fe 110 Au 70 Rg 70 Em"),
                 levels(set(Stat.DRILL_POWER, 1100, 1450, 1850, 2350, 3000)));

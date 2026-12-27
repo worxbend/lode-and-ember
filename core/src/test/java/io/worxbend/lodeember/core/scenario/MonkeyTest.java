@@ -14,6 +14,9 @@ import io.worxbend.lodeember.core.meta.Buildings;
 import io.worxbend.lodeember.core.meta.Profile;
 import io.worxbend.lodeember.core.meta.Resources;
 import io.worxbend.lodeember.core.phys.Body;
+import io.worxbend.lodeember.core.player.FittingDef;
+import io.worxbend.lodeember.core.player.Fittings;
+import io.worxbend.lodeember.core.player.Loads;
 import io.worxbend.lodeember.core.player.Tools;
 import io.worxbend.lodeember.core.player.Weapons;
 import io.worxbend.lodeember.core.run.Expedition;
@@ -62,7 +65,7 @@ class MonkeyTest {
             for (int t = 0; t < TICKS && !run.phase().ended(); t++) {
                 Body b = run.player().body();
                 if (rng.chance(0.06f)) {
-                    buttons = rng.below(1 << 10);
+                    buttons = rng.below(1 << 11);
                     if (rng.chance(0.9f)) {
                         buttons &= ~PlayerInput.RECALL;
                     }
@@ -102,6 +105,7 @@ class MonkeyTest {
         assertTrue(Float.isFinite(b.x + b.y + b.vx + b.vy + run.player().health() + run.player().fuel()), when);
         assertTrue(b.x >= 0 && b.x + b.w <= run.world().w && b.footY() <= run.world().h, when + ": out of the world at " + b.x + ", " + b.y);
         assertTrue(run.enemies().size() <= 80, when);
+        run.player().weapons().forEach(w -> assertTrue(w == null || w.ammo() > 0 || w.reload01() > 0, when + ": an empty gun that does not reload"));
         run.profile().bank().forEach((id, n) -> assertTrue(n >= 0, when + ": owes " + id));
         run.bag().contents().forEach((id, n) -> assertTrue(n > 0, when + ": empty " + id));
         assertTrue(run.phase() != RunPhase.BRIEF, when);
@@ -113,6 +117,14 @@ class MonkeyTest {
     }
 
     private static Command anything(Run run, Rng rng) {
+        if (rng.chance(0.15f)) {
+            FittingDef f = one(Fittings.ALL, rng);
+            return switch (rng.below(3)) {
+                case 0 -> new Command.Craft(f.id());
+                case 1 -> new Command.Fit(f.weapon(), rng.chance(0.3f) ? null : f.id());
+                default -> new Command.Pack(rng.below(4), rng.chance(0.3f) ? null : one(Loads.ALL, rng).id());
+            };
+        }
         String item = rng.chance(0.6f) ? one(Weapons.ALL, rng).id() : one(Tools.ALL, rng).id();
         Body b = run.player().body();
         return switch (rng.below(12)) {

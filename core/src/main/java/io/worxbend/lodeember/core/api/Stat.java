@@ -46,7 +46,9 @@ public enum Stat {
     STRUCTURE_SPEED(1),
     RAMPART_TURRETS(0),
     RAMPART_TURRET_DAMAGE(1),
-    RAMPART_HEALTH(0);
+    RAMPART_HEALTH(0),
+    /** Magazines that can be packed at the Forge. */
+    POCKETS(0);
 
     public final float base;
 

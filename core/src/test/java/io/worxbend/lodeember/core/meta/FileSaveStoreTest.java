@@ -55,6 +55,18 @@ class FileSaveStoreTest {
     }
 
     @Test
+    void fittingsNeedNoNewField() throws IOException {
+        Profile p = NEW.withUnlocked(Set.of("wpn.mortar", "fit.air_fuse"))
+                .withLoadout(Map.of("slot.0", "wpn.mortar", "fit.wpn.mortar", "fit.air_fuse"));
+        save(p);
+        assertEquals(p, reload().profile());
+        assertEquals("fit.air_fuse", io.worxbend.lodeember.core.player.Fittings.on(reload().profile(), "wpn.mortar").id());
+        assertEquals(1, ProfileCodec.VERSION, "0.1.0 and 0.2.0 read it and skip what they do not know");
+        // A save from before has none.
+        assertEquals(null, io.worxbend.lodeember.core.player.Fittings.on(NEW, "wpn.mortar"));
+    }
+
+    @Test
     void theFolderIsMadeWhenItIsMissing() throws IOException {
         Path deep = dir.resolve("a/b");
         try (FileSaveStore s = new FileSaveStore(deep, () -> 1)) {

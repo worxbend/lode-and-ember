@@ -358,6 +358,9 @@ final class PhaseSystem {
     }
 
     private void end(RunPhase how) {
+        if (how != RunPhase.FAILED && run.atBase() && !run.player().dead()) {
+            run.base().unpack();
+        }
         run.director().mode(Director.Mode.OFF);
         enter(how);
         // Seen by nobody as a hitch, and the next screen reads the file.
