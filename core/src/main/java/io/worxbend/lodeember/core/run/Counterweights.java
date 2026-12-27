@@ -74,7 +74,7 @@ final class Counterweights {
         return stuck != 0;
     }
 
-    /** Which one the player has to go to, "left" or "right", or null. */
+    /** Which one the player has to go to, "far" or "near", or null. */
     String jam() {
         return stuck == 0 ? null : name(stuck);
     }
@@ -164,8 +164,9 @@ final class Counterweights {
         return run.layout().groundY() - 40;
     }
 
+    /** Seen from the Ascender, where the player waits: both weights hang to the left of it. */
     private static String name(int side) {
-        return side < 0 ? "left" : "right";
+        return side < 0 ? "far" : "near";
     }
 
     /** How high it hangs, 0 on the ground to 1. */

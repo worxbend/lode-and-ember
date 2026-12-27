@@ -128,8 +128,8 @@ final class Guide {
     private String holding() {
         Marker stuck = marker("weight");
         if (stuck != null) {
-            return "The weight on the " + (stuck.x() < run.layout().baseX() ? "left" : "right")
-                    + " is stuck, so the Ascender is slow. Stand by it to free it";
+            return "The " + (stuck.x() < run.layout().baseX() ? "far" : "near")
+                    + " weight is stuck, so the Ascender is slow. Stand by it to free it";
         }
         return "Wave " + wave() + " of " + WAVES + ". Stay at the base until the Ascender is ready";
     }
