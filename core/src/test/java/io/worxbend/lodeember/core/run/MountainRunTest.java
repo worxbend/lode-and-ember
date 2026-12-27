@@ -72,7 +72,12 @@ class MountainRunTest {
             run.player().teleport(run.layout().baseX() + Base.ASCENDER, run.layout().groundY());
             idle(run, 1);
             step(run, new PlayerInput(PlayerInput.INTERACT, 0, 0));
-            idle(run, 76 * 60);
+            for (int i = 0; i < 90 * 60 && run.siegeLeft() > 0; i++) {
+                RunRules.guard(run);
+                idle(run, 1);
+            }
+            RunRules.guard(run);
+            idle(run, 1);
             step(run, new PlayerInput(PlayerInput.INTERACT, 0, 0));
             assertEquals(RunPhase.EXTRACTED, run.phase());
             assertEquals(1, run.profile().seals());
