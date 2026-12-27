@@ -42,6 +42,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.BiPredicate;
 
@@ -114,6 +115,7 @@ final class Hud {
     /** The panel of the payday as last drawn, which arrows leave free, or null. */
     private float[] paydayAt;
     private final FeatPlate plate;
+    private final GunSigns guns;
     private int fullAge = 1000;
     private String task = "";
     private float ghost = 1;
@@ -133,6 +135,7 @@ final class Hud {
         guide = run.spec().firstRun() ? new Guide(run) : null;
         side = SideJob.of(run.spec());
         plate = new FeatPlate(services);
+        guns = new GunSigns(run);
     }
 
     void event(GameEvent event) {
@@ -193,6 +196,7 @@ final class Hud {
     void tick() {
         tick++;
         hints.tick();
+        guns.tick();
         dangers.tick();
         payday.tick(run);
         if (guide != null && guide.tick()) {
@@ -255,6 +259,11 @@ final class Hud {
         }
     }
 
+    /** Told before every tick of the run whether fire is held; true if the gun has nothing to answer with. */
+    boolean dry(boolean fire) {
+        return guns.dry(fire);
+    }
+
     Waypoint waypoint() {
         return waypoint;
     }
@@ -309,7 +318,13 @@ final class Hud {
             above = prompt(c, below, above, tasks);
             above = hint(c, above);
         }
-        captions(c, Math.min(h - 42, compact ? above - 14 : h));
+        captions(c, Math.min(h - 42 - (compact || packed().isEmpty() ? 0 : 9), compact ? above - 14 : h));
+        if (guns.choice() != null && !build.on()) {
+            // Also above the packed magazines, whose row is part of the slots with normal text.
+            float[] at = guns.line(5, h - 31 - (compact || packed().isEmpty() ? 0 : 10), texts);
+            texts.add(box(at[0], at[1], at[2], at[3]));
+            guns.choice(c, at);
+        }
         payday(c, tasks);
         Body b = run.player().body();
         dangers.draw(c, b, screenX(c, b.centerX()), screenY(c, b.centerY()), services.settings().reduceFlashes);
@@ -617,7 +632,11 @@ final class Hud {
             PlayerView.WeaponView w = weapon(i);
             int left = x + i * (SLOT + 2);
             slot(c, left, y, w == null ? null : w.id(), p.weaponSlot() == i);
-            key(c, i == 0 ? Action.WEAPON_1 : Action.WEAPON_2, left, y, p.weaponSlot() == i ? Palette.EMBER[5] : Palette.BONE[3]);
+            boolean called = guns.calls(i, services.settings().reduceFlashes);
+            if (called) {
+                c.fill(left + 1, y + 1, SLOT - 2, 10, Palette.EMBER[3], 1);
+            }
+            key(c, i == 0 ? Action.WEAPON_1 : Action.WEAPON_2, left, y, called ? Palette.BONE[5] : p.weaponSlot() == i ? Palette.EMBER[5] : Palette.BONE[3]);
             if (w == null) {
                 continue;
             }
@@ -628,6 +647,18 @@ final class Hud {
             } else {
                 small(c, w.ammo(), left + SLOT - 2, y + 14, w.ammo() * 4 <= w.magazine() ? Palette.FLESH[5] : Palette.BONE[5]);
             }
+            if (w.load() != null) {
+                GunSigns.loaded(c, w.load(), w.ammo(), left, y, SLOT);
+            }
+            if (p.weaponSlot() == i && guns.offers(w)) {
+                int code = services.bindings().codes(Action.LOAD)[0];
+                int wide = Math.min(SLOT - 12, Rich.capWidth(code) - (code < 0 ? 2 : 6));
+                Rich.tag(c, code, left + SLOT - 2 - wide, y + 2, wide, Palette.BRASS[5]);
+            }
+        }
+        if (!packed().isEmpty()) {
+            boolean beside = c.w() < 400;
+            GunSigns.packed(c, packed(), beside ? x + 4 * (SLOT + 2) + 2 : x + 1, beside ? y + 8 : y - 9);
         }
         int drill = x + 2 * (SLOT + 2);
         slot(c, drill, y, "tool.drill", p.drilling());
@@ -647,6 +678,10 @@ final class Hud {
         } else if (p.utility() != null) {
             small(c, p.utilityAmount(), tool + SLOT - 2, y + 14, p.utilityAmount() == 0 ? Palette.FLESH[5] : Palette.BONE[5]);
         }
+    }
+
+    private List<String> packed() {
+        return run.player().pockets().stream().filter(Objects::nonNull).toList();
     }
 
     /** Which key a slot answers to, in its corner, as it is bound now. */
@@ -1228,6 +1263,11 @@ final class Hud {
             c.fill(x - 9, y + 12, 19, 4, Palette.INK[0], 0.8f);
             c.bar(x - 8, y + 13, 17, 2, p.drillHeat(), p.drillHeat() > 0.7f ? Palette.FLESH : Palette.EMBER);
         }
+        PlayerView.WeaponView gun = s.gunState && !p.drilling() ? weapon(p.weaponSlot()) : null;
+        boolean busy = gun != null && gun.reload01() > 0;
+        if (gun != null && (busy || p.drillHeat() == 0)) {
+            GunSigns.atReticle(c, gun, x, y, s.reticleSize, rgb);
+        }
         int[][] arms = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
         for (int pass = 0; pass < 2; pass++) {
             int color = pass == 0 ? Palette.INK[0] : hitAge < 6 ? Palette.EMBER[6] : rgb;
@@ -1236,7 +1276,7 @@ final class Hud {
             for (int[] a : arms) {
                 float ax = x + a[0] * gap - (a[0] < 0 ? length - 1 : 0);
                 float ay = y + a[1] * gap - (a[1] < 0 ? length - 1 : 0);
-                c.fill(ax + off, ay + off, a[0] != 0 ? length : 1, a[1] != 0 ? length : 1, color, pass == 0 ? 0.7f : 1);
+                c.fill(ax + off, ay + off, a[0] != 0 ? length : 1, a[1] != 0 ? length : 1, color, (pass == 0 ? 0.7f : 1) * (busy ? 0.35f : 1));
             }
         }
     }

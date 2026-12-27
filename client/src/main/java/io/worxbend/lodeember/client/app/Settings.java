@@ -36,6 +36,8 @@ public final class Settings {
     public int reticleSize = 1;
     /** Index into the colours the HUD offers. */
     public int reticleColor;
+    /** The reticle shows a reload and a magazine that runs low. */
+    public boolean gunState = true;
     /** Assists, art-audio.md 9.4: factor on all damage, taken into a run when it starts, and share of full speed. */
     public float damageTaken = 1;
     public float gameSpeed = 1;

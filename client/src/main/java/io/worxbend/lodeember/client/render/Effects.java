@@ -2,16 +2,21 @@ package io.worxbend.lodeember.client.render;
 
 import io.worxbend.lodeember.client.app.Rewards;
 import io.worxbend.lodeember.client.app.Settings;
+import io.worxbend.lodeember.client.gfx.LoadInk;
 import io.worxbend.lodeember.client.gfx.Palette;
 import io.worxbend.lodeember.client.render.Particles.Kind;
 import io.worxbend.lodeember.core.api.Damage;
 import io.worxbend.lodeember.core.api.DirectorView;
 import io.worxbend.lodeember.core.api.GameEvent;
 import io.worxbend.lodeember.core.api.PlayerView;
+import io.worxbend.lodeember.core.api.Projectiles;
 import io.worxbend.lodeember.core.api.Prop;
+import io.worxbend.lodeember.core.api.RunContext;
 import io.worxbend.lodeember.core.api.RunPhase;
 import io.worxbend.lodeember.core.api.RunView;
 import io.worxbend.lodeember.core.cell.Mat;
+import io.worxbend.lodeember.core.player.LoadDef;
+import io.worxbend.lodeember.core.player.Loads;
 import io.worxbend.lodeember.core.util.Rng;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -75,9 +80,12 @@ final class Effects {
 
     record Ring(float x, float y, float radius, int[] ramp, long born, int life) {}
 
+    /** A shot with ore on its way, and how far from there it can strike in the next tick. */
+    private record Loaded(String load, float x, float y, float reach) {}
+
     record Disc(float x, float y, float radius, long born) {}
 
-    record Bolt(String id, float x0, float y0, float x1, float y1, long born, int life) {}
+    record Bolt(String id, float x0, float y0, float x1, float y1, long born, int life, String load) {}
 
     /** A muzzle flash. */
     record Muzzle(float x, float y, float angle, int size, long born) {}
@@ -120,6 +128,15 @@ final class Effects {
     private static final Kind ASH = new Kind(Palette.STEEL, 3.4f, 2.2f, 0.05f, 1, 0, 0.999f, true);
     private static final Kind BREATH = new Kind(Palette.ICE, 4.6f, 2, 0.05f, 2, -0.01f, 0.9f, false);
 
+    private static final Map<String, Kind> ORE_SPARKS = new HashMap<>();
+
+    static {
+        for (LoadDef d : Loads.ALL.all()) {
+            ORE_SPARKS.put(d.id(), new Kind(LoadInk.ramp(d.id()), 5, 3, 1, 1, 0.3f, 0.93f, true));
+        }
+    }
+
+    private final List<Loaded> loaded = new ArrayList<>();
     final Particles particles = new Particles();
     final Impact impact;
     final List<Number> numbers = new ArrayList<>();
@@ -249,7 +266,13 @@ final class Effects {
             case "sfx.collapse" -> burst(DUST, c.x(), c.y(), 14, 50, 40);
             case "sfx.freeze" -> burst(FROST, c.x(), c.y(), 14, 50, 26);
             case "sfx.shatter" -> burst(FROST, c.x(), c.y(), 26, 130, 26);
-            case "vfx.spark" -> sparks(c.x(), c.y(), away(c.x(), c.y()), 9);
+            case "vfx.spark" -> {
+                sparks(c.x(), c.y(), away(c.x(), c.y()), 9);
+                String load = loadedAt(c.x(), c.y());
+                if (load != null) {
+                    burst(ORE_SPARKS.get(load), c.x(), c.y(), 7, 90, 16);
+                }
+            }
             case "vfx.steam" -> burst(STEAM, c.x(), c.y(), 6, 30, 40);
             case "vfx.dust" -> burst(DUST, c.x(), c.y(), 8, 30, 30);
             case "vfx.heal" -> burst(TEAL, c.x(), c.y(), 12, 40, 40);
@@ -406,6 +429,41 @@ final class Effects {
         }
     }
 
+    /** What the shots of the weapon in hand carry, or null. */
+    private String loadInHand() {
+        if (run == null) {
+            return null;
+        }
+        List<PlayerView.WeaponView> all = run.player().weapons();
+        int hand = run.player().weaponSlot();
+        return hand < all.size() && all.get(hand) != null ? all.get(hand).load() : null;
+    }
+
+    /** The ore of the shot that struck here: the nearest that was on its way in the tick before. Null for a plain one. */
+    private String loadedAt(float x, float y) {
+        String found = null;
+        float least = 1;
+        for (Loaded s : loaded) {
+            float far = ((s.x - x) * (s.x - x) + (s.y - y) * (s.y - y)) / (s.reach * s.reach);
+            if (far < least) {
+                least = far;
+                found = s.load;
+            }
+        }
+        return found;
+    }
+
+    private void rememberLoaded(Projectiles shots) {
+        loaded.clear();
+        for (int i = 0; i < shots.count(); i++) {
+            Projectiles.Flight flight = shots.spec(i).flight();
+            float speed = Math.abs(shots.vx(i)) + Math.abs(shots.vy(i));
+            if (flight != null && flight.load() != null && speed > 1) {
+                loaded.add(new Loaded(flight.load(), shots.x(i), shots.y(i), speed * RunContext.DT + 6));
+            }
+        }
+    }
+
     private void burst(Kind k, float x, float y, int count, float speed, int life) {
         for (int i = 0; i < count; i++) {
             float a = rng.range(0, 6.283f);
@@ -478,9 +536,10 @@ final class Effects {
 
     private void beam(GameEvent.Beam b) {
         boolean arc = b.id().contains("arc");
+        boolean own = b.id().equals("vfx.flame") || b.id().equals("vfx.cryo") || arc;
         bolts.removeIf(o -> !arc && o.id.equals(b.id()) && Math.hypot(o.x0 - b.x0(), o.y0 - b.y0()) < 24);
         if (bolts.size() < 60) {
-            bolts.add(new Bolt(b.id(), b.x0(), b.y0(), b.x1(), b.y1(), now, arc ? 5 : b.id().contains("siphon") ? 8 : 3));
+            bolts.add(new Bolt(b.id(), b.x0(), b.y0(), b.x1(), b.y1(), now, arc ? 5 : b.id().contains("siphon") ? 8 : 3, own ? loadInHand() : null));
         }
         if (b.id().contains("siphon")) {
             return;
@@ -488,6 +547,10 @@ final class Effects {
         if (arc) {
             flash(b.x1(), b.y1(), 60, Palette.ICE, 0.5f, 3, true);
             burst(ARC, b.x1(), b.y1(), 6, 130, 7);
+            String load = loadInHand();
+            if (load != null && run.player().weapons().get(run.player().weaponSlot()).id().equals("wpn.arc_coil")) {
+                burst(ORE_SPARKS.get(load), b.x1(), b.y1(), 6, 90, 14);
+            }
         } else if (cold(b.id())) {
             stream(FROST, b, 5, 40);
         } else {
@@ -670,6 +733,7 @@ final class Effects {
     void tick(RunView view, int left, int top) {
         run = view;
         now++;
+        rememberLoaded(view.projectiles());
         puffs = 0;
         oreCoins = 0;
         hauled.tick();

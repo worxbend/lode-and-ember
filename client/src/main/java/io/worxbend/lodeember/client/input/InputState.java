@@ -25,6 +25,8 @@ public final class InputState extends InputAdapter {
     private int wheel;
     /** Held codes that count as released until they really are: what closed a menu must not fire a gun. */
     private final IntSet spent = new IntSet();
+    /** Of these, the ones that have been down since before the menu opened. */
+    private final IntSet kept = new IntSet();
     private Settings settings = new Settings();
     private boolean drillOn;
     private boolean jetOn;
@@ -54,8 +56,7 @@ public final class InputState extends InputAdapter {
         wheel = 0;
         for (IntIntMap.Entry e : injected) {
             if (e.value <= 1) {
-                held.remove(e.key);
-                spent.remove(e.key);
+                up(e.key);
             }
         }
         IntIntMap next = new IntIntMap();
@@ -155,6 +156,27 @@ public final class InputState extends InputAdapter {
         fireOn = false;
     }
 
+    /** Remembers what of fire and drill is held as the game goes out of sight; {@link #takeUp} gives it back. Before {@link #spend}. */
+    public void remember() {
+        kept.clear();
+        for (Action a : new Action[] {Action.FIRE, Action.DRILL}) {
+            for (int code : bindings.codes(a)) {
+                if (held.contains(code) && !spent.contains(code)) {
+                    kept.add(code);
+                }
+            }
+        }
+    }
+
+    /** Back in the game: a trigger that has been held all the time goes on, one that was let go or pressed again does not. */
+    public void takeUp() {
+        IntSet.IntSetIterator codes = kept.iterator();
+        while (codes.hasNext) {
+            spent.remove(codes.next());
+        }
+        kept.clear();
+    }
+
     private boolean any(IntSet set, Action action) {
         for (int code : bindings.codes(action)) {
             if (set.contains(code)) {
@@ -219,6 +241,7 @@ public final class InputState extends InputAdapter {
     private void down(int code) {
         held.add(code);
         spent.remove(code);
+        kept.remove(code);
         pressed.add(code);
         fresh = code;
     }
@@ -226,6 +249,7 @@ public final class InputState extends InputAdapter {
     private void up(int code) {
         held.remove(code);
         spent.remove(code);
+        kept.remove(code);
     }
 
     @Override
@@ -262,6 +286,7 @@ public final class InputState extends InputAdapter {
     public void releaseAll() {
         held.clear();
         spent.clear();
+        kept.clear();
         pressed.clear();
         drillOn = false;
         fireOn = false;

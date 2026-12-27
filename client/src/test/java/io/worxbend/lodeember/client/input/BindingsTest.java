@@ -7,10 +7,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.badlogic.gdx.Input.Buttons;
 import com.badlogic.gdx.Input.Keys;
+import io.worxbend.lodeember.client.app.Navigator;
+import io.worxbend.lodeember.client.app.Screen;
 import io.worxbend.lodeember.client.app.Settings;
+import io.worxbend.lodeember.client.gfx.Canvas;
 import io.worxbend.lodeember.core.api.PlayerInput;
 import java.util.List;
 import java.util.Map;
+import io.worxbend.lodeember.core.api.RunView;
+import java.lang.reflect.Proxy;
 import org.junit.jupiter.api.Test;
 
 class BindingsTest {
@@ -160,5 +165,94 @@ class BindingsTest {
         in.keyUp(Bindings.mouse(Buttons.LEFT));
         in.keyDown(Bindings.mouse(Buttons.LEFT));
         assertTrue(in.toPlayer(0, 0).is(PlayerInput.FIRE));
+    }
+
+    /** A game or a menu, for the stack of screens. */
+    private static final class Plain implements Screen {
+        final RunView run;
+        Runnable next = () -> {};
+
+        Plain(RunView run) {
+            this.run = run;
+        }
+
+        @Override
+        public void tick(InputState in) {
+            next.run();
+            next = () -> {};
+        }
+
+        @Override
+        public void draw(Canvas c) {}
+
+        @Override
+        public RunView run() {
+            return run;
+        }
+    }
+
+    private final Navigator screens = new Navigator();
+    private final Plain game = new Plain((RunView) Proxy.newProxyInstance(RunView.class.getClassLoader(), new Class<?>[] {RunView.class},
+            (_, _, _) -> null));
+
+    /** The game opens a menu. */
+    private void level() {
+        if (screens.open().isEmpty()) {
+            screens.push(game);
+            screens.tick(in);
+        }
+        game.next = () -> screens.push(new Plain(null));
+        screens.tick(in);
+        in.endTick();
+        assertFalse(in.mouseHeld(), "in the menu the button is not down");
+    }
+
+    private void pick() {
+        ((Plain) screens.top()).next = screens::pop;
+        screens.tick(in);
+        in.endTick();
+    }
+
+    @Test
+    void aTriggerHeldThroughACardGoesOn() {
+        screens.push(game);
+        screens.tick(in);
+        in.keyDown(Bindings.mouse(Buttons.LEFT));
+        in.keyDown(Bindings.mouse(Buttons.RIGHT));
+        in.keyDown(bindings.codes(Action.UTILITY)[0]);
+        level();
+        in.keyDown(Keys.NUM_1);
+        in.spend();
+        pick();
+        PlayerInput now = in.toPlayer(0, 0);
+        assertTrue(now.is(PlayerInput.FIRE) && now.is(PlayerInput.DRILL));
+        assertFalse(now.is(PlayerInput.UTILITY), "a satchel must not go off");
+    }
+
+    @Test
+    void theClickOnACardNeverFires() {
+        in.keyDown(Bindings.mouse(Buttons.LEFT));
+        level();
+        // Let go and pressed again, on the card.
+        in.keyUp(Bindings.mouse(Buttons.LEFT));
+        in.keyDown(Bindings.mouse(Buttons.LEFT));
+        in.spend();
+        pick();
+        assertFalse(in.toPlayer(0, 0).is(PlayerInput.FIRE));
+        in.keyUp(Bindings.mouse(Buttons.LEFT));
+        // Not held before, but at the end.
+        level();
+        in.keyDown(Bindings.mouse(Buttons.LEFT));
+        pick();
+        assertFalse(in.toPlayer(0, 0).is(PlayerInput.FIRE));
+    }
+
+    @Test
+    void aTriggerLetGoInTheMenuIsDead() {
+        in.keyDown(Bindings.mouse(Buttons.LEFT));
+        level();
+        in.keyUp(Bindings.mouse(Buttons.LEFT));
+        pick();
+        assertFalse(in.toPlayer(0, 0).is(PlayerInput.FIRE));
     }
 }

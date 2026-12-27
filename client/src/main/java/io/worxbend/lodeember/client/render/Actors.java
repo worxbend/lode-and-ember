@@ -3,6 +3,7 @@ package io.worxbend.lodeember.client.render;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import io.worxbend.lodeember.client.app.Settings;
+import io.worxbend.lodeember.client.gfx.LoadInk;
 import io.worxbend.lodeember.client.gfx.Palette;
 import io.worxbend.lodeember.client.gfx.PixelFont;
 import io.worxbend.lodeember.client.sprite.Sprites;
@@ -165,7 +166,7 @@ final class Actors {
         Projectiles shots = run.projectiles();
         for (int i = 0; i < Math.min(shots.count(), 60); i++) {
             if (!stuck(shots, i)) {
-                out.add(shots.x(i), shots.y(i), 15, shotColor(shots.spec(i).sprite()), 0.35f, 0.5f);
+                out.add(shots.x(i), shots.y(i), 15, shotColor(shots.spec(i)), 0.35f, 0.5f);
             }
         }
         for (Nugget n : run.nuggets()) {
@@ -842,7 +843,16 @@ final class Actors {
         return Math.abs(shots.vx(i)) + Math.abs(shots.vy(i)) < 1;
     }
 
-    private static int shotColor(String id) {
+    /** The ore a shot carries, or null. */
+    private static String load(Projectiles.Spec spec) {
+        return spec.flight() == null ? null : spec.flight().load();
+    }
+
+    private static int shotColor(Projectiles.Spec spec) {
+        if (load(spec) != null) {
+            return LoadInk.color(load(spec));
+        }
+        String id = spec.sprite();
         if (id.contains("acid") || id.contains("spit")) {
             return Palette.ACID[4];
         }
@@ -853,6 +863,7 @@ final class Actors {
         Projectiles shots = run.projectiles();
         for (int i = 0; i < shots.count(); i++) {
             String id = shots.spec(i).sprite();
+            String load = load(shots.spec(i));
             float x = shots.x(i);
             float y = shots.y(i);
             float vx = shots.vx(i);
@@ -864,20 +875,30 @@ final class Actors {
                 double speed = Math.hypot(vx, vy);
                 int length = id.equals("shot.rivet") ? 15 : 9;
                 for (int k = length; k >= 0; k--) {
-                    int rgb = Palette.EMBER[k < 5 ? 7 : k < 7 ? 6 : 4];
+                    // With ore only the head is white, so that the colour of the ore carries.
+                    int rgb = load == null ? Palette.EMBER[k < 5 ? 7 : k < 7 ? 6 : 4]
+                            : k < 2 ? Palette.BONE[5] : k < 9 ? LoadInk.color(load) : LoadInk.ramp(load)[2];
                     fill((int) Math.floor(x - vx / speed * k), (int) Math.floor(y - vy / speed * k), 1, 1, rgb, 0.99f);
                 }
                 continue;
             }
             if (still && !id.contains("satchel")) {
-                fill(Math.round(x) - 1, Math.round(y), 3, 1, Palette.STEEL[5], 0);
+                fill(Math.round(x) - 1, Math.round(y), 3, 1, load == null ? Palette.STEEL[5] : LoadInk.color(load), load == null ? 0 : 0.5f);
                 fill(Math.round(x) - 1, Math.round(y) + 1, 3, 1, Palette.STEEL[2], 0);
                 continue;
             }
             TextureRegion r = sprites.frame(id, null, run.tick(), false);
             float angle = still ? 0 : id.contains("mortar") || id.contains("shell") || id.contains("satchel") || id.contains("slag") || id.contains("acid")
                     ? Aim.stepped(run.tick() * 0.2f) : Aim.stepped((float) Math.atan2(vy, vx));
-            turned(r, x, y, r.getRegionWidth() / 2f, r.getRegionHeight() / 2f, angle, false, 0xffffff, PICTURE);
+            turned(r, x, y, r.getRegionWidth() / 2f, r.getRegionHeight() / 2f, angle, false,
+                    load == null ? 0xffffff : Palette.mix(LoadInk.color(load), 0xffffff, 0.25f), PICTURE);
+            if (load != null) {
+                // A burning trail in its colour: a dark shell with a tint alone is lost against the rock.
+                double speed = Math.max(1, Math.hypot(vx, vy));
+                for (int k = 4; k < 14; k += 2) {
+                    fill((int) Math.floor(x - vx / speed * k), (int) Math.floor(y - vy / speed * k), k < 8 ? 2 : 1, k < 8 ? 2 : 1, LoadInk.color(load), 0.9f);
+                }
+            }
         }
     }
 
@@ -1018,7 +1039,9 @@ final class Actors {
 
     private void stream(Effects.Bolt b) {
         boolean cold = Effects.cold(b.id());
-        int[] ramp = cold ? Palette.ICE : Palette.EMBER;
+        // Fed with its own ore a stream is stronger: ice in the colour of the ore, flames that stay hot to the end.
+        int[] ramp = cold ? b.load() != null ? Palette.RIME : Palette.ICE : Palette.EMBER;
+        float hotter = !cold && b.load() != null ? 1.2f : 0;
         double dx = b.x1() - b.x0();
         double dy = b.y1() - b.y0();
         double length = Math.max(1, Math.hypot(dx, dy));
@@ -1034,7 +1057,7 @@ final class Actors {
                 }
                 int x = (int) Math.round(b.x0() + dx * far - dy / length * i);
                 int y = (int) Math.round(b.y0() + dy * far + dx / length * i);
-                fill(x, y, 1, 1, Palette.at(ramp, (float) (ramp.length - 1 - Math.abs(i) * 0.7 - far * 2.4)), cold ? 0.6f : 0.95f);
+                fill(x, y, 1, 1, Palette.at(ramp, (float) (ramp.length - 1 - Math.abs(i) * 0.7 - far * 2.4 + hotter * far)), cold ? 0.6f : 0.95f);
             }
         }
     }

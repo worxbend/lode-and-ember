@@ -106,7 +106,11 @@ public final class PlayScreen implements Screen {
             kept |= input.buttons() & PRESSES;
             return;
         }
-        run.tick(new PlayerInput(input.buttons() | kept, input.aimX(), input.aimY()));
+        PlayerInput now = new PlayerInput(input.buttons() | kept, input.aimX(), input.aimY());
+        if (hud.dry(now.is(PlayerInput.FIRE) && !now.is(PlayerInput.DRILL))) {
+            audio.dry();
+        }
+        run.tick(now);
         kept = 0;
         drain();
         watch();

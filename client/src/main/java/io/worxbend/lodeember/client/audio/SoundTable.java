@@ -124,6 +124,8 @@ final class SoundTable {
         });
         once("reload_start", REST, 1, 0.3, s -> click(s, 1800));
         once("reload_end", REST, 1, 0.38, s -> click(s, 1800).add(click(s, 1200), 1.4, 0.04));
+        // The trigger of a gun that reloads.
+        once("dry", REST, 1, 0.35, s -> click(s, 2600).add(click(s, 700), 0.5, 0.015));
         // An ore load goes in: the clack of the magazine and a voice for each ore.
         once("load_coal", REST, 1, 0.4, s -> click(s, 900).add(s.noise(0.25, hit(0.01, 0.2)).low(1200), 0.7, 0.03));
         once("load_gold", REST, 1, 0.4, s -> click(s, 900).add(bell(s, 76, 0.25), 0.6, 0.04));
