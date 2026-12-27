@@ -64,7 +64,7 @@ final class Survey {
 
     private void nearest(Place from, List<Place> shut, Place.Type type, String name) {
         shut.stream().filter(p -> p.type() == type && p.tier() == from.tier())
-                .min(Comparator.comparingDouble(p -> Math.hypot(p.x() - from.x(), p.y() - from.y())))
+                .min(Comparator.comparingInt(p -> (p.x() - from.x()) * (p.x() - from.x()) + (p.y() - from.y()) * (p.y() - from.y())))
                 .ifPresent(p -> known.add(new Marker(name, p.x(), p.y())));
     }
 

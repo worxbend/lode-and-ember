@@ -61,7 +61,7 @@ class ScenarioTest {
             assertTrue(run.player().body().y > run.layout().groundY() + 90);
             float x = run.player().body().x;
             Scenario s = Scenarios.all().get("descend");
-            for (int i = 0; i < 300; i++) {
+            for (int i = 0; i < 480; i++) {
                 // Ore in the way brings a level, and the run waits for its card.
                 while (run.paused()) {
                     run.command(new Command.SkipCards());

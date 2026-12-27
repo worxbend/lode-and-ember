@@ -355,10 +355,7 @@ public final class LayeredWorldGen implements WorldGen {
                 if (type != null) {
                     places.add(new Place(type, r.ref(), r.tier(), r.x(), r.y(), r.w(), r.h()));
                 }
-                if (r.kind() == Room.Kind.WORKS) {
-                    places.add(Works.sign(r));
-                    places.add(Works.prize(r));
-                } else if (r.kind() == Room.Kind.ARENA) {
+                if (r.kind() == Room.Kind.ARENA) {
                     places.add(Builder.door(r));
                 }
             }
@@ -369,6 +366,10 @@ public final class LayeredWorldGen implements WorldGen {
             }
             for (int tier = 1; tier <= 4; tier++) {
                 caps(found.grid, found.reached, tier, caps);
+            }
+            for (Room r : plan.rooms(Room.Kind.WORKS)) {
+                places.add(Works.sign(r));
+                places.add(Works.prize(r));
             }
         }
 
