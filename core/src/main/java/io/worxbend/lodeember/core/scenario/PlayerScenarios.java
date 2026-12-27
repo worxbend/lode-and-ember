@@ -12,6 +12,7 @@ import io.worxbend.lodeember.core.api.RunView;
 import io.worxbend.lodeember.core.cell.Mat;
 import io.worxbend.lodeember.core.meta.Profile;
 import io.worxbend.lodeember.core.phys.Body;
+import io.worxbend.lodeember.core.player.Fittings;
 import io.worxbend.lodeember.core.player.Loads;
 import io.worxbend.lodeember.core.player.WeaponDef;
 import io.worxbend.lodeember.core.player.Weapons;
@@ -49,6 +50,7 @@ final class PlayerScenarios {
         weapons(all);
         overclocks(all);
         loads(all);
+        fittings(all);
         tools(all);
         structures(all);
     }
@@ -133,6 +135,49 @@ final class PlayerScenarios {
                     }
                     run.director().mode(Director.Mode.CYCLE);
                 }).withScript(EnemyScenarios::shootNearest));
+    }
+
+    /** The weapons with their parts from the Forge, each with something that shows what sets it apart. */
+    private static void fittings(Registry<Scenario> all) {
+        all.add(Scenario.named("forge", "Before the Forge at level 2, with ore to spend").withWorld(new Arena())
+                .withProfile(Profile.fresh(1).withBuildings(Map.of("bld.hearth", 3, "bld.forge", 2, "bld.medbay", 1))
+                        .withBank(Map.of("res.iron", 400, "res.coal", 200, "res.gold", 60, "res.blastspar", 30, "res.rimeglass", 12)))
+                .withSetup(run -> run.props().stream().filter(p -> p.type().equals("bld.forge")).findFirst()
+                        .ifPresent(p -> run.player().teleport(p.x(), p.y()))));
+        all.add(scene("fit_bolts", "Bolts through a row of enemies, three at a time", run -> {
+            fitted(run, "fit.bolts");
+            crowd(run, "enm.lodeback", 220, 42, 4);
+        }, (_, run) -> at(run, PlayerInput.FIRE, 100, 0)));
+        all.add(scene("fit_double", "Both barrels at a pack, then at the floor: a leap", run -> {
+            fitted(run, "fit.double");
+            crowd(run, "enm.skitterling", 200, 9, 8);
+        }, (t, run) -> at(run, t % 90 < 3 ? PlayerInput.FIRE : 0, t < 80 ? 60 : -14, t < 80 ? 4 : 60)));
+        all.add(scene("fit_air_fuse", "Shells burst over a pack and leave rock and blastspar whole", run -> {
+            fitted(run, "fit.air_fuse");
+            fill(run, 210, FLOOR, 260, FLOOR + 8, Mat.BLASTSPAR);
+            crowd(run, "enm.skitterling", 215, 9, 9);
+        }, (_, run) -> at(run, PlayerInput.FIRE, 74, -4)));
+        all.add(scene("fit_nozzle", "Oil on the floor and on a pack, then the spark", run -> {
+            fitted(run, "fit.nozzle");
+            crowd(run, "enm.skitterling", 310, 9, 9);
+        }, (t, run) -> at(run, t % 150 < 60 ? PlayerInput.FIRE : 0, 90, 2)));
+        all.add(scene("fit_icicle", "Icicles freeze a pool from afar, then a lodeback", run -> {
+            fitted(run, "fit.icicle");
+            fill(run, 290, FLOOR, 370, FLOOR + 24, Mat.WATER);
+            run.swarm().spawn("enm.lodeback", 420, FLOOR);
+        }, (t, run) -> at(run, PlayerInput.FIRE, t < 150 ? 180 + t / 3f : 90, t < 150 ? 10 : 0)));
+        all.add(scene("fit_fence", "A rod in the floor, one in the ceiling, and a pack between them", run -> {
+            fitted(run, "fit.fence");
+            fill(run, 180, FLOOR - 56, 260, FLOOR - 46, Mat.STONE);
+            crowd(run, "enm.skitterling", 300, 9, 10);
+            crowd(run, "enm.borer", 330, 40, 2);
+        }, (t, run) -> at(run, t == 1 || t == 65 ? PlayerInput.FIRE : 0, 50, t < 60 ? 10 : -38)));
+    }
+
+    private static void fitted(RunContext run, String fitting) {
+        String weapon = Fittings.ALL.get(fitting).weapon();
+        run.player().equip(0, weapon);
+        run.player().fit(weapon, fitting);
     }
 
     private static void armed(RunContext run, String weapon, String card) {

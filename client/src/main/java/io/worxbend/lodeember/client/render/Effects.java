@@ -249,6 +249,9 @@ final class Effects {
         String id = c.id();
         switch (id) {
             case "sfx.rivet_shot" -> shot(c, 0.04f, 3);
+            case "sfx.bolt_shot", "sfx.rod_shot" -> shot(c, 0.07f, 3);
+            case "sfx.double_shot" -> shot(c, 0.26f, 6);
+            case "sfx.icicle_shot" -> shot(c, 0.08f, 2);
             case "sfx.turret_shot" -> shot(c, 0, 2);
             case "sfx.scatter_shot" -> shot(c, 0.16f, 5);
             case "sfx.mortar_shot" -> shot(c, 0.20f, 4);
@@ -568,7 +571,7 @@ final class Effects {
         if (bolts.size() < 60) {
             bolts.add(new Bolt(b.id(), b.x0(), b.y0(), b.x1(), b.y1(), now, arc ? 5 : b.id().contains("siphon") ? 8 : 3, load));
         }
-        if (b.id().contains("siphon")) {
+        if (b.id().contains("siphon") || b.id().contains("fence")) {
             return;
         }
         if (arc) {
@@ -585,7 +588,7 @@ final class Effects {
     }
 
     static boolean cold(String beamId) {
-        return beamId.contains("cryo") || beamId.contains("frost") || beamId.contains("cold");
+        return beamId.contains("cryo") || beamId.contains("fence") || beamId.contains("frost") || beamId.contains("cold");
     }
 
     private void stream(Kind k, GameEvent.Beam b, int count, float spread) {

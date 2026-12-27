@@ -86,7 +86,7 @@ public final class BlastQueue {
 
     private void carryOut(Blast b) {
         // Only the hole gets bigger: whom it hurts, and how far away, stays as everybody knows it.
-        ctx.terrain().explode(reach == 1 ? b : new Blast(b.x(), b.y(), b.radius() * reach, b.power(), b.damage(), b.source(), b.ignites()), yield);
+        ctx.terrain().explode(reach == 1 ? b : new Blast(b.x(), b.y(), b.radius() * reach, b.power(), b.damage(), b.source(), b.ignites(), b.gentle()), yield);
         int rime = yield.cells[Mat.RIMEGLASS];
         ctx.loot().mined(yield, Loot.Method.BLASTED, b.x(), b.y());
         ctx.targets().blast(b);

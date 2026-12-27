@@ -21,12 +21,17 @@ import io.worxbend.lodeember.core.meta.Buildings;
 import io.worxbend.lodeember.core.meta.Profile;
 import io.worxbend.lodeember.core.meta.ResourceDef;
 import io.worxbend.lodeember.core.meta.Resources;
+import io.worxbend.lodeember.core.player.FittingDef;
+import io.worxbend.lodeember.core.player.Fittings;
+import io.worxbend.lodeember.core.player.LoadDef;
+import io.worxbend.lodeember.core.player.Loads;
 import io.worxbend.lodeember.core.player.ToolDef;
 import io.worxbend.lodeember.core.player.Tools;
 import io.worxbend.lodeember.core.player.WeaponDef;
 import io.worxbend.lodeember.core.player.Weapons;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /** A base building: what the next level brings and costs, and for some what can be made there. */
@@ -37,7 +42,10 @@ final class BuildingScreen extends UiScreen {
     private static final int ROW = 24;
     /** Ticks the new building is seen before the panel is back, and lines said about it. */
     private static final int SHOW = 90;
-    private static final int MOST_LINES = 4;
+    private static final int MOST_LINES = 5;
+    /** A tile below a weapon, and how wide the one for the plain weapon is. */
+    private static final int TILE = 22;
+    private static final int PLAIN = 40;
     /** Height of one bar of the details with its words. */
     private static final int BAR = 17;
 
@@ -97,7 +105,10 @@ final class BuildingScreen extends UiScreen {
             now(level);
         }
         switch (def.id()) {
-            case "bld.forge" -> Weapons.ALL.all().forEach(this::weapon);
+            case "bld.forge" -> {
+                pockets();
+                Weapons.ALL.all().forEach(this::weapon);
+            }
             case "bld.workshop" -> Tools.ALL.all().stream().filter(t -> t.unlock() != null).forEach(this::tool);
             case "bld.drafting" -> StructureTypes.ALL.all().forEach(this::structure);
             default -> { }
@@ -201,8 +212,13 @@ final class BuildingScreen extends UiScreen {
                     all.add("Gates within 600 px show on the map");
                 }
             }
-            case "bld.forge" -> Weapons.ALL.all().stream().filter(w -> opens(w.unlock(), level))
-                    .forEach(w -> all.add("Recipe: " + w.name()));
+            case "bld.forge" -> {
+                Weapons.ALL.all().stream().filter(w -> opens(w.unlock(), level)).forEach(w -> all.add("Recipe: " + w.name()));
+                List<String> parts = Fittings.ALL.all().stream().filter(f -> opens(f.unlock(), level)).map(FittingDef::name).toList();
+                if (!parts.isEmpty()) {
+                    all.add((parts.size() == 1 ? "Fitting: " : "Fittings: ") + String.join(", ", parts));
+                }
+            }
             case "bld.workshop" -> Tools.ALL.all().stream().filter(t -> opens(t.unlock(), level))
                     .forEach(t -> all.add("Recipe: " + t.name()));
             case "bld.drafting" -> StructureTypes.ALL.all().stream().filter(s -> s.draftingLevel() == level)
@@ -249,6 +265,101 @@ final class BuildingScreen extends UiScreen {
 
     private void weapon(WeaponDef w) {
         recipe(w.id(), w.name(), w.about(), w.unlock(), new String[] {"slot.0", "slot.1"});
+        FittingDef f = Fittings.of(w.id());
+        if (f != null && profile().level(def.id()) >= 2 && profile().owns(w.id(), w.unlock())) {
+            fitting(w, f);
+        }
+    }
+
+    /** Below its weapon: plain or fitted. For nothing once the part is there, for its price before. */
+    private void fitting(WeaponDef gun, FittingDef f) {
+        boolean owned = profile().owns(f.id(), f.unlock());
+        boolean fitted = Fittings.on(profile(), gun.id()) != null;
+        int x0 = left + 22;
+        int w = W - 36 - PLAIN - 2;
+        buttons.add("plain." + gun.id(), x0, next, PLAIN, TILE - 2, () -> play.command(new Command.Fit(gun.id(), null)))
+                .paint((c, x, y, _) -> {
+                    tile(c, x, y, PLAIN, !fitted);
+                    c.textCentered("Plain", x + PLAIN / 2f, y + 6, fitted ? Palette.BONE[4] : Palette.BONE[5], 1);
+                });
+        boolean open = profile().level(f.unlock().buildingId()) >= f.unlock().level();
+        boolean affordable = open && f.unlock().cost().coveredBy(profile().bank());
+        Buttons.Button b = buttons.add(f.id(), x0 + PLAIN + 2, next, w, TILE - 2,
+                () -> play.command(owned ? new Command.Fit(gun.id(), f.id()) : new Command.Craft(f.id())));
+        b.enabled(owned || affordable).hold(owned ? 0 : HOLD).paint((c, x, y, on) -> {
+            tile(c, x, y, w, fitted);
+            if (on && !owned) {
+                c.fill(x + 1, y + 1, (w - 2) * buttons.held01(), TILE - 4, Palette.EMBER[3], 1);
+            }
+            c.image(services.sprites().icon(f.id()), x + 2, y + 2, 16, 16, 0xffffff, owned || open ? 1 : 0.45f);
+            c.text(f.name(), x + 21, owned ? y + 6 : y + 2, owned || open ? Palette.BONE[5] : Palette.BONE[3]);
+            if (owned) {
+                return;
+            }
+            price(c, f.unlock().cost(), x + 21, y + 11);
+            if (open) {
+                c.textRight("Make", x + w - 3, y + 2, affordable ? Palette.EMBER[5] : Palette.FLESH[5]);
+            } else {
+                c.textRight("Lv " + f.unlock().level(), x + w - 12, y + 2, Palette.FLESH[5]);
+                c.glyph(Glyph.LOCK, x + w - 10, y + 2);
+            }
+        });
+        next += TILE + 2;
+    }
+
+    private static void tile(Canvas c, float x, float y, int w, boolean in) {
+        c.fill(x, y, w, TILE - 2, in ? Palette.EMBER[2] : Palette.INK[2], in ? 1 : 0.6f);
+        c.frame(x, y, w, TILE - 2, in ? Palette.EMBER[5] : Palette.STEEL[2]);
+    }
+
+    /** Magazines for this expedition: every click the next ore that the Vault can pay, then none again. */
+    private void pockets() {
+        PlayerView p = play.run().player();
+        List<String> packed = p.pockets();
+        if (!p.loads() || packed.isEmpty()) {
+            return;
+        }
+        line(PixelFont.LINE + 2, (c, x, y, _) -> {
+            c.text("Packed magazines", x, y + 1, Palette.BONE[5]);
+            c.textRight("half a second to load", x + W - 24, y + 1, Palette.BONE[3]);
+        });
+        int w = (W - 24 - 2 * (Loads.MOST_PACKED - 1)) / Loads.MOST_PACKED;
+        for (int i = 0; i < packed.size(); i++) {
+            int pocket = i;
+            LoadDef load = packed.get(i) == null ? null : Loads.ALL.get(packed.get(i));
+            String then = nextLoad(p, packed.get(i));
+            buttons.add("pack." + i, left + 10 + i * (w + 2), next, w, TILE - 2, () -> play.command(new Command.Pack(pocket, then)))
+                    .enabled(load != null || then != null).paint((c, x, y, _) -> {
+                        tile(c, x, y, w, load != null);
+                        if (load == null) {
+                            c.textCentered(then == null ? "No ore" : "Empty", x + w / 2f, y + 6, then == null ? Palette.FLESH[5] : Palette.BONE[3], 1);
+                            return;
+                        }
+                        c.text(load.name(), x + 4, y + 6, Palette.BONE[5]);
+                        String units = Integer.toString(load.units());
+                        c.textRight(units, x + w - 4, y + 6, Palette.BONE[4]);
+                        c.glyph(Glyph.ofResource(load.resource()), x + w - 14 - PixelFont.width(units), y + 6);
+                    });
+        }
+        next += TILE;
+        text("Unused ones go back to the Vault", Palette.BONE[3]);
+        next += 4;
+    }
+
+    /** The load after this one that a weapon in hand or on the back takes and the Vault can pay, null for an empty pocket. */
+    private String nextLoad(PlayerView p, String now) {
+        List<LoadDef> all = List.copyOf(Loads.ALL.all());
+        for (int i = now == null ? 0 : all.indexOf(Loads.ALL.get(now)) + 1; i < all.size(); i++) {
+            LoadDef load = all.get(i);
+            if (takes(p, load) && load.cost().coveredBy(profile().bank())) {
+                return load.id();
+            }
+        }
+        return null;
+    }
+
+    private static boolean takes(PlayerView p, LoadDef load) {
+        return p.weapons().stream().anyMatch(w -> w != null && load.fits(w.id()));
     }
 
     private void tool(ToolDef t) {
@@ -340,7 +451,19 @@ final class BuildingScreen extends UiScreen {
         if (at == null) {
             return false;
         }
+        if (at.startsWith("pack.")) {
+            pocketDetails(c, x, w, at.charAt(at.length() - 1) - '0');
+            return true;
+        }
+        if (Fittings.ALL.has(at)) {
+            fittingDetails(c, x, w, Fittings.ALL.get(at));
+            return true;
+        }
         for (WeaponDef d : Weapons.ALL.all()) {
+            if (at.equals("plain." + d.id())) {
+                page(c, x, w, d.name(), List.of(new Note(d.about() + ".", Palette.BONE[4]), new Note("As it was made, with no part from the Forge.", Palette.BONE[3])), Cost.FREE);
+                return true;
+            }
             if (def.id().equals("bld.forge") && (at.equals(d.id()) || at.startsWith(d.id() + "."))) {
                 WeaponDef hand = inHand();
                 details(c, x, w, d.name(), d.about() + (d.blastRadius() > 0 && w > 100 ? ". Its blast hurts you too" : ""), d.unlock(), d.id(), d, hand == d ? null : hand);
@@ -354,6 +477,82 @@ final class BuildingScreen extends UiScreen {
             }
         }
         return false;
+    }
+
+    private record Note(String text, int rgb) {}
+
+    /** One sentence what it does, a pale one what it gives up, then how the shots change and what is missing. */
+    private void fittingDetails(Canvas c, int x, int w, FittingDef f) {
+        WeaponDef gun = Weapons.ALL.get(f.weapon());
+        List<Note> notes = new ArrayList<>();
+        notes.add(new Note(f.about() + ".", Palette.BONE[4]));
+        notes.add(new Note("Gives up: " + f.price() + ".", Palette.BONE[3]));
+        // With large text the two sentences have to do.
+        if (w >= 100 && f.rate() != gun.rate()) {
+            notes.add(new Note("Shots a second: " + Texts.number(gun.rate()) + " > " + Texts.number(f.rate()), Palette.BONE[5]));
+        }
+        if (w >= 100 && f.rounds() > 1) {
+            notes.add(new Note("Rounds a shot: 1 > " + f.rounds(), Palette.BONE[5]));
+        }
+        boolean owned = profile().owns(f.id(), f.unlock());
+        if (owned) {
+            notes.add(new Note("Yours. Changing costs nothing.", Palette.FUNGUS[5]));
+        } else if (profile().level(f.unlock().buildingId()) < f.unlock().level()) {
+            notes.add(new Note("Needs " + def.name() + " level " + f.unlock().level(), Palette.FLESH[5]));
+        }
+        page(c, x, w, f.name(), notes, owned ? Cost.FREE : f.unlock().cost());
+    }
+
+    private void pocketDetails(Canvas c, int x, int w, int pocket) {
+        PlayerView p = play.run().player();
+        List<String> packed = p.pockets();
+        String id = pocket < packed.size() ? packed.get(pocket) : null;
+        if (id == null) {
+            page(c, x, w, "Empty pocket", List.of(new Note("Packs a magazine with ore from the Vault. {LOAD} uses it before the ore in your bag.", Palette.BONE[4])), Cost.FREE);
+            return;
+        }
+        LoadDef load = Loads.ALL.get(id);
+        List<Note> notes = new ArrayList<>();
+        notes.add(new Note(load.about() + ".", Palette.BONE[4]));
+        String back = load.units() + " " + Resources.ALL.get(load.resource()).name().toLowerCase(Locale.ROOT);
+        notes.add(new Note("Taking it out gives " + back + " back.", Palette.BONE[3]));
+        if (!takes(p, load)) {
+            notes.add(new Note("Neither of your weapons takes it.", Palette.FLESH[5]));
+        }
+        page(c, x, w, load.name(), notes, Cost.FREE);
+    }
+
+    /** A title, some lines and a price beside the panel. */
+    private void page(Canvas c, int x, int w, String name, List<Note> notes, Cost cost) {
+        List<String> title = PixelFont.wrap(name, w - 12);
+        int lines = title.size() + cost.units().size();
+        List<List<String>> all = new ArrayList<>();
+        for (Note n : notes) {
+            List<String> part = Rich.wrap(services.bindings(), n.text(), w - 12);
+            all.add(part);
+            lines += part.size();
+        }
+        c.panel(x, top, w, 12 + lines * PixelFont.LINE + notes.size() * 2);
+        int y = lines(c, title, x + 6, top + 6, Palette.EMBER[5]);
+        for (int i = 0; i < all.size(); i++) {
+            for (String l : all.get(i)) {
+                Rich.draw(c, services.bindings(), l, x + 6, y, notes.get(i).rgb());
+                y += PixelFont.LINE;
+            }
+            y += 2;
+        }
+        have(c, cost, x + 6, y);
+    }
+
+    /** What the Vault has of each ore of a price. */
+    private void have(Canvas c, Cost cost, int x, int top) {
+        int y = top;
+        for (Map.Entry<String, Integer> e : cost.units().entrySet()) {
+            int have = profile().banked(e.getKey());
+            c.glyph(Glyph.ofResource(e.getKey()), x, y);
+            c.text(have + "/" + e.getValue(), x + 11, y, have < e.getValue() ? Palette.FLESH[5] : Palette.BONE[5]);
+            y += PixelFont.LINE;
+        }
     }
 
     private void details(Canvas c, int x, int w, String name, String about, Unlock unlock, String id, WeaponDef weapon, WeaponDef hand) {
@@ -377,12 +576,7 @@ final class BuildingScreen extends UiScreen {
         y = lines(c, against, x + 6, y, Palette.BONE[3]);
         y = lines(c, need, x + 6, y, Palette.FLESH[5]) + 2;
         if (sale) {
-            for (Map.Entry<String, Integer> e : unlock.cost().units().entrySet()) {
-                int have = profile().banked(e.getKey());
-                c.glyph(Glyph.ofResource(e.getKey()), x + 6, y);
-                c.text(have + "/" + e.getValue(), x + 17, y, have < e.getValue() ? Palette.FLESH[5] : Palette.BONE[5]);
-                y += PixelFont.LINE;
-            }
+            have(c, unlock.cost(), x + 6, y);
         }
     }
 

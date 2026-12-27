@@ -15,6 +15,7 @@ import io.worxbend.lodeember.core.meta.Buildings;
 import io.worxbend.lodeember.core.meta.ContractTypes;
 import io.worxbend.lodeember.core.meta.Resources;
 import io.worxbend.lodeember.core.meta.Upgrades;
+import io.worxbend.lodeember.core.player.Fittings;
 import io.worxbend.lodeember.core.player.Tools;
 import io.worxbend.lodeember.core.player.Weapons;
 import java.awt.image.BufferedImage;
@@ -41,6 +42,7 @@ class SpriteBookTest {
     void everythingInTheMenusHasAnIcon() {
         List<String> ids = new ArrayList<>();
         Weapons.ALL.all().forEach(d -> ids.add(d.id()));
+        Fittings.ALL.all().forEach(d -> ids.add(d.id()));
         Tools.ALL.all().forEach(d -> ids.add(d.id()));
         StructureTypes.ALL.all().forEach(d -> ids.add(d.id()));
         Resources.ALL.all().forEach(d -> ids.add(d.id()));
@@ -71,6 +73,7 @@ class SpriteBookTest {
     void everythingInTheWorldHasAPicture() {
         EnemyTypes.ALL.all().forEach(d -> first(d.id(), null, false));
         Weapons.ALL.all().forEach(d -> first(d.id(), null, false));
+        Weapons.ALL.all().forEach(d -> assertFalse(Arrays.equals(first(d.id(), null, false).rgba, first(d.id() + "@1", null, false).rgba), d.id()));
         StructureTypes.ALL.all().forEach(d -> first(d.id().equals("str.bulwark") ? "str.bulwark@0" : d.id(), null, false));
         Buildings.ALL.all().stream().filter(d -> !d.id().equals("bld.ascender")).forEach(d -> {
             for (int level = 0; level <= 5; level++) {

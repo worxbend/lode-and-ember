@@ -1,15 +1,23 @@
 package io.worxbend.lodeember.core.scenario;
 
 import io.worxbend.lodeember.core.api.GameEvent;
+import io.worxbend.lodeember.core.api.PlayerInput;
+import io.worxbend.lodeember.core.api.PlayerView;
 import io.worxbend.lodeember.core.api.RunPhase;
+import io.worxbend.lodeember.core.player.Fittings;
 import io.worxbend.lodeember.core.run.Expedition;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.TreeMap;
 
-/** Plays contracts with {@link Miner} and prints how it went. Arguments: contract, tier, first seed, seeds, health per second given. */
+/**
+ * Plays contracts with {@link Miner} and prints how it went. Arguments: contract, tier, first seed, seeds, health per second given, then
+ * words in any order: {@code cond.*} sets a condition, {@code fit.*} puts that part on its weapon, {@code packed} loads packed magazines
+ * when many are in view and {@code unpacked} takes none along; any other word makes the run talk.
+ */
 final class MinerBench {
     record Result(RunPhase end, float minutes, Map<String, Float> marks, float hurt, int kills, int level, Feel feel, Pace pace, String killed, String where) {}
 
@@ -54,9 +62,10 @@ final class MinerBench {
         long first = Long.parseLong(args[2]);
         for (long seed = first; seed < first + Integer.parseInt(args[3]); seed++) {
             long start = System.nanoTime();
-            // "cond.broken_gates" as the sixth argument sets a condition; any further word makes the run talk.
-            String condition = args.length > 5 && args[5].startsWith("cond.") ? args[5] : null;
-            Result r = play(args[0], tier, condition, seed, Float.parseFloat(args[4]), args.length > (condition == null ? 5 : 6));
+            List<String> words = List.of(args).subList(5, args.length);
+            String condition = words.stream().filter(w -> w.startsWith("cond.")).findFirst().orElse(null);
+            boolean talk = words.stream().anyMatch(w -> !w.startsWith("cond.") && !w.startsWith("fit.") && !w.endsWith("packed"));
+            Result r = play(args[0], tier, condition, seed, Float.parseFloat(args[4]), talk, words);
             System.out.printf("%s T%d seed %d: %s after %.1f min, hurt %.0f, kills %d, level %d, %s, %s, killed %s, %s %s (%.0f s)%n", condition == null ? args[0] : args[0] + "+" + condition.substring(5),
                     tier, seed, r.end,
                     r.minutes, r.hurt, r.kills, r.level, r.feel, r.pace, r.killed, r.marks, r.where, (System.nanoTime() - start) / 1e9);
@@ -68,8 +77,19 @@ final class MinerBench {
      * @param aid health given back per second, 0 for an honest run
      */
     static Result play(String contract, int tier, String condition, long seed, float aid, boolean talk) {
+        return play(contract, tier, condition, seed, aid, talk, List.of());
+    }
+
+    private static Result play(String contract, int tier, String condition, long seed, float aid, boolean talk, List<String> words) {
         try (Expedition run = PlayScenarios.contract("bench", contract, tier, null, condition).start(seed)) {
             Miner miner = new Miner();
+            miner.unpacked = words.contains("unpacked");
+            for (String word : words) {
+                if (word.startsWith("fit.")) {
+                    run.player().fit(Fittings.ALL.get(word).weapon(), word);
+                }
+            }
+            int used = 0;
             Map<String, Float> marks = new TreeMap<>();
             Map<String, Float> hurt = new HashMap<>();
             Map<String, Integer> killed = new TreeMap<>();
@@ -82,7 +102,13 @@ final class MinerBench {
             int before = 0;
             Pace pace = new Pace();
             for (; t < 60 * 60 * 30 && !run.phase().ended(); t++) {
-                run.tick(miner.input(t, run));
+                PlayerInput in = miner.input(t, run);
+                if (words.contains("packed") && emergency(run)) {
+                    in = new PlayerInput(in.buttons() | PlayerInput.LOAD, in.aimX(), in.aimY());
+                }
+                long full = run.player().pockets().stream().filter(Objects::nonNull).count();
+                run.tick(in);
+                used += !run.phase().ended() && run.player().pockets().stream().filter(Objects::nonNull).count() < full ? 1 : 0;
                 run.player().heal(aid / 60);
                 float minute = t / 3600f;
                 pace.lowest = Math.min(pace.lowest, run.player().health() / run.player().maxHealth());
@@ -122,9 +148,20 @@ final class MinerBench {
             float sum = hurt.values().stream().reduce(0f, Float::sum);
             return new Result(run.phase(), t / 3600f, marks, sum, run.summary().kills(), run.level(),
                     new Feel(before, seen / (float) Math.max(1, out), busy / (float) Math.max(1, out), longest / 60), pace,
-                    killed.toString(),
+                    killed.toString() + (used > 0 ? " packed used " + used : ""),
                     "at %.0f,%.0f by %s".formatted(b.centerX(), b.footY(), new TreeMap<>(hurt)));
         }
+    }
+
+    /** A packed magazine in the pocket, plain rounds in the gun and a crowd. */
+    private static boolean emergency(Expedition run) {
+        return packed(run) && inView(run) >= 7;
+    }
+
+    /** Plain rounds in the gun and a packed magazine to put in. */
+    static boolean packed(Expedition run) {
+        PlayerView.WeaponView w = run.player().weapons().get(run.player().weaponSlot());
+        return w != null && w.load() == null && w.next() == null && run.player().pockets().stream().anyMatch(Objects::nonNull);
     }
 
     private static int inView(Expedition run) {

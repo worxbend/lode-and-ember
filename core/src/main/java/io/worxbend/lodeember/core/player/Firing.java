@@ -28,14 +28,14 @@ import java.util.Set;
 /** What one shot of each weapon does, to enemies and to the ground. Numbers of the weapons are in {@link Weapons}. */
 final class Firing {
     /** How far in front of the body's centre a shot begins. */
-    private static final float MUZZLE = 9;
-    private static final float SCATTER = 0.2f;
+    static final float MUZZLE = 9;
+    static final float SCATTER = 0.2f;
     private static final int GUST_REACH = 62;
     private static final int GUST_CELLS = 170;
     private static final float SCATTER_KICK = 60;
-    private static final float MORTAR_KICK = 40;
+    static final float MORTAR_KICK = 40;
     /** Share of normal gravity on a mortar shell. */
-    private static final float SHELL_WEIGHT = 0.6f;
+    static final float SHELL_WEIGHT = 0.6f;
     private static final float GRAVITY = 520;
     private static final int FREEZE_RADIUS = 5;
     /** So many of the nearest take the whole stream, the others this share of it. */
@@ -53,20 +53,20 @@ final class Firing {
     // Overclocks: one card per weapon that changes what it does.
     private static final int CONDUCTIVE_JUMPS = 6;
     /** Shrapnel: loose cells blown away that make one more pellet, and how many pellets at most. */
-    private static final int CELLS_PER_PELLET = 20;
-    private static final int MORE_PELLETS = 6;
-    private static final int CLUSTER = 3;
-    private static final float CLUSTER_ANGLE = 0.12f;
+    static final int CELLS_PER_PELLET = 20;
+    static final int MORE_PELLETS = 6;
+    static final int CLUSTER = 3;
+    static final float CLUSTER_ANGLE = 0.12f;
     private static final float CLUSTER_RADIUS = 11;
-    private static final float CLUSTER_DAMAGE = 0.45f;
+    static final float CLUSTER_DAMAGE = 0.45f;
 
-    private final RunContext ctx;
-    private final Body body;
+    final RunContext ctx;
+    final Body body;
     private final Lightning lightning;
-    private final Rng rng;
+    final Rng rng;
     private final Terrain.Hit hit = new Terrain.Hit();
     /** Weapons with a part from the Forge. */
-    final Fitted fitted = new Fitted();
+    final Fitted fitted;
     private final Shellfire shellfire;
     private float damage;
     private Round round = Round.PLAIN;
@@ -76,6 +76,7 @@ final class Firing {
         this.body = body;
         this.lightning = lightning;
         rng = ctx.rng("weapons");
+        fitted = new Fitted(this);
         shellfire = new Shellfire(ctx, lightning);
     }
 
@@ -140,7 +141,7 @@ final class Firing {
     }
 
     /** The blast of air in front of the scattergun: loose powder and liquid fly away, nearest first. Returns how much. */
-    private int gust(Aim aim) {
+    int gust(Aim aim) {
         CellWorld world = ctx.world();
         int[] found = new int[(2 * GUST_REACH + 1) * (2 * GUST_REACH + 1)];
         int n = 0;
@@ -178,7 +179,7 @@ final class Firing {
         return blown;
     }
 
-    private boolean has(String card) {
+    boolean has(String card) {
         return ctx.stats().rank(card) > 0;
     }
 
@@ -196,7 +197,7 @@ final class Firing {
         return false;
     }
 
-    private void kick(Aim aim, float speed) {
+    void kick(Aim aim, float speed) {
         body.vx -= aim.dx() * speed;
         body.vy -= aim.dy() * speed;
     }
@@ -222,7 +223,7 @@ final class Firing {
     }
 
     /** The flat arc that comes down on the aim point, or the widest one towards it if that is out of range. */
-    private static float[] lob(float dx, float dy, float speed, Aim aim) {
+    static float[] lob(float dx, float dy, float speed, Aim aim) {
         float g = GRAVITY * SHELL_WEIGHT;
         float ax = Math.abs(dx);
         if (ax < 4) {
@@ -299,7 +300,7 @@ final class Firing {
         ctx.events().emit(new GameEvent.Beam("vfx.cryo", aim.atX(MUZZLE), aim.atY(MUZZLE), aim.atX(reach), aim.atY(reach)));
     }
 
-    private float reachOf(Aim aim, float reach) {
+    float reachOf(Aim aim, float reach) {
         return ctx.terrain().raycast(aim.x(), aim.y(), aim.atX(reach), aim.atY(reach), hit) ? Math.max(1, hit.dist) : reach;
     }
 
@@ -379,14 +380,14 @@ final class Firing {
     // Level-up effects on every hit
 
     /** One effect at most: they undo each other. */
-    private int rollStatus() {
+    int rollStatus() {
         if (rng.chance(ctx.stats().get(Stat.IGNITE_CHANCE))) {
             return Status.BURNING;
         }
         return rng.chance(ctx.stats().get(Stat.CHILL_CHANCE)) ? Status.CHILLED : 0;
     }
 
-    private static float seconds(int status) {
+    static float seconds(int status) {
         return status == Status.CHILLED ? 1 : 0;
     }
 }

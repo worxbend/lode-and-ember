@@ -5,8 +5,8 @@ import io.worxbend.lodeember.core.cell.CellWorld;
 import io.worxbend.lodeember.core.cell.Mat;
 import io.worxbend.lodeember.core.phys.Body;
 
-/** Freezes cells at once, where the cryo lance points. */
-final class Frost {
+/** Freezes cells at once, where the cryo lance points or an icicle strikes. */
+public final class Frost {
     private Frost() {}
 
     /**
@@ -15,7 +15,7 @@ final class Frost {
      * @param spare cells in this box stay as they are, so that nobody freezes himself in
      * @return cells changed
      */
-    static int at(CellWorld world, int cx, int cy, int radius, Body spare) {
+    public static int at(CellWorld world, int cx, int cy, int radius, Body spare) {
         int changed = 0;
         for (int y = cy - radius; y <= cy + radius; y++) {
             for (int x = cx - radius; x <= cx + radius; x++) {

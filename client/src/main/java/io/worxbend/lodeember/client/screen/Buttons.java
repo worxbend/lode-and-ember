@@ -352,6 +352,10 @@ final class Buttons {
             float ahead = side != 0 ? dx * side : dy * down;
             float aside = side != 0 ? gap(top(b), b.h, top(from), from.h) : gap(b.x, b.w, from.x, from.w);
             float cost = Math.abs(ahead) + aside * 4 + (side != 0 ? Math.abs(dy) : Math.abs(dx)) * 0.1f;
+            // What scrolls is walked to its end before the focus leaves it.
+            cost += down != 0 && from.scrolls && !b.scrolls ? 5000 : 0;
+            // Sideways stays in its row while there is something in it: the middle of a wide row below can be nearer.
+            cost += side != 0 && aside > 0 ? 1000 : 0;
             if (ahead > 1 && cost < bestCost) {
                 best = b;
                 bestCost = cost;

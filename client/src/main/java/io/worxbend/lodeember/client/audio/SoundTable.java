@@ -115,6 +115,15 @@ final class SoundTable {
                 .add(s.noise(0.92, flat(1)).high(4000), 0.1), 26, 0.3));
         loop("cryo_loop", FIGHT, 0.32, s -> s.noise(0.92, flat(1)).high(3500).gain(0.4)
                 .add(s.sine(0.92, 2300, flat(0.1)), 1).add(s.sine(0.92, 2317, flat(0.1)), 1).add(s.sine(0.92, 3110, flat(0.1)), 1));
+        // Shots of fitted weapons.
+        once("bolt_shot", FIGHT, 3, 0.5, s -> rivet(s).speed(0.62).add(s.osc(SINE, 0.16, sweep(190, 60, 0.1), hit(0.001, 0.12)), 0.9));
+        once("double_shot", FIGHT, 2, 0.7, s -> s.noise(0.5, hit(0.001, 0.36)).filter(Pass.LOW, sweep(3600, 220, 0.36), 1.2)
+                .add(s.noise(0.3, hit(0.001, 0.2)).low(2600), 0.8, 0.035).add(s.osc(SINE, 0.3, sweep(130, 38, 0.2), hit(0.001, 0.24)), 1.2));
+        once("oil_pour", REST, 3, 0.18, s -> s.noise(0.14, swell(0.03, 0.03, 0.08)).filter(Pass.LOW, sweep(700, 380, 0.12), 2));
+        once("nozzle_spark", FIGHT, 2, 0.4, s -> click(s, 3000).add(s.noise(0.3, hit(0.004, 0.24)).filter(Pass.LOW, sweep(1200, 3200, 0.2), 1), 0.9, 0.03));
+        once("icicle_shot", FIGHT, 3, 0.45, s -> s.noise(0.12, hit(0.001, 0.09)).high(2800).add(bell(s, 88, 0.22), 0.6).add(thoomp(s).speed(1.7), 0.5));
+        once("rod_shot", FIGHT, 2, 0.45, s -> click(s, 700).add(s.osc(SQUARE, 0.2, sweep(1400, 180, 0.14), hit(0.001, 0.15)).low(3000), 0.5)
+                .add(bell(s, 64, 0.35), 0.5, 0.05));
         once("arc_zap", FIGHT, 3, 0.45, s -> {
             double[] jumps = new double[60];
             for (int i = 0; i < jumps.length; i++) {

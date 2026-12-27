@@ -24,6 +24,7 @@ import io.worxbend.lodeember.core.meta.ResourceDef;
 import io.worxbend.lodeember.core.meta.Resources;
 import io.worxbend.lodeember.core.meta.SaveStore;
 import io.worxbend.lodeember.core.phys.Body;
+import io.worxbend.lodeember.core.player.Loads;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -31,6 +32,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /** The end of a run on paper: what it brought and what it cost. Counts up, unless the player is in a hurry. */
@@ -44,7 +46,7 @@ public final class SummaryScreen extends UiScreen {
      * All the screen needs, copied so that the run can go.
      *
      * @param profile as the run left it: what is in the Vault, and what can be bought
-     * @param lost what was in the bag of a failed run
+     * @param lost what was in the bag of a failed run, and packed magazines by the id of their load
      * @param damageTaken the assist, 1 for none
      * @param crate the sealed crate is among the lost
      * @param own the one thing in hand that can hurt its owner, see {@link Causes#own}
@@ -60,6 +62,8 @@ public final class SummaryScreen extends UiScreen {
             if (run.phase() != RunPhase.EXTRACTED) {
                 gone.putAll(run.bag().contents());
                 crate.forEach((ore, n) -> gone.merge(ore, n, Integer::sum));
+                // Whoever ends at the base has empty pockets by now.
+                run.player().pockets().stream().filter(Objects::nonNull).forEach(load -> gone.merge(load, 1, Integer::sum));
             }
             return new Outcome(run.phase(), run.spec(), run.summary(), Map.copyOf(gone), run.profile(), run.tick(),
                     Causes.own(run.player()), run.damageTaken(), !crate.isEmpty(),
@@ -72,6 +76,11 @@ public final class SummaryScreen extends UiScreen {
             Body b = run.player().body();
             boolean safe = run.phase() == RunPhase.EXTRACTED || run.phase() == RunPhase.ABANDONED && run.layout().inBase(b.centerX(), b.footY());
             return safe ? Map.of() : run.crate();
+        }
+
+        /** Packed magazines that were lost. */
+        int packed() {
+            return lost.entrySet().stream().filter(e -> Loads.ALL.has(e.getKey())).mapToInt(Map.Entry::getValue).sum();
         }
 
         /** The feats of this run, the proudest first. */
@@ -361,7 +370,15 @@ public final class SummaryScreen extends UiScreen {
                 row += 9;
             }
         } else if (!out.lost().isEmpty()) {
-            row = list(c, out.crate() ? "Lost: the bag and the crate" : "Lost with the bag", out.lost(), right, row, x + w - 8, Palette.FLESH[3]) + 5;
+            int packed = out.packed();
+            if (out.lost().keySet().stream().anyMatch(Resources.ALL::has)) {
+                row = list(c, out.crate() ? "Lost: the bag and the crate" : "Lost with the bag", out.lost(), right, row, x + w - 8, Palette.FLESH[3]);
+            }
+            if (packed > 0) {
+                c.text("Lost: " + packed + " packed magazine" + (packed > 1 ? "s" : ""), right, row, Palette.FLESH[3]);
+                row += 11;
+            }
+            row += 5;
         }
         row = list(c, won ? "In the Vault" : "Safe in the Vault", vault(), right, row, x + w - 8, Palette.INK[1]) + (compact ? 0 : 5);
         int floor = y + h - (out.summary().seals() > 0 ? compact ? 28 : 34 : 5);
@@ -657,7 +674,7 @@ public final class SummaryScreen extends UiScreen {
     }
 
     private static String advice(Outcome out, String next) {
-        return advice(out.end(), out.spec(), out.summary().banked(), next, out.lost().values().stream().mapToInt(i -> i).sum());
+        return advice(out.end(), out.spec(), out.summary().banked(), next, out.lost().values().stream().mapToInt(i -> i).sum() - out.packed());
     }
 
     /** One thing to do differently, or to do next. Null after a win with nothing left to build. */

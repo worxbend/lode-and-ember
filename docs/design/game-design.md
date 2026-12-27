@@ -504,14 +504,29 @@ One place on every weapon, plain or with its fitting. Bought once at the Forge, 
 
 | Id | Weapon | Forge | Price | What it does | What it gives up |
 |---|---|---|---|---|---|
-| `fit.bolts` Through Bolts | Rivet Gun | 2 | 120 Fe, 60 Co | bolts of 18 damage and 10 E that pass through two bodies and stop in the third | 2 rounds a shot, 3 shots a second |
+| `fit.bolts` Through Bolts | Rivet Gun | 2 | 120 Fe, 60 Co | bolts of 18 damage and 10 E that pass through two bodies and stop in the third; each leaves one rivet | 2 rounds a shot, 3 shots a second, so half the rivets on a large one |
 | `fit.double` Double Trigger | Scattergun | 2 | 120 Fe, 60 Co | both barrels, 14 pellets; the kick is 200 px/s instead of 60, so a shot at the floor is a leap; upward speed never above 320 | 2 rounds a shot, one shot in 1.33 s |
-| `fit.air_fuse` Air Fuse | mortar | 2 | 150 Fe, 60 Co, 20 Au | bursts 14 px before an enemy, radius 26, 60 damage, and never hurts its owner | digs nothing, does not set off blastspar |
-| `fit.nozzle` Raw Nozzle | Cinder Sprayer | 3 | 160 Fe, 80 Co, 30 Au | pours unlit oil, 8 cells a tick of 0.1 s, reach 110; letting go or the last round throws a spark that lights it | no damage while it pours |
-| `fit.icicle` Icicle Press | Cryo Lance | 3 | 180 Fe, 80 Co, 40 Rg | an icicle of 45 cold damage, speed 420, reach 260; chills 3 s, the second within that freezes; on liquid it freezes a disc of radius 8 | 8 rounds a shot, 1.25 shots a second, no stream |
-| `fit.fence` Fence Rods | Arc Coil | 4 | 220 Fe, 100 Co, 40 Rg | a shot at rock leaves a rod for 8 s, at most two; two within 120 px that see each other carry a current: 10 arc damage every 0.25 s to bodies between them, lights methane | a shot at rock takes 5 rounds |
+| `fit.air_fuse` Air Fuse | mortar | 2 | 150 Fe, 60 Co, 20 Au | bursts in the air, at the cursor or within 14 px of an enemy, radius 32, 60 damage, and never hurts its owner | breaks nothing solid, only blows loose ground about; does not set off blastspar |
+| `fit.nozzle` Raw Nozzle | Cinder Sprayer | 3 | 160 Fe, 80 Co, 30 Au | pours unlit oil, 8 cells a tick of 0.1 s, reach 110; letting go or the last round throws a spark of 15 damage (4.5 after a mere click, which pours nothing) that lights the oil it passes and every oiled enemy within 60 px of where it lands | no damage while it pours, and the oil burns its owner too |
+| `fit.icicle` Icicle Press | Cryo Lance | 3 | 180 Fe, 80 Co, 40 Rg | an icicle of 45 cold damage, speed 420, reach 260; chills 3 s, the second within that freezes for 1.5 s; on liquid it freezes a disc of radius 8 | 8 rounds a shot, 1.25 shots a second, no stream |
+| `fit.fence` Fence Rods | Arc Coil | 4 | 220 Fe, 100 Co, 40 Rg | a shot at rock, with no enemy in its line, leaves a rod for 8 s, one a second and at most two; two within 120 px that see each other carry a current: 10 arc damage every 0.25 s to bodies between them, never to the player, lights methane | 2 shots a second instead of 3 |
 
 With too few rounds left for a fitted shot the weapon fires a plain one. Loads work with every fitting. Iron and coal carry the prices, because those pile up in the Vault; none asks for blastspar, the brake on Hearth 4.
+
+Measured with `GunBench`, hazard 2, 6 worlds, seconds for the crowd / one lodeback / one rimeback. The nozzle lets go for 12 of every 45 ticks; the rods of the fence stand before the fight begins, so its numbers are the best case.
+
+| | Forge 2 | Forge 5 |
+|---|---|---|
+| Rivet Gun / Through Bolts | 11.5, 3.7, 5.9 / 5.2, 4.8, 5.1 | 11.0, 2.8, 3.8 / 5.5, 3.0, 4.8 |
+| Scattergun / Double Trigger | 10.9, 10.7, 6.1 / 10.0, 13.4, 6.3 | 7.4, 9.7, 5.4 / 8.8, 13.4, 5.2 |
+| mortar / Air Fuse | 5.9, 4.8, 2.3 / 5.6, 4.8, 4.8 | 5.9, 3.1, 2.3 / 5.9, 3.0, 4.8 |
+| Cinder Sprayer / Raw Nozzle | 3.5, 16.2, 3.6 / 5.4, 11.1, 4.8 | 3.0, 14.8, 3.0 / 5.2, 9.6, 4.1 |
+| Cryo Lance / Icicle Press | 4.5, 5.4, 11.3 / 18.1, 3.4, 4.8 | 2.5, 4.1, 8.7 / 15.1, 2.6, 4.8 |
+| Arc Coil / Fence Rods | 6.2, 4.7, 7.5 / 4.4, 4.4, 5.9 | 4.0, 3.3, 4.7 / 3.6, 3.4, 4.4 |
+
+Rule for tuning: no fitting beats its plain weapon by more than a quarter in all three fights, and none loses all three.
+
+Prices against the pace of section 6, in a purchase simulation with 75% won runs and the income counted around the bot: with every fitting bought as soon as possible Hearth 3 and 4 come at most 0.1 runs later; with 60% of that iron and coal up to 0.7 runs, with half of it up to 1.8 and 3.2. The older income table, which holds about a third of that iron, would give up to 3 and 10. So if people bring home much less than the bot, these prices are the first thing to lower, and `Goals` names a fitting only when no building can be bought.
 
 A bought fitting stands in `Profile.unlocked`, the one in use in `Profile.loadout` under `fit.<weapon id>`. The save format is unchanged: 0.1.0 and 0.2.0 skip both.
 
@@ -521,7 +536,10 @@ The Forge gives 0 / 1 / 2 / 2 / 3 pockets by level (`Stat.POCKETS`). At its pane
 
 - Emptying or changing a pocket at the base gives the price back in full. So does the end of a run at the base for what was not used. Neither counts as brought home, and a loaded magazine never turns back into ore, so banked ore cannot be carried in circles to fill a quota.
 - Dead or lost below, the packed ones are lost like the bag.
-- They can be packed again whenever one is home, also between two shifts of the siege; the Ascender is a good moment to think of it.
+- They can be packed again whenever one is home, also between two shifts of the siege; the Ascender is a good moment to think of it. During a shift the Forge is closed.
+- In the panel each pocket is a tile: a press takes the next load the Vault can pay, in the order of 11.1, then none. It shows the price, and what comes back.
+
+Measured with `StandSiege` on eight hauls that reached the siege (T2 seeds 211 to 214, T3 211, 212, 213 and 215), all pockets used in it: the bot and the script that only walks to the weights won 8 of 8 with and without them; the one that never moves its feet 5 without, 6 with. If they ever win more than one siege in eight more, lower the pockets to 0 / 1 / 1 / 2 / 2.
 
 ## 12. Tools and structures
 
@@ -710,7 +728,7 @@ Until then the siege and overtime have the three acts of the first one. Scenario
 
 ### 17.2 What to buy
 
-`Goals` says it the same way everywhere, in a fixed order: Hearth, Medbay, Forge, Vault, Workshop, Drafting Hall, Gatehouse, Ramparts. In runs without the guide one line and one arrow lead there for 25 s of every stay at the base: "You can afford the Medbay: 10 more health". Buildings say in front of them "Forge: level 2 ready", or as a goal "Forge 2: after Hearth 2", "Forge 2: 40 iron and 20 coal to go". On the first expedition only what can be bought is offered; at any other building nothing shows for a second, then its name with a lock, "Look at the Forge", and not in the surge or the siege. Every won contract ends with the offer or the nearest goal: "1 more Seal and 9 coal: Hearth 2" (nearest: least ore missing, a Seal counting as 60).
+`Goals` says it the same way everywhere, in a fixed order: Hearth, Medbay, Forge, Vault, Workshop, Drafting Hall, Gatehouse, Ramparts. In runs without the guide one line and one arrow lead there for 25 s of every stay at the base: "You can afford the Medbay: 10 more health". Buildings say in front of them "Forge: level 2 ready", or as a goal "Forge 2: after Hearth 2", "Forge 2: 40 iron and 20 coal to go". On the first expedition only what can be bought is offered; at any other building nothing shows for a second, then its name with a lock, "Look at the Forge", and not in the surge or the siege. Every won contract ends with the offer or the nearest goal: "1 more Seal and 9 coal: Hearth 2" (nearest: least ore missing, a Seal counting as 60). Fittings come last: one is named, "You can afford Through Bolts at the Forge", only when no building can be bought, the Medbay stands and its weapon is carried.
 
 ### 17.3 Hints
 

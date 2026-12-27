@@ -324,7 +324,7 @@ final class Vitals {
 
     void blast(Blast b) {
         float share = Sweep.blastShare(body, b);
-        if (share <= 0) {
+        if (share <= 0 || b.gentle() && b.source() == TargetGroup.PLAYER) {
             return;
         }
         float own = b.source() == TargetGroup.PLAYER ? ctx.stats().get(Stat.SELF_BLAST) : 1;

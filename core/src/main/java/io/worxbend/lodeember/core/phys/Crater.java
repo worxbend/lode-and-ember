@@ -117,7 +117,7 @@ final class Crater {
                 }
                 yield true;
             }
-            case SOLID -> solid(x, y, c, m, rim, share, strength, dirX, dirY, out);
+            case SOLID -> !b.gentle() && solid(x, y, c, m, rim, share, strength, dirX, dirY, out);
         };
     }
 

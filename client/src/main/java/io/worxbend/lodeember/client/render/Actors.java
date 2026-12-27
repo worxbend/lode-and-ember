@@ -329,6 +329,7 @@ final class Actors {
         }
         lift(0);
         shots(run);
+        rods(run);
         debris(run.debris());
         effects.particles.draw(this::fill);
         flourishes(run);
@@ -810,7 +811,7 @@ final class Actors {
     private void held(PlayerView p, int x, int foot) {
         PlayerView.WeaponView weapon = p.weapons().get(p.weaponSlot());
         boolean drill = p.drilling() || weapon == null;
-        String id = drill ? "tool.drill" : weapon.id();
+        String id = drill ? "tool.drill" : weapon.fitting() == null ? weapon.id() : weapon.id() + "@1";
         float angle = Aim.stepped(Aim.angle(p));
         boolean back = Math.cos(angle) < 0;
         float cos = (float) Math.cos(angle);
@@ -902,6 +903,20 @@ final class Actors {
         }
     }
 
+    /** The rods of a fence, with a live tip: they are to be found again among the rivets. */
+    private void rods(RunView run) {
+        Projectiles shots = run.projectiles();
+        for (int i = 0; i < shots.count(); i++) {
+            if (stuck(shots, i) && shots.spec(i).sprite().equals("shot.rod")) {
+                int x = Math.round(shots.x(i));
+                int y = Math.round(shots.y(i));
+                fill(x - 2, y - 2, 5, 5, Palette.STEEL[1], 0);
+                fill(x - 1, y - 2, 3, 5, Palette.BRASS[3], 0);
+                fill(x - 1, y - 1, 3, 3, Palette.ICE[6], 0.95f);
+            }
+        }
+    }
+
     private void debris(Debris d) {
         MaterialTiles tiles = MaterialTiles.get();
         for (int i = 0; i < d.count(); i++) {
@@ -939,7 +954,9 @@ final class Actors {
             muzzle(m, (int) (now - m.born()));
         }
         for (Effects.Bolt b : effects.bolts) {
-            if (b.id().contains("arc")) {
+            if (b.id().contains("fence")) {
+                fence(b);
+            } else if (b.id().contains("arc")) {
                 lightning(b, (int) (now - b.born()));
             } else if (b.id().contains("siphon")) {
                 sucked(b, run.player().utilityMat());
@@ -993,6 +1010,23 @@ final class Actors {
         for (int y = -size; y <= size; y++) {
             int half = (int) Math.sqrt(Math.max(0, size * size - y * y));
             fill(Math.round(m.x()) - half, Math.round(m.y()) + y, half * 2 + 1, 1, Palette.EMBER[age == 0 ? 7 : 6], 0.99f);
+        }
+    }
+
+    /** A calm line that is always there, unlike a bolt: it only trembles. */
+    private void fence(Effects.Bolt b) {
+        double dx = b.x1() - b.x0();
+        double dy = b.y1() - b.y0();
+        double length = Math.max(1, Math.hypot(dx, dy));
+        int seed = (int) (effects.now() / 8);
+        for (int s = 0; s <= length; s++) {
+            double t = s / length;
+            double u = s % 9 / 9.0;
+            double off = (TileNoise.at(s / 9, 5, seed) * (1 - u) + TileNoise.at(s / 9 + 1, 5, seed) * u - 0.5) * 5 * Math.min(1, Math.min(t, 1 - t) * 6);
+            int x = (int) Math.round(b.x0() + dx * t - dy / length * off);
+            int y = (int) Math.round(b.y0() + dy * t + dx / length * off);
+            fill(x, y, 1, 1, Palette.ICE[6], 0.95f);
+            fill(x, y + 1, 1, 1, Palette.ICE[3], 0.7f);
         }
     }
 

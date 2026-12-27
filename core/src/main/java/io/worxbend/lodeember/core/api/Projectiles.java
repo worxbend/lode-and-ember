@@ -32,11 +32,17 @@ public interface Projectiles {
      *
      * @param pierces bodies it passes through before the one that stops it; a shot that explodes stops at the first
      * @param hops times it leaps from a body to the nearest other one in sight, weaker each time
-     * @param fuse explodes as soon as an enemy it can see is this close in px, 0 for only on impact
+     * @param fuse explodes in the air as soon as an enemy it can see is this close in px, 0 for only on impact. Such a burst
+     *     is a gentle one, see {@link io.worxbend.lodeember.core.phys.Blast}
      * @param load ore load it carries, for its looks; null for none
+     * @param frost radius of the disc it freezes where it meets a liquid, which stops it; 0 for flying on through liquids
      */
-    record Flight(int pierces, int hops, int fuse, String load) {
+    record Flight(int pierces, int hops, int fuse, String load, int frost) {
         public static final Flight PLAIN = new Flight(0, 0, 0, null);
+
+        public Flight(int pierces, int hops, int fuse, String load) {
+            this(pierces, hops, fuse, load, 0);
+        }
     }
 
     /** @param source target id of the shooter */

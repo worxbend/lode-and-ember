@@ -37,7 +37,7 @@ final class GunBench {
         }
     }
 
-    private static void line(String gun, String fitting, String load, int hazard, int worlds, int forge) {
+    static void line(String gun, String fitting, String load, int hazard, int worlds, int forge) {
         System.out.printf("%-15s %-13s %-15s crowd %5.1f  lodeback %5.1f  rimeback %5.1f%n", gun, fitting == null ? "" : fitting,
                 load == null ? "" : load, seconds(gun, fitting, load, Fight.CROWD, hazard, worlds, forge),
                 seconds(gun, fitting, load, Fight.LODEBACK, hazard, worlds, forge),
@@ -62,6 +62,10 @@ final class GunBench {
                 s.run.player().pack(0, load);
                 s.hold(PlayerInput.LOAD).ticks(1).hold(0).ticks(32);
             }
+            if ("fit.fence".equals(fitting)) {
+                // Whoever has rods sets them before the others come.
+                s.aim(50, 11).hold(PlayerInput.FIRE).ticks(1).hold(0).ticks(64).aim(-50, 11).hold(PlayerInput.FIRE).ticks(1).hold(0).ticks(5);
+            }
             for (int i = 0; i < 20 && fight == Fight.CROWD; i++) {
                 s.run.swarm().spawn("enm.skitterling", i < 11 ? 212 + i * 8 : 6 + (i - 11) * 10, 310);
             }
@@ -85,7 +89,12 @@ final class GunBench {
                     near = far(s, e) < far(s, near) ? e : near;
                 }
                 s.aim(near.body().centerX() - s.body().centerX(), near.body().centerY() - s.body().centerY());
-                s.hold(far(s, near) < 150 ? PlayerInput.FIRE : 0).ticks(1);
+                boolean fire = far(s, near) < 150;
+                if ("fit.nozzle".equals(fitting)) {
+                    // Pours for half a second, then lets go.
+                    fire &= t % 45 < 33;
+                }
+                s.hold(fire ? PlayerInput.FIRE : 0).ticks(1);
                 s.events.clear();
             }
             return LIMIT;
