@@ -247,7 +247,7 @@ The board at the Hearth shows 3 contracts, rerolled after every expedition. High
 | Vents: cells of lava in each bowl, about | - | 700 | 900 | 1100 |
 | Reward | 40 Fe, 20 Co | 40 Fe, 25 Au, 15 Bs | 50 Fe, 30 Au, 25 Rg | 60 Fe, 30 Au, 25 Em |
 
-The table is what a haul pays, whose ore the player keeps. The contracts that take something and are held under attack pay more: **boilers x2.5, The Pour x2.0, the vents x2.0, the queen x3.5** of the table (measured with the bot, boilers at tier 3 were lost three times in four, hauls at tier 2 once in four). A haul pays the table: its ore stays with the player. The queen paid no more than that at first, for the longest and most dangerous work there is. The card shows the final numbers.
+The table is what a haul pays, whose ore the player keeps. The contracts that take something and are held under attack pay more: **boilers x2.5, The Pour x2.0, the vents x2.0, the queen x3.5** of the table (measured with the bot, boilers at tier 3 were lost three times in four, hauls at tier 2 once in four). The vents pay what The Pour pays because the bot needs about as long for them: 4 to 7 min against 4 to 5 at tier 2, 4 to 10 min against 5 to 7 at tier 3 (three to eight seeds each); no person has measured them yet. A haul pays the table: its ore stays with the player. The queen paid no more than that at first, for the longest and most dangerous work there is. The card shows the final numbers.
 
 **Conditions.** Once one contract has been completed, others may differ in one thing (`Conditions`). At most two of the three cards have one, never the same twice, never the queen. They are drawn from streams of their own, so the rest of the board stays what it was.
 
