@@ -1,65 +1,84 @@
 # Changelog
 
 What a player notices, newest first. Write under *Unreleased* as you go; `scripts/release.sh` turns that section into the
-next version, and the release page on GitHub shows it.
+next version, and the release page on GitHub shows it. Put a line where it belongs: what one plays first, fixes last.
 
 ## Unreleased
 
-- A new contract from tier 2 on, Choke the Vents: three bowls of lava to put out. Break the water above them, spray, freeze, or cut
-  the grate and let the lava run into the sump below. Basalt sinks in the melt, and a vent that is out stays out.
-- The water of the three boilers no longer always lies in the same place: beside, above behind a shaft of sand, and below the floor.
-- Embershards: when the Deep wakes far down, up to three open beside the way up. Drill one free and bring it through the siege, and it
-  adds to the pay. Each makes your tank smaller, calls enemies and has the lava climb faster. The nearest gate is still the
-  safe way, and leaves them behind.
-- In contracts of tiers 3 and 4 the lava climbs a little faster while it is far behind you.
-- Four new conditions change a rule: Brittle rock (blasts dig twice as wide), Lights out (half the lamp, but ore glows), Heavy ore (a full
-  bag slows you, the Vault adds a quarter) and Restless (waves without a lull, but no weight sticks in the siege).
-- The siege makes you move: two counterweights hang beside the Ascender, and in each act one sticks and halves its speed. Stand by
-  it for three seconds and it falls, on whoever is below. The first expedition has one, and the guide explains it.
-- No two sieges alike: two of three acts are drawn for each contract from five kinds. New are nests on the roofs, sappers that run
-  for your walls and turrets, and lines of balloons. The plan is told when the Deep wakes and stays on the screen.
-- Overtime draws its shifts from all six kinds of act.
-- The ice over the Mother Furnace can be shot down: it hangs through the ceiling, drips while her plates are hot, and the nearest
-  block is marked when the fight begins and after she vents.
-- Two ways down: in every layer a short way leaves the long dry one and joins it again. A sign at both ends shows what waits
+Saves from 0.1.0 go on as they are.
+
+### New places
+
+- **Two ways down.** In every layer a short way leaves the long dry one and joins it again. A sign at both ends shows what waits
   there: a loose roof, oil under gas, a dive, or a pit of lava. Good ore lies beside it, and the map remembers it.
-- Old Works: every layer has a puzzle room beside the main way, with a lamp in its door. A sunken store, a powder magazine, a foundry
-  behind ice and a dam over lava: each can be solved the careful way or the bold way, and the first solve pays glimmer.
-- Landings: layers 2 to 4 begin with a great hall. The lectern there tells one of three things about the layer: the nearest cache and
-  the shrine, the richest veins, or the second gate, half cranked. It waits until you choose, and a page
-  with nothing new does not use it up.
+- **Old works.** Every layer hides a puzzle room beside the main way, with a lamp in its door: a sunken store, a powder magazine,
+  a foundry behind ice, a dam over lava. Each has a careful answer and a bold one, and the first solve pays glimmer.
+- **Landings.** Layers 2 to 4 begin with a great hall. Its lectern tells one of three things about the layer: the nearest cache
+  and the shrine, the richest veins, or the second gate, half cranked. It waits until you choose.
 - "Flooded" contracts keep their word: the short way of their layer is under water.
+
+### The way out and the siege
+
+- **Embershards.** When the Deep wakes far down, up to three open beside the way up. Drill one free and bring it through the siege
+  for more pay. Each makes your tank smaller, calls enemies and has the lava climb faster. The nearest gate is still the safe
+  way, and leaves them behind.
+- **Counterweights.** Two hang beside the Ascender, and in each act of the siege one sticks and halves its speed. Stand by it for
+  three seconds and it falls, on whoever is below. The first expedition has only one, and the guide explains it.
+- **No two sieges alike.** Two of the three acts are drawn from five kinds. New are nests on the roofs, sappers that run for your
+  walls and turrets, and lines of balloons. The plan is told when the Deep wakes and stays on the screen. Overtime draws from
+  all of them too.
+- In contracts of tiers 3 and 4 the lava climbs a little faster while it is far behind you.
+- A relay gate built after the Deep has woken starts dark, like every other gate, and has to be cranked, in half the time of an old
+  one. Place it early or hold the spot.
+
+### Contracts and conditions
+
+- **Choke the Vents**, a new contract from tier 2 on: three bowls of lava to put out. Break the water above them, spray, freeze, or
+  cut the grate and let the lava run into the sump below. A vent that is out stays out.
+- **Four conditions that change a rule.** Brittle rock: blasts dig twice as wide. Lights out: half the lamp, but ore glows. Heavy
+  ore: a full bag slows you, and the Vault adds a quarter. Restless: waves without a lull, but no weight sticks in the siege.
+- **Mother Furnace.** The ice over her can be shot down: it drips while her plates are hot, and the nearest block is marked when
+  the fight begins and after she vents. Every vent and every quenching leaves cracks in her plates, so long fights come to an end.
+- The water of the three boilers lies in different places: beside, above behind a shaft of sand, or below the floor.
 - Ore quotas of tier 4 may also ask for gold.
-- *How to play* tells of the short ways.
-- Drilling bedrock gives sparks, a dull clang and a word, instead of nothing.
-- Each deeper layer dresses some of its skitterlings: tarred ones spill oil or throw fire, rimed ones burst into cold and
-  freeze water, slagged ones shrug off shots until water, cold or a blast cracks their crust. Changed layers have coats of
-  their own. The handbook explains them.
-- Five pair cards. Own both halves and the next hand has their pair: Steam Burst, Live Water, Quarryman, Scorched Soles and
-  Deep Charge. A card says what it belongs with.
-- The Cinder Sprayer does less damage and spares those behind the first three, though all still catch fire.
-- Rivets add up: a body that carries five takes half as much again from every further one. They melt on the
-  Mother Furnace.
-- The task to mine coal no longer follows you into the deep ice.
-- Scouts: from tier 2 on, one of the locals comes looking for you in the quiet between two waves, with a skull and a bar over its
-  head. Kill it before the bar is full, or it calls the next wave early.
+
+### Enemies
+
+- **Scouts**, from tier 2 on: in the quiet between two waves a creature with a skull and a bar over its head comes looking for you.
+  Kill it before the bar is full, or it calls the next wave early.
+- **Tar, rime and slag.** Some skitterlings of the deeper layers wear their layer. Tarred ones spill oil or throw fire, rimed ones burst
+  into cold and freeze water, slagged ones shrug off shots until water, cold or a blast cracks their crust. Changed layers
+  have kinds of their own; the handbook explains them.
 - Later waves of tier 2 and up bring a second kind along, and say so.
-- *How to play* tells of old works, landings and scouts.
-- On the way out the corner of the screen keeps to what helps you out, and with large text a feat waits until the news is read.
-- Every vent and every quenching leaves cracks in the plates of the Mother Furnace, so long fights against her come to an end.
-- The mark for the ice over her stands right below the block, at the upper edge, not somewhere along the edge.
-- Coal is only asked for where there is plenty of it.
-- While the Deep is awake the buildings no longer talk about upgrades you cannot buy, and nothing stands over a gate being cranked.
-- A Relay Gate built after the Deep has woken starts dark, like every other gate, and has to be cranked. Cranking your own
-  takes half as long as an old one, so place it early or hold the spot. A relay without power now looks dark.
-- Taking a structure back returns half to where it was paid from. The Vault's share goes straight back to the Vault and no
-  longer counts towards a quota.
+
+### Cards and weapons
+
+- **Five pair cards.** Own both halves and the next hand has their pair: Steam Burst, Live Water, Quarryman, Scorched Soles or Deep
+  Charge. A card says what it belongs with.
+- Rivets add up: a body that carries five takes half as much again from every further one. On the Mother Furnace they melt.
+- The Cinder Sprayer does less damage and spares those behind the first three, though all still catch fire.
+
+### Smaller changes and fixes
+
+- Taking a structure back returns half to where it was paid from. The Vault's share goes straight back to the Vault and no longer
+  counts towards a quota.
 - Build mode at the base counts the ore in the Vault, and says when the Vault pays.
-- A new feat no longer covers the keys of build mode.
+- The task to mine coal comes only where there is plenty of it, and no longer follows you into the deep ice.
+- Drilling bedrock gives sparks, a dull clang and a word, instead of nothing.
+- While the Deep is awake the buildings no longer talk about upgrades you cannot buy, and the corner of the screen keeps to
+  what helps you out.
+- News, feats and signs no longer cover each other, the keys of build mode or a gate being cranked.
 - With very much loot lying about, new loot stays where it fell instead of joining a pile far away.
+- *How to play* tells of short ways, old works, landings and scouts.
 - The title shows the version. When the game stops with an error, the note it leaves names version, package, graphics driver
   and contract, but not you, and says where to report it.
-- A save that was damaged and set aside is now mentioned on the title, as it always should have been.
+- A save that was damaged and set aside is mentioned on the title.
+
+### Known limits
+
+- Balance is still mostly measured with a test player that hardly dodges: the first tier may be easy and the Mother Furnace hard.
+  How long the vents take a person, and whether the lava of tiers 3 and 4 is fair, is not known yet. Tell us.
+- No gamepad.
 
 ## 0.1.0 (2026-12-26)
 
