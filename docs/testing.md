@@ -51,25 +51,33 @@ Files are in `captures/play/NAME`: `shots/`, `orders.jsonl` (what replay repeats
 
 ### Reference
 
-December 2026, everything of the second round merged, no aid, seeds 141 to 144, never used before. Compare with this one.
+December 2026, everything of the third round merged (counterweights and siege acts, short ways, coats, pair cards), no aid,
+seeds 181 to 184, never used before. Compare with this one.
 
 | Contract | Won | Minutes | Level at the end | Largest causes of damage |
 |---|---|---|---|---|
-| first contract | 4 of 4 | 2.4 to 3.1 | 7 to 8 | melee, fire; never below 87% health |
-| tier 1 boilers | 4 of 4 | 4.0 to 5.5 | 10 to 11 | melee |
-| tier 1 haul | 4 of 4 | 5.0 to 8.0 | 12 to 14 | melee, fire |
-| tier 2 boilers | 2 of 4 | 4.7 to 8.4 | 11 to 14 | acid, melee |
-| tier 2 crucible | 4 of 4 | 4.1 to 6.1 | 10 to 12 | melee, acid |
-| tier 2 haul | 4 of 4 | 4.5 to 6.7 | 11 to 13 | melee, acid |
-| tier 3 boilers | 3 of 4 | 4.4 to 6.5 | 9 to 13 | melee, acid |
-| tier 3 haul | 3 of 4 | 4.4 to 9.2 | 10 to 15 | melee, acid |
-| tier 4 haul | 3 of 4 | 10.9 to 17.4 | 14 to 22 | fire, melee |
-| queen | 0 of 4 | 3.1 to 8.5 | 9 to 15 | fire, melee |
+| first contract | 4 of 4 | 2.5 to 3.7 | 8 to 9 | melee; never below 84% health |
+| tier 1 boilers | 4 of 4 | 4.1 to 4.6 | 11 | melee |
+| tier 1 haul | 4 of 4 | 4.5 to 8.5 | 12 to 15 | melee |
+| tier 2 boilers | 3 of 4 | 4.7 to 6.2 | 10 to 12 | acid, melee |
+| tier 2 crucible | 4 of 4 | 4.0 to 7.5 | 10 to 13 | fire, acid |
+| tier 2 haul | 4 of 4 | 4.3 to 6.2 | 11 to 13 | melee, fire, acid |
+| tier 3 boilers | 4 of 4 | 5.7 to 7.5 | 12 to 14 | melee, acid |
+| tier 3 haul | 4 of 4 | 4.7 to 6.7 | 11 to 13 | melee, acid |
+| tier 4 haul | 4 of 4 | 8.4 to 12.6 | 13 to 18 | fire, melee |
+| queen | 2 of 4 | 9.6 to 24.5 | 17 to 33 | fire, melee |
 
-- Tiers 1 to 3 together: 24 of 28. The goal is 60 to 90% for the bot in each; tier 1 is above it, tier 2 boilers just below.
-- The queen on the same code, seeds 161 to 166 and 171 to 173: 5 of 9. With the four above that is 5 of 13, by a bot that hardly dodges.
-- Conditions and other contracts, seeds 141 and 142: hunted, broken network and flooded (tier 2 haul), gassy (tier 1 haul), crucible of
-  tiers 3 and 4: 2 of 2 each. Tier 4 boilers 1 of 2, the lost one after 19.5 minutes.
+- These worlds are mild: version 0.1.0 on the same seeds won 20 of 20 in tiers 2 and 3, tier 4 haul 4 of 4, queen 2 of 4. Every
+  seed is another mountain since the short ways, so the same number is not the same world.
+- More seeds of the same code. Tiers 2 and 3, seeds 185 to 188: 15 of 16; seeds 141 to 144: 18 of 20 (the round before: 16 of
+  20). All in all tier 2 29 of 32 and tier 3 23 of 24: above the goal of 60 to 90%, as before. A person should say whether tier 3 is soft.
+- The queen was run again after rivets stopped adding up on her, and the table shows that: seeds 181 to 186 4 of 6, seeds 191 to
+  194 3 of 4. With them it was 5 of 6 on the first six.
+- Conditions and other contracts, seeds 185 and 186: flooded (hauls of tiers 2, 3 and 4), hunted and broken network (tier 2), gassy
+  (tier 1), crucible of tiers 3 and 4, boilers of tier 4: 2 of 2 each.
+
+Frame work with `live 8`, version 0.1.0 against this one, two runs each on the same four cores: medians 6 to 8 ms and p95 8 to 9.5 ms
+in `tier2`, `swarm` and `siege` for both; no measurable difference.
 
 ### Lessons from the bench
 
@@ -102,6 +110,8 @@ December 2026, everything of the second round merged, no aid, seeds 141 to 144, 
   STILL never leaves the Ascender, WEIGHTS only walks to the stuck counterweights, BOT is the miner. Seeds 401 to 403, tiers
   1 to 3 (tier 2 of 402 dies on the way there): without counterweights every held siege took 75 s. With them STILL needed 129 to 146 s or fell (once), WEIGHTS
   73 to 76 s and BOT 73 to 76 s. None of the three aims or dodges like a person, so the numbers show time, not danger.
+- The reference of the second round, seeds 141 to 144, wins of 4: first contract 4; tier 1 boilers 4, haul 4; tier 2 boilers 2, crucible
+  4, haul 4; tier 3 boilers 3, haul 3; tier 4 haul 3, queen 0. The queen on seeds 161 to 166 and 171 to 173: 5 of 9.
 - An older reference, December 2026, seeds 81 to 84 (not used for tuning), no aid, wins of 4: first contract 4; tier 1 boilers 3,
   haul 2; tier 2 boilers 4, crucible 4, haul 3; tier 3 boilers 3, haul 2; tier 4 haul 1, queen 0. The bot hardly dodges,
   wades through fire and stands inside the queen, so tier 4 needs a judgement by a person. Four worlds are few: a

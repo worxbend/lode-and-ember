@@ -166,7 +166,8 @@ final class Hud {
     }
 
     private void notice(String id) {
-        if (plate.take(id)) {
+        // In the siege the drill only slips there by accident, and the lines above are needed for warnings.
+        if (plate.take(id) || id.equals("msg.bedrock") && run.phase() == RunPhase.SIEGE) {
             return;
         }
         if (id.equals("msg.bag_full")) {

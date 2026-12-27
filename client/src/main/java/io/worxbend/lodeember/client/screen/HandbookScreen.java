@@ -34,7 +34,9 @@ final class HandbookScreen extends UiScreen {
 
     enum Page {
         JOB("The job", List.of(
-                new Entry(Glyph.VEIN, "Dig", "{DRILL} drills through anything. Ore glints: drill it and walk over the nuggets."),
+                new Entry(Glyph.VEIN, "Dig", "{DRILL} drills through everything but bedrock. Ore glints: drill it and walk over the nuggets."),
+                new Entry(Glyph.ARROW_DOWN, "Two ways down", "A post with a picture marks a short way. It is quicker, has good ore beside it, and "
+                        + "the picture shows its danger. The map keeps it as a dashed line."),
                 new Entry(Glyph.GATE, "Wake a gate", "Feed it 20 ore with {INTERACT}, or stay close and it cranks by itself, loudly. Then it takes "
                         + "you to the base and back."),
                 new Entry(Glyph.HOME, "Bank it", "Step on the Vault pad. What is in the Vault is yours for good. What is in the bag is gone "

@@ -421,7 +421,7 @@ Two weapon slots, chosen at the Forge (also mid-run). Ammunition is unlimited; m
 | `wpn.cryo_lance` | 3 | 120 Fe, 60 Au, 60 Rg |
 | `wpn.arc_coil` | 4 | 160 Fe, 120 Au, 40 Rg |
 
-**Rivets add up**: a body that carries 5 rivets takes 50% more from each further one, so the Rivet Gun is the answer to single large enemies. They show on the body, and glow from the fifth on.
+**Rivets add up**: a body that carries 5 rivets takes 50% more from each further one, so the Rivet Gun is the answer to single large enemies. They show on the body, and glow from the fifth on. On the Mother Furnace they melt and do not add up: with them the bot won 5 of 6 contracts against her (seeds 181 to 186), without them 4 of 6.
 
 Measured in the arena of `OverclockBench`, hazard 2, player mortal, 20 skitterlings and 3 borers, 12 worlds, seconds to clear, before and after: Cinder Sprayer 2.6 / 3.6, Cryo Lance 4.6 / 4.6, mortar 6.2 / 6.2, Arc Coil 6.4 / 6.4, Scattergun 11.8 / 11.8, Rivet Gun 16.3 / 15.8. One lodeback, 6 worlds: Rivet Gun 6.6 / 5.0, Cinder Sprayer 5.0 / 8.5; one rimeback: 6.8 / 6.1 and 2.2 / 3.2. The cap on bodies alone hardly changed the sprayer (2.8 s): burning does the rest, so its damage went from 5 to 3 as well.
 

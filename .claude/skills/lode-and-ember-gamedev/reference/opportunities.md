@@ -15,6 +15,12 @@ seen in the code, "measured" means a run, "idea" is a judgement. The last measur
 - **Picks are frequent** (measured, seeds 121 to 134): level 9 on the first contract, 10 to 15 on later ones, since chains,
   veins, tasks and first kills pay glimmer. Any new source of glimmer needs a look at the strength of the enemies again.
 
+- **Siege acts** (measured for the bot only): five kinds, coats and counterweights together were won about as often as the old
+  siege. Whether walking to a weight is fun, and whether nests and balloons read well in a crowd, needs a person.
+- **Slagged skitterlings** stop most of the Rivet Gun and the Arc Coil in layer 4. The answers are water, cold and blasts:
+  watch whether a player without them finds the fight fair.
+- **The loose roof** of the short way in layer 1 is the mildest hazard: a small heap that hurt nobody in play.
+
 ## Reading the picture
 
 - Tar Hollows is brown on brown, with loud strata lines on solid rock that compete with creatures. The rims of the creatures solve

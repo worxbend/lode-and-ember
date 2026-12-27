@@ -445,7 +445,8 @@ public final class Swarm implements Enemies {
     @Override
     public int pin(int target) {
         Enemy e = enemy(target);
-        return e == null ? 0 : e.rivets++;
+        // They melt on the Mother Furnace. Otherwise the first gun would take half as much again off her for the whole fight.
+        return e == null || e.def.id().equals(BOSS) ? 0 : e.rivets++;
     }
 
     private int spawn(String type, int x, int footY, Coat coat) {

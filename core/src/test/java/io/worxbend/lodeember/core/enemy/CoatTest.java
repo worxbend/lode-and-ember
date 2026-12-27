@@ -203,4 +203,15 @@ class CoatTest {
             assertEquals(5, e.rivets());
         }
     }
+
+    @Test
+    void rivetsMeltOnTheMotherFurnace() {
+        try (Cave c = cave()) {
+            Enemy e = c.spawn("boss.mother_furnace", 600, Cave.FLOOR);
+            for (int i = 0; i < 8; i++) {
+                assertEquals(0, c.swarm.pin(e.id()));
+            }
+            assertEquals(0, e.rivets());
+        }
+    }
 }

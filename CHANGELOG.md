@@ -16,6 +16,7 @@ next version, and the release page on GitHub shows it.
   there: a loose roof, oil under gas, a dive, or a pit of lava. Good ore lies beside it, and the map remembers it.
 - "Flooded" contracts keep their word: the short way of their layer is under water.
 - Ore quotas of tier 4 may also ask for gold.
+- *How to play* tells of the short ways.
 - Drilling bedrock gives sparks, a dull clang and a word, instead of nothing.
 - Each deeper layer dresses some of its skitterlings: tarred ones spill oil or throw fire, rimed ones burst into cold and
   freeze water, slagged ones shrug off shots until water, cold or a blast cracks their crust. Changed layers have coats of
@@ -23,7 +24,8 @@ next version, and the release page on GitHub shows it.
 - Five pair cards. Own both halves and the next hand has their pair: Steam Burst, Live Water, Quarryman, Scorched Soles and
   Deep Charge. A card says what it belongs with.
 - The Cinder Sprayer does less damage and spares those behind the first three, though all still catch fire.
-- Rivets add up: a body that carries five takes half as much again from every further one.
+- Rivets add up: a body that carries five takes half as much again from every further one. They melt on the
+  Mother Furnace.
 - The task to mine coal no longer follows you into the deep ice.
 - A Relay Gate built after the Deep has woken starts dark, like every other gate, and has to be cranked. Cranking your own
   takes half as long as an old one, so place it early or hold the spot. A relay without power now looks dark.

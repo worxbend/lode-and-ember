@@ -307,7 +307,7 @@ public final class RunAudio {
                 if (id.startsWith("msg.wave_")) {
                     // The rock stirs before the horn.
                     at("sfx.collapse", me.centerX(), me.footY() + 60, 0.6f, run);
-                } else if (!id.startsWith("msg.siege_") && !id.startsWith("msg.weight_") && !id.equals("msg.ice_above")
+                } else if (!id.startsWith("msg.siege_") && !id.startsWith("msg.weight_") && !id.equals("msg.ice_above") && !id.equals("msg.bedrock")
                         && !id.startsWith("msg.com.") && !id.startsWith("msg.coat_") && !id.startsWith("msg.joy.")) {
                     // The siege has its horn, a commission its bells and good news its own cue. All else says no.
                     out.play("sfx.ui_deny", 1, 0, 1);
