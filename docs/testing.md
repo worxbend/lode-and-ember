@@ -87,6 +87,17 @@ After scouts, mixed waves and faster lulls (tiers 2 and 3), the bot, no aid, the
 - The code before, seeds 601 to 606: first contract 6 of 6; tier 2 haul, boilers and crucible 18 of 18; tier 3 haul 6 of 6, boilers 4
   of 6. Seeds 641 to 644: tier 2 haul 4 of 4. Whether tier 3 is soft for a person is still open.
 
+- The final rules on seeds 711 to 716, never used before, the code before in brackets:
+
+  | Contract | Won | Damage taken, median | Kills before the siege, median |
+  |---|---|---|---|
+  | first, tier 1 | 6 of 6 (6 of 6), the same runs to the number | 18 (18) | 28 (28) |
+  | haul, tier 2 | 6 of 6 (6 of 6) | 152 (136) | 91 (82) |
+  | haul, tier 3 | 5 of 6 (6 of 6) | 88 (101) | 78 (53) |
+  | haul, tier 4 | 5 of 6 (5 of 6) | 385 (359) | 144 (186) |
+
+  The one loss in tier 3 (seed 714) is a bot that was still down there after 21 minutes, not one that was overrun early.
+
 - Queen, seed 602: won after 13.6 minutes (11.8), dead 50 seconds after she woke. Seed 181: she woke at 5.7 and was dead at 10.6;
   the bot was away for two and a half minutes of that, 400 px off, where she mends (from 74 to 88%). Half the run is the bot
   gathering ore before it dares. With cracks of 7 points and full mending, seeds 181, 183 and 184 took 17.0, 12.7 and 15.0
