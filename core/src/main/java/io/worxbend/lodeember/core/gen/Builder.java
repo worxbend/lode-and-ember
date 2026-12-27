@@ -109,8 +109,9 @@ final class Builder {
         for (int y = r.y(); y < r.y() + 5; y++) {
             for (int x = r.left(); x < r.right(); x++) {
                 boolean bowl = r.kind() == Room.Kind.VENT && Math.abs(x - r.x()) <= VentBowl.HALF;
+                boolean pad = r.kind() == Room.Kind.BOILER && x >= r.x() - 22 && x < r.x() + 22 && y < r.y() + 4;
                 if (brush.air(x, y) && !bowl) {
-                    brush.put(x, y, wall(r.tier()));
+                    brush.put(x, y, pad ? Mat.BUILT_METAL : wall(r.tier()));
                 }
             }
         }
