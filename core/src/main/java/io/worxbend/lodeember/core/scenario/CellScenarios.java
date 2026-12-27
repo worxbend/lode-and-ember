@@ -12,7 +12,7 @@ import io.worxbend.lodeember.core.util.Rng;
 import java.util.function.Consumer;
 
 /**
- * Scenes for materials and physics. Owned by the simulation workstream. The player stands at 512, 320 on stone; the view
+ * Scenes for materials and physics. The player stands at 512, 320 on stone; the view
  * is about x 272 to 752 and y 177 to 447.
  */
 final class CellScenarios {

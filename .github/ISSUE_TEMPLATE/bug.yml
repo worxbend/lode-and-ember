@@ -1,0 +1,41 @@
+name: Something is broken
+description: The game stopped, does not start, or does something it should not.
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: In the lower right corner of the title, or in the first line of the crash file.
+      placeholder: v0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: package
+    attributes:
+      label: What did you install?
+      options:
+        - tar.gz
+        - AppImage
+        - Flatpak
+        - Built from source
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: What you did just before, too. A picture helps. For a world that looks wrong, please add contract and seed; the loading screen shows them.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+  - type: textarea
+    id: crash
+    attributes:
+      label: Crash file
+      description: >-
+        If the game stopped by itself, it said where it left a file named lode-and-ember-error-....txt. Drag it in here. It names
+        your graphics driver, Linux and Java, but not you.
