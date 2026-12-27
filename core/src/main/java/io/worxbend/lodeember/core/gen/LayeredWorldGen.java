@@ -357,8 +357,8 @@ public final class LayeredWorldGen implements WorldGen {
             }
             places.addAll(veins.places);
             for (Branch b : plan.branches) {
-                sign(b, b.in(), true);
-                sign(b, b.out(), false);
+                sign(found, b, b.in(), true);
+                sign(found, b, b.out(), false);
             }
             for (int tier = 1; tier <= 4; tier++) {
                 caps(found.grid, found.reached, tier, caps);
@@ -369,10 +369,10 @@ public final class LayeredWorldGen implements WorldGen {
             builder.ledge(Math.round(t.x()[i]), Math.round(t.y()[i]));
         }
 
-        /** A post at one end of a short way, on the first floor inside. */
-        private void sign(Branch b, Tube t, boolean upper) {
+        /** A post at one end of a short way, on the first floor inside where one can stand: clefts beside the way are no place for it. */
+        private void sign(Inspector found, Branch b, Tube t, boolean upper) {
             int n = t.size();
-            for (int k = SIGN - 6; k < SIGN + 10; k++) {
+            for (int k = SIGN - 6; k < Math.min(n, 3 * SIGN); k++) {
                 int i = upper ? k : n - 1 - k;
                 int x = Math.round(t.x()[i]);
                 int y = Math.round(t.y()[i]);
@@ -381,7 +381,8 @@ public final class LayeredWorldGen implements WorldGen {
                     while (floor < y + 26 && !brush.solid(x + dx, floor)) {
                         floor++;
                     }
-                    if (floor < y + 26 && floor > y + 4 && brush.solid(x + dx - 3, floor + 2) && brush.solid(x + dx + 3, floor + 2)) {
+                    if (floor < y + 26 && floor > y + 4 && brush.solid(x + dx - 3, floor + 2) && brush.solid(x + dx + 3, floor + 2)
+                            && found.reached[found.grid.openNode(x + dx, floor - 9)]) {
                         places.add(new Place(Place.Type.FORK, b.hall().ref(), b.hall().tier(), x + dx, floor, 16, 26));
                         return;
                     }

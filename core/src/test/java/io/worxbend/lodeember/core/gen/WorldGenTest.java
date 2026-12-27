@@ -64,9 +64,9 @@ class WorldGenTest {
         assertEquals(told.stream().sorted().toList(), told, "progress only grows");
     }
 
-    /** One world per kind of contract; the slow test does the same for a hundred. */
+    /** One world per kind of contract, and one with a cleft beside a short way; the slow test does the same for a hundred. */
     @ParameterizedTest
-    @CsvSource({"13", "17", "8", "11"})
+    @CsvSource({"13", "17", "8", "11", "1009"})
     void keepsEveryPromise(long seed) {
         check(SeedSweep.spec(seed));
     }
