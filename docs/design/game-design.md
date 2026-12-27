@@ -176,7 +176,7 @@ shorter (on average about a third), through a hall of 200 x 100 px with the dang
 
 | Layer | In the hall | Set off by | Then |
 |---|---|---|---|
-| T1 | a hopper of about 1000 loose sand cells over 3 px of earth | a shot or the drill at the ceiling | sand runs out until a heap closes the hole; drilled wide open, it buries the way |
+| T1 | a hopper of about 1000 loose sand cells over 3 px of earth | a shot or the drill at the ceiling | sand runs out until a heap closes the hole; the wider the hole, the higher the heap in the way |
 | T2 | a trough of oil 110 px long under a dome of methane, two wooden gutters with oil between them | any spark in the gas, any fire on the oil | flash, burning gutters, 8 s of fire in the trough; burnt out it is safe |
 | T3 | a basin of water, the ceiling reaches 12 px below its surface | - | a dive of about 2 s, chilled in this layer |
 | T4 | a pit of lava 120 px wide with a rock in its middle | - | one flight, or two hops |

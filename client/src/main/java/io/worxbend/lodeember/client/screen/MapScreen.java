@@ -35,7 +35,7 @@ final class MapScreen extends UiScreen {
     /** Map px within which the pointer means a thing. */
     private static final int SAME = 7;
     static final List<String> LEGEND = List.of("You", "Gate with power", "Gate asleep", "Contract", "New vein", "Home", "Cache", "Shrine",
-            "Your mark");
+            "Your mark", "Short way");
 
     private final Run run;
     private final PlayScreen play;
@@ -346,6 +346,11 @@ final class MapScreen extends UiScreen {
         Glyph[] signs = {Glyph.TARGET, Glyph.VEIN, Glyph.HOME, Glyph.CACHE, Glyph.SHRINE, Glyph.MARK};
         for (int i = 0; i < signs.length; i++) {
             c.glyph(signs[i], x, y + 39 + i * 13);
+        }
+        // Dashed like the line itself, each dash in the colour of one danger.
+        String[] dangers = {"sand", "water", "lava"};
+        for (int i = 0; i < dangers.length; i++) {
+            c.fill(x - 1 + i * 3, y + 120, 2, 1, Palette.danger(dangers[i])[4], 1);
         }
         for (int i = 0; i < LEGEND.size(); i++) {
             c.label(LEGEND.get(i), x + 13, y + i * 13, Palette.BONE[4]);
