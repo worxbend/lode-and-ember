@@ -10,7 +10,7 @@ public final class VentBowl {
     /** Of the open bowl; {@link Place#x} is its middle. */
     public static final int HALF = 43;
     /** Half of the bowl and everything around it. */
-    static final int REACH = 66;
+    public static final int REACH = 66;
     /** Rows between the floor and the lava, so that it never spills by itself. */
     private static final int BRIM = 3;
     private static final int LINING = 5;

@@ -544,13 +544,14 @@ final class MotherFurnace extends Enemy {
 
     /** The plates close again: with one crack more, if somebody made use of it. */
     private void wear() {
+        if (plates >= WORN) {
+            return;
+        }
         if (openHealth - health < HURT * maxHealth) {
             ctx.events().emit(new GameEvent.Notice("msg.queen_whole"));
             return;
         }
-        if (plates < WORN) {
-            ctx.events().emit(new GameEvent.Notice("msg.joy.queen_cracks"));
-        }
+        ctx.events().emit(new GameEvent.Notice("msg.joy.queen_cracks"));
         plates = Math.min(WORN, plates + WEAR);
     }
 

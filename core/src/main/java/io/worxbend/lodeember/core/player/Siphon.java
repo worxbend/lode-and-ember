@@ -159,10 +159,13 @@ final class Siphon {
         return best;
     }
 
-    /** A vent has to be put out, not carried off: its melt is too thick to lift. What has run into the sump is not. */
+    /**
+     * A vent has to be put out, not carried off: its melt is too thick to lift. What has run into the sump is not. The rock
+     * around the bowl belongs to it, or a notch in the rim would be a tap.
+     */
     private boolean inVent(int x, int y) {
         for (Place p : ctx.layout().places(Place.Type.VENT)) {
-            if (Math.abs(x - p.x()) <= VentBowl.HALF && y >= p.y() - VENT_BRIM && y < p.y() + VentBowl.depth(p.tier())) {
+            if (Math.abs(x - p.x()) <= VentBowl.REACH && y >= p.y() - VENT_BRIM && y < p.y() + VentBowl.depth(p.tier())) {
                 return true;
             }
         }

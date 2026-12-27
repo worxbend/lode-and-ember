@@ -231,6 +231,31 @@ class VentsTest {
         }
     }
 
+    /** A notch in the rim is no tap: the siphon would empty the whole bowl through it. */
+    @Test
+    void aNotchBesideTheBowlIsNoWayAroundThat() {
+        try (Expedition run = RunRules.scenario("vents")) {
+            Prop v = vent(run, 0);
+            for (int x = 1; x <= 10; x++) {
+                for (int y = 0; y < 10; y++) {
+                    run.world().put(v.x() - VentBowl.HALF - x, v.y() + y, Mat.AIR);
+                }
+            }
+            run.player().teleport(v.x() - VentBowl.HALF - 14, v.y());
+            while (run.player().utilityAmount() > 0) {
+                run.tick(new PlayerInput(PlayerInput.UTILITY, v.x() - 200, v.y() - 60));
+            }
+            RunRules.idle(run, 90);
+            float before = vent(run, 0).value01();
+            for (int i = 0; i < 90; i++) {
+                run.player().heal(100);
+                run.tick(new PlayerInput(PlayerInput.UTILITY, v.x() - VentBowl.HALF - 4, v.y() + 6));
+            }
+            assertEquals(0, run.player().utilityAmount(), "nothing in the tank");
+            assertTrue(vent(run, 0).value01() > before - 0.1f, "from " + before + " to " + vent(run, 0).value01());
+        }
+    }
+
     /** First the water, then the grate: what has set must fall through and not close the way out. */
     @Test
     void crustDoesNotPlugTheHoleUnderTheGrate() {

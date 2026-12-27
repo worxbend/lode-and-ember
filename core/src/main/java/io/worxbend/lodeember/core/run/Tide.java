@@ -129,6 +129,6 @@ final class Tide {
 
     int hiddenState() {
         int h = Float.floatToIntBits(front) * 31 + Float.floatToIntBits(wait);
-        return (h * 31 + Float.floatToIntBits(mercy)) * 31 + Float.floatToIntBits(still);
+        return (h * 31 + Float.floatToIntBits(mercy)) * 31 + Float.floatToIntBits(still) + (mercyUsed ? 1 : 0);
     }
 }

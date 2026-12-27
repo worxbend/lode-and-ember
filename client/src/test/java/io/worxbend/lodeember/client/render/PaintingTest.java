@@ -33,6 +33,17 @@ class PaintingTest {
         return painter;
     }
 
+    /** Going down with the lights out must not switch the picture dark at one row. */
+    @Test
+    void theLightsGoOutStepByStep() {
+        assertEquals(1, LitRenderer.gloom(-50, false));
+        assertEquals(0.4f, LitRenderer.gloom(500, false), 0.001f);
+        assertTrue(LitRenderer.gloom(500, true) > 0.6f, "brighter caves help here too");
+        for (int below = -5; below < 200; below++) {
+            assertEquals(LitRenderer.gloom(below, false), LitRenderer.gloom(below + 1, false), 0.01f);
+        }
+    }
+
     /** Across the edge of a tile the picture changes no more than elsewhere. */
     @Test
     void materialTilesHaveNoSeam() {

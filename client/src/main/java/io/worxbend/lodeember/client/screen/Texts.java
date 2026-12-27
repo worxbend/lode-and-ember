@@ -77,7 +77,7 @@ final class Texts {
             Map.entry("msg.works.t4", "The dam: glimmer for drowning the lava"),
             Map.entry("msg.dam_glows", "Glimmer when the lava is cold: water above"),
             Map.entry("msg.vent_thick", "Too thick for the siphon: drown or drain it"),
-            Map.entry("msg.queen_whole", "She closes whole: hurt her while she steams"),
+            Map.entry("msg.queen_whole", "No new crack: hurt her while she steams"),
             Map.entry("msg.joy.queen_cracks", "Her plates crack, and stay cracked"),
             Map.entry("msg.joy.works", "Old works solved: glimmer for the finder"),
             Map.entry("msg.survey_old", "Nothing new on that page. Read another"),

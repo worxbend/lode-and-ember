@@ -27,7 +27,7 @@ final class Pipeline implements Disposable {
         final float[] ambientTop = new float[3];
         final float[] ambientBottom = new float[3];
         float lampPower = 1;
-        /** Factor on the light that is everywhere. */
+        /** Factor on the least light of known places; the ambient light has it already. */
         float gloom = 1;
         boolean shimmer = true;
         /** 0 to 1, head under a liquid. */
