@@ -116,10 +116,9 @@ final class Texts {
                 .collect(Collectors.joining(", ")) + " back in the Vault";
     }
 
-    /** "Shards 2 of 3: +20 iron, 10 coal". */
+    /** "Shards 2 of 3: +30 ore". Which ores, the summary tells. */
     static String shards(ShardsView s) {
-        return "Shards " + s.carried() + " of " + s.opened() + ": +" + s.pay().units().entrySet().stream()
-                .map(e -> e.getValue() + " " + Resources.ALL.get(e.getKey()).name().toLowerCase(Locale.ROOT)).collect(Collectors.joining(", "));
+        return "Shards " + s.carried() + " of " + s.opened() + ": +" + s.pay().units().values().stream().mapToInt(Integer::intValue).sum() + " ore";
     }
 
     static String stat(Stat stat) {

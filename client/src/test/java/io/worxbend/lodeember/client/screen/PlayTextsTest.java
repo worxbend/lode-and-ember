@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.worxbend.lodeember.client.app.Services;
 import io.worxbend.lodeember.client.audio.AudioOut;
+import io.worxbend.lodeember.client.gfx.PixelFont;
 import io.worxbend.lodeember.client.input.Action;
 import io.worxbend.lodeember.client.input.Bindings;
 import io.worxbend.lodeember.core.api.BagView;
@@ -22,6 +23,8 @@ import io.worxbend.lodeember.core.api.MissionView;
 import io.worxbend.lodeember.core.api.Prop;
 import io.worxbend.lodeember.core.api.Run;
 import io.worxbend.lodeember.core.api.RunPhase;
+import io.worxbend.lodeember.core.api.ShardsView;
+import io.worxbend.lodeember.core.api.SiegeAct;
 import io.worxbend.lodeember.core.phys.Body;
 import io.worxbend.lodeember.core.api.RunSpec;
 import io.worxbend.lodeember.core.api.Stat;
@@ -716,7 +719,7 @@ class PlayTextsTest {
         assertEquals(Notices.Rank.WARNING, Notices.rank("msg.wave_flood"));
         assertEquals(Notices.Rank.WARNING, Notices.rank("msg.wake_warning"));
         assertEquals(Notices.Rank.PRAISE, Notices.rank("msg.joy.seen.enm.borer"));
-        assertEquals(Notices.Rank.NEWS, Notices.rank("msg.joy.layer_dust"));
+        assertEquals(Notices.Rank.LESSON, Notices.rank("msg.joy.layer_dust"));
         assertEquals(Notices.Rank.NEWS, Notices.rank("msg.bag_full"));
         Notices n = new Notices();
         for (String praise : List.of("Gate found", "The gate has power", "First kill: Borer", "One too many")) {
@@ -735,6 +738,47 @@ class PlayTextsTest {
             n.tick();
         }
         assertEquals(List.of(), said(n), "nor does it come back");
+    }
+
+    @Test
+    void whatIsNewComesOneAtATimeAndNeverBesideAWarning() {
+        for (String id : List.of("msg.works.t1", "msg.coat_tarred", "msg.shards_open")) {
+            assertEquals(Notices.Rank.LESSON, Notices.rank(id));
+        }
+        Notices n = new Notices();
+        n.say("The dam", 0, Notices.Rank.LESSON);
+        n.say("Glass Deep", 0, Notices.Rank.LESSON);
+        assertEquals(List.of("The dam"), said(n), "a layer and a room at once");
+        n.say("Borers", 0, Notices.Rank.WARNING);
+        assertEquals(List.of("Borers"), said(n));
+        for (int i = 0; i <= 150; i++) {
+            n.tick();
+        }
+        assertEquals(List.of("The dam"), said(n), "nobody had time to read it");
+        n.say("Bag full", 0, Notices.Rank.NEWS);
+        n.say("Not now", 0, Notices.Rank.NEWS);
+        assertEquals(Set.of("Bag full", "Not now"), Set.copyOf(said(n)));
+        for (int i = 0; i <= 150; i++) {
+            n.tick();
+        }
+        assertEquals(1, said(n).size());
+        for (int i = 0; i <= 12 * 60; i++) {
+            n.tick();
+        }
+        assertEquals(List.of(), said(n), "both have been told, or are too old");
+    }
+
+    @Test
+    void whatTheShardsPayFitsOneLineAndSoDoesEveryPlan() {
+        assertEquals("Shards 2 of 3: +45 ore", Texts.shards(new ShardsView(3, 2, 1, Cost.of("30 Fe 15 Co"))));
+        for (SiegeAct a : SiegeAct.values()) {
+            for (SiegeAct b : SiegeAct.values()) {
+                if (a != b && a != SiegeAct.ALL && b != SiegeAct.ALL) {
+                    String line = "Siege: " + Texts.act(a) + ", " + Texts.act(b);
+                    assertTrue(PixelFont.width(line) <= 146, line);
+                }
+            }
+        }
     }
 
     private static List<String> said(Notices n) {
