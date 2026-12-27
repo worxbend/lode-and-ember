@@ -3,11 +3,13 @@ package io.worxbend.lodeember.core.player;
 import io.worxbend.lodeember.core.api.Damage;
 import io.worxbend.lodeember.core.api.EnemyView;
 import io.worxbend.lodeember.core.api.GameEvent;
+import io.worxbend.lodeember.core.api.Projectiles;
 import io.worxbend.lodeember.core.api.RunContext;
 import io.worxbend.lodeember.core.api.Stat;
 import io.worxbend.lodeember.core.api.Status;
 import io.worxbend.lodeember.core.api.StructureView;
 import io.worxbend.lodeember.core.api.TargetGroup;
+import io.worxbend.lodeember.core.api.Team;
 import io.worxbend.lodeember.core.cell.Mat;
 import io.worxbend.lodeember.core.cell.Materials;
 import io.worxbend.lodeember.core.combat.Kindle;
@@ -29,6 +31,12 @@ final class Vitals {
     static final float CAVE_IN = 20;
     static final int CELLS_PER_BARRIER = 200;
     static final int MAX_BARRIER = 25;
+    /** Quarryman: stones that a breaking shield throws, if it was once this strong. */
+    static final int STONES = 12;
+    static final float STONE_DAMAGE = 12;
+    static final float STONES_FROM = 5;
+    private static final float STONE_SPEED = 300;
+    private static final int STONE_TICKS = 22;
     /** Burning or corroding on after leaving the flames or the acid hurts a player less than it hurts an enemy. */
     private static final float AFTERBURN = 0.6f;
     private static final float ACID_SHARE = 0.4f;
@@ -71,6 +79,10 @@ final class Vitals {
     private float grace;
     private int revived;
     private int barrierCells;
+    /** The most the rock shield held since it last broke. */
+    private float barrierBest;
+    /** With Scorched Soles: in flames that refuel instead of hurting. */
+    boolean stoked;
     private int calmTicks = REARM_TICKS;
     /** Damage from materials and effects not reported yet, by cause: a material touched, {@link #ABLAZE}, or one breathed. */
     private final float[] unreported = new float[2 * Mat.MAX + 1];
@@ -123,7 +135,9 @@ final class Vitals {
         float fireTaken = fireTaken();
         int mat = effects.contactMat();
         boolean hot = Materials.is(mat, Materials.HOT);
-        if (mat != Mat.STEAM || ctx.stats().rank("up.iron_lungs") == 0) {
+        stoked = body.touches(Mat.FIRE) && ctx.stats().rank("up.scorched_soles") > 0;
+        boolean harmless = stoked && mat == Mat.FIRE;
+        if (!harmless && (mat != Mat.STEAM || ctx.stats().rank("up.iron_lungs") == 0)) {
             wear(effects.contactDamage() * (hot ? fireTaken * HEAT_SHARE : 1), mat);
         }
         wear(effects.acidDamage() * ACID_SHARE, Mat.ACID);
@@ -132,7 +146,7 @@ final class Vitals {
         if (ctx.stats().rank("up.ember_heart") > 0) {
             burn = Math.min(burn, barrier + Math.max(0, health - EMBER_HEART_FLOOR));
         }
-        wear(burn, ABLAZE);
+        wear(stoked ? 0 : burn, ABLAZE);
     }
 
     /** Heat protection from the base and from cards adds up, but nobody becomes fireproof. */
@@ -326,6 +340,9 @@ final class Vitals {
         unhurt = 0;
         float held = Math.min(barrier, amount);
         barrier -= held;
+        if (held > 0 && barrier == 0) {
+            crumble();
+        }
         health = Math.max(0, health - (amount - held));
         if (!dead()) {
             return;
@@ -337,6 +354,28 @@ final class Vitals {
             ctx.events().cue("sfx.death", body.centerX(), body.centerY());
             ctx.events().emit(new GameEvent.PlayerDied());
         }
+    }
+
+    /** Quarryman: the broken shield flies off in all directions. */
+    private void crumble() {
+        boolean enough = barrierBest >= STONES_FROM;
+        barrierBest = 0;
+        if (!enough || ctx.stats().rank("up.quarryman") == 0) {
+            return;
+        }
+        Projectiles.Spec stone = new Projectiles.Spec("shot.pellet", 0.3f, 1, STONE_TICKS, STONE_DAMAGE, Damage.Kind.BULLET, 0, 0, false, 0,
+                0, 0, Mat.GRAVEL, 1);
+        for (int i = 0; i < STONES; i++) {
+            double angle = 2 * Math.PI * (i + 0.5) / STONES;
+            ctx.projectiles().fire(stone, Team.FRIENDLY, TargetGroup.PLAYER, body.centerX(), body.centerY(),
+                    (float) StrictMath.cos(angle) * STONE_SPEED, (float) StrictMath.sin(angle) * STONE_SPEED);
+        }
+        ctx.events().cue("sfx.quarry", body.centerX(), body.centerY());
+        ctx.events().cue("vfx.dust", body.centerX(), body.centerY());
+    }
+
+    int hiddenState() {
+        return Float.floatToIntBits(barrierBest) * 31 + Float.floatToIntBits(barrier);
     }
 
     private void revive() {
@@ -360,6 +399,7 @@ final class Vitals {
         }
         barrierCells += cells;
         barrier = Math.min(MAX_BARRIER, barrier + barrierCells / CELLS_PER_BARRIER);
+        barrierBest = Math.max(barrierBest, barrier);
         barrierCells %= CELLS_PER_BARRIER;
     }
 

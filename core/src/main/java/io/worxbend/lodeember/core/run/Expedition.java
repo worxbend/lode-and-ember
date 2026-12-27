@@ -375,6 +375,7 @@ public final class Expedition implements Run, RunContext {
                 contract().hiddenState(), phases.hiddenState(), director.hiddenState(), mission.done(), profile().hashCode()}) {
             h = Rng.mix(h * 31 + part);
         }
+        h = Rng.mix(h * 31 + player.hiddenState());
         h = Rng.mix(h * 31 + projectiles.hiddenState());
         h = Rng.mix(h * 31 + commissions.hiddenState());
         h = Rng.mix(h * 961 + (feats.hiddenState() * 31L + tasks.hiddenState()) * 31 + bounties.hiddenState());

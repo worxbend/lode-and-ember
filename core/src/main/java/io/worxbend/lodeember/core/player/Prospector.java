@@ -23,6 +23,8 @@ public final class Prospector implements Player {
     private static final int LAND_TICKS = 8;
     /** Softer landings than this go unnoticed. */
     private static final float HARD_LANDING = 140;
+    /** Scorched Soles: seconds of fuel for each second in flames. */
+    static final float STOKED_FUEL = 0.6f;
 
     private final RunContext ctx;
     private final Body body = new Body(8, 16);
@@ -71,6 +73,9 @@ public final class Prospector implements Player {
         motion.tick(moves, vitals.effects, dt);
         sinceLanding = motion.landed > HARD_LANDING ? 0 : sinceLanding + 1;
         vitals.tick(dt);
+        if (vitals.stoked) {
+            motion.fuel = Math.min(ctx.stats().get(Stat.JET_FUEL), motion.fuel + STOKED_FUEL * dt);
+        }
         if (!dead()) {
             useHands(in, moves, dt);
             perks.tick(motion.thrusting, dt);
@@ -121,6 +126,19 @@ public final class Prospector implements Player {
     @Override
     public void heal(float amount) {
         vitals.heal(amount);
+    }
+
+    /** Deep Charge: one charge of the satchel back if it is carried and not full, else one shell for the mortar. */
+    @Override
+    public void resupply() {
+        if (!"tool.satchel".equals(utility) || !satchel.giveBack()) {
+            arsenal.load("wpn.mortar");
+        }
+    }
+
+    @Override
+    public int hiddenState() {
+        return vitals.hiddenState() * 31 + perks.hiddenState();
     }
 
     @Override

@@ -3,7 +3,9 @@ package io.worxbend.lodeember.core.enemy;
 import io.worxbend.lodeember.core.api.Damage;
 import io.worxbend.lodeember.core.api.Enemies;
 import io.worxbend.lodeember.core.api.EnemyView;
+import io.worxbend.lodeember.core.api.GameEvent;
 import io.worxbend.lodeember.core.api.RunContext;
+import io.worxbend.lodeember.core.api.Status;
 import io.worxbend.lodeember.core.api.StructureView;
 import io.worxbend.lodeember.core.api.Team;
 import io.worxbend.lodeember.core.build.StructureDef;
@@ -12,6 +14,7 @@ import io.worxbend.lodeember.core.cell.Cell;
 import io.worxbend.lodeember.core.cell.Kind;
 import io.worxbend.lodeember.core.cell.Materials;
 import io.worxbend.lodeember.core.cell.SimWindow;
+import io.worxbend.lodeember.core.combat.Foes;
 import io.worxbend.lodeember.core.combat.Sweep;
 import io.worxbend.lodeember.core.gen.Place;
 import io.worxbend.lodeember.core.phys.Blast;
@@ -32,6 +35,10 @@ public final class Swarm implements Enemies {
     private static final float[] TIER_DAMAGE = {1, 1, 1.25f, 1.3f, 1.35f};
     private static final float[] HAZARD_HEALTH = {1, 1, 1.3f, 1.6f};
     private static final String BOSS = "boss.mother_furnace";
+    /** Cells that coats may leave in one tick, all of them together. */
+    private static final int COAT_CELLS = 200;
+    /** Ticks between two steam bursts. */
+    private static final int STEAM_EVERY = 18;
 
     final RunContext ctx;
     final Rng rng;
@@ -49,12 +56,20 @@ public final class Swarm implements Enemies {
     private boolean besieged;
     private boolean surging;
     private boolean preySafe;
+    private final Rng coats;
+    /** One bit for each {@link Coat} the player has been told about. */
+    private int introduced;
+    private long coatTick = -1;
+    private int coatLeft;
+    /** No steam burst before this tick. */
+    private long steamAt;
 
     public Swarm(RunContext ctx) {
         this.ctx = ctx;
         rng = ctx.rng("swarm");
         nav = new Nav(ctx.world(), ctx.layout());
         burrows = new Burrows(this, ctx.rng("burrows"));
+        coats = ctx.rng("coats");
         keepers = new Keepers(this);
     }
 
@@ -117,7 +132,7 @@ public final class Swarm implements Enemies {
         if (spot == null) {
             return null;
         }
-        Enemy e = enemy(spawn(type, spot.x(), spot.footY()));
+        Enemy e = enemy(spawn(type, spot.x(), spot.footY(), coat(type, spot.x(), spot.footY())));
         if (e != null) {
             e.paid = price;
             if (spot.emerges()) {
@@ -130,7 +145,7 @@ public final class Swarm implements Enemies {
     /** For free and in sight if there is room: out of the ground so many px from the player. False if there is none. */
     boolean emerge(String type, Rng draw, int min, int max) {
         Burrows.Spot spot = living.size() >= LIMIT ? null : burrows.within(EnemyTypes.ALL.get(type), draw, min, max, 60);
-        Enemy e = spot == null ? null : enemy(spawn(type, spot.x(), spot.footY()));
+        Enemy e = spot == null ? null : enemy(spawn(type, spot.x(), spot.footY(), coat(type, spot.x(), spot.footY())));
         if (e != null) {
             e.emerge();
         }
@@ -139,9 +154,9 @@ public final class Swarm implements Enemies {
 
     /** What its members keep to themselves, for the hash of the run. */
     int hiddenState() {
-        int h = 1;
+        int h = introduced * 31 + (int) Math.max(0, steamAt - ctx.tick());
         for (Enemy e : living) {
-            h = h * 31 + e.hiddenState();
+            h = (h * 31 + e.hiddenState()) * 31 + e.rivets;
         }
         return h;
     }
@@ -308,6 +323,79 @@ public final class Swarm implements Enemies {
 
     @Override
     public int spawn(String type, int x, int footY) {
+        return spawn(type, x, footY, Coat.NONE);
+    }
+
+    /** For scenes and tests: a skitterling in a coat by its name, for example {@code TARRED}. */
+    public int spawnCoated(String coat, int x, int footY) {
+        return spawn("enm.skitterling", x, footY, Coat.valueOf(coat));
+    }
+
+    /** Drawn for every skitterling that comes by itself. In the siege they wear what the layer of the contract has. */
+    private Coat coat(String type, int x, int footY) {
+        if (!type.equals("enm.skitterling") || ctx.spec().firstRun()) {
+            return Coat.NONE;
+        }
+        int tier = besieged ? ctx.spec().tier() : ctx.layout().tierAt(x, footY);
+        Coat worn = Coat.of(tier, ctx.layout().variant(tier));
+        return worn != Coat.NONE && coats.chance(Coat.SHARE) ? worn : Coat.NONE;
+    }
+
+    /** How many cells a coat may leave: what it wants, as long as this tick has not had enough. */
+    int coatCells(int wanted) {
+        if (coatTick != ctx.tick()) {
+            coatTick = ctx.tick();
+            coatLeft = COAT_CELLS;
+        }
+        int some = Math.min(wanted, coatLeft);
+        coatLeft -= some;
+        return some;
+    }
+
+    boolean unknown(Coat coat) {
+        return (introduced >>> coat.ordinal() & 1) == 0;
+    }
+
+    void introduce(Coat coat) {
+        introduced |= 1 << coat.ordinal();
+        ctx.events().emit(new GameEvent.Notice(coat.notice));
+    }
+
+    /** Chills everybody around a point, the player too. */
+    void chill(Enemy from, float x, float y, float radius, float seconds) {
+        for (Enemy e : living) {
+            if (e != from && !e.gone && Foes.distance(e.body, x, y) <= radius) {
+                int before = e.effects.bits();
+                e.effects.apply(Status.CHILLED & ~e.immune(), seconds);
+                meet(e, before, Status.CHILLED);
+            }
+        }
+        if (Foes.distance(ctx.player().body(), x, y) <= radius) {
+            ctx.targets().damage(PLAYER, new Damage(0, Damage.Kind.COLD, from.id, 0, 0, Status.CHILLED, seconds));
+        }
+    }
+
+    /** Steam Burst: fire on a chilled body, or cold on a burning one, ends both. The burst itself is dealt out by the perks. */
+    void meet(Enemy e, int before, int status) {
+        boolean heated = (status & Status.BURNING) != 0 && (before & (Status.CHILLED | Status.FROZEN)) != 0 && e.effects.has(Status.BURNING);
+        boolean cooled = (status & Status.CHILLED) != 0 && (before & Status.BURNING) != 0 && e.effects.has(Status.CHILLED);
+        if (!heated && !cooled || ctx.stats().rank("up.steam_burst") == 0 || ctx.tick() < steamAt) {
+            return;
+        }
+        steamAt = ctx.tick() + STEAM_EVERY;
+        e.effects.end(Status.BURNING);
+        e.effects.end(Status.CHILLED);
+        e.effects.end(Status.FROZEN);
+        ctx.events().cue("vfx.steam_burst", e.body.centerX(), e.body.centerY());
+    }
+
+    @Override
+    public int pin(int target) {
+        Enemy e = enemy(target);
+        return e == null ? 0 : e.rivets++;
+    }
+
+    private int spawn(String type, int x, int footY, Coat coat) {
         EnemyDef def = EnemyTypes.ALL.get(type);
         if (type.equals(BOSS)) {
             Place around = new Place(Place.Type.BOSS_ARENA, "", 4, x, footY, 380, 200);
@@ -324,7 +412,7 @@ public final class Swarm implements Enemies {
         float power = TIER_DAMAGE[tier];
         int id = nextId++;
         Enemy e = switch (type) {
-            case "enm.skitterling" -> new Skitterling(this, id, def, health, power);
+            case "enm.skitterling" -> new Skitterling(this, id, def, health, power, coat);
             case "enm.borer" -> new Borer(this, id, def, health, power);
             case "enm.cindertick" -> new Cindertick(this, id, def, health, power);
             case "enm.gasbag" -> new Gasbag(this, id, def, health, power);

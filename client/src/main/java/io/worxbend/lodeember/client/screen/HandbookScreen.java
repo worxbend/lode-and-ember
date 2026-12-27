@@ -65,7 +65,15 @@ final class HandbookScreen extends UiScreen {
                 new Entry(Glyph.RIMEGLASS, "Rimeglass", "Shatters in fire. Blast it or drill it."),
                 new Entry(Glyph.EMBER, "Ember", "Too hot to touch. Pour water on it, then drill."))),
         CREATURES("Creatures", Stream.concat(Causes.CREATURES.stream().map(c -> new Entry(Glyph.SKULL, c.id(), c.title(), c.text())),
-                Stream.of(new Entry(Glyph.CACHE, "enm.glutton", "Glutton", "Harmless, and full of ore. It runs, stops for breath and digs "
+                Stream.of(new Entry(Glyph.OILED, "enm.skitterling@1", "Tarred skitterling", "In the second layer. Its tar burns twice as hot, and "
+                        + "dying in fire it throws flames: light the pack from afar, not in your own tunnel."),
+                        new Entry(Glyph.CHILLED, "enm.skitterling@2", "Rimed skitterling", "In the ice. Dying, it chills all around it, you too, and "
+                        + "freezes water. Shoot it early, or let it make you a bridge."),
+                        new Entry(Glyph.SKULL, "enm.skitterling@3", "Slagged skitterling", "At the bottom. Its crust stops most shots. Water, cold or a "
+                        + "blast breaks it for three seconds, and then everything hurts twice."),
+                        new Entry(Glyph.SKULL, "enm.skitterling@4", "Gassed and finned", "In changed layers. Gassed ones leave gas that one spark "
+                        + "lights. Finned ones swim as fast as they run."),
+                        new Entry(Glyph.CACHE, "enm.glutton", "Glutton", "Harmless, and full of ore. It runs, stops for breath and digs "
                         + "itself in. Every hit shakes some out. Burnt, it gives less ore and more glimmer."))).toList()),
         CONTRACTS("Contracts", List.of(
                 new Entry(Glyph.TARGET, "msn.haul", "Ore Quota", "Bring together a quota of one ore. What you banked counts, and so does what is in your bag."),

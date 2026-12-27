@@ -261,6 +261,7 @@ final class LevelUpScreen extends UiScreen {
         float ih = icon.getRegionHeight() * size / 16;
         c.image(icon, middle - iw / 2, row + (size - ih) / 2, iw, ih, 0xffffff, 1);
         gear(c, u, middle + size / 2 + 6, row + size - 14);
+        halves(c, u, middle, row + size / 2 - 8, size / 2 + 3);
         row += size + (roomy ? 9 : 6);
         c.textCentered(PixelFont.fit(u.name(), w - 6), middle, row, Palette.BONE[5], 1);
         row += roomy ? 11 : 10;
@@ -290,13 +291,48 @@ final class LevelUpScreen extends UiScreen {
                 row += step;
             }
         }
-        if (u.ranks() > 1 && u.ranks() < 10) {
+        boolean ranked = u.ranks() > 1 && u.ranks() < 10;
+        // The keycap and the marks of the ranks stand in the lowest line.
+        pairs(c, u, x, row, y + h - 16, w, step);
+        if (ranked) {
             float px = middle - u.ranks() * 4;
             for (int i = 0; i < u.ranks(); i++) {
                 c.fill(px + i * 8, y + h - 12, 6, 5, i < card.rank() ? frame : Palette.INK[0], 1);
             }
         }
         Rich.cap(c, Keys.NUM_0 + number, x + 4, y + h - 14);
+    }
+
+    /** What it makes together with another card, between the text of the card and its lowest line, as far as there is room. */
+    private void pairs(Canvas c, UpgradeDef u, float x, float top, float bottom, int w, int step) {
+        float row = top + 2;
+        for (String text : CardText.pairs(u, play.run().profile(), play.run().level(), id -> play.run().stats().rank(id) > 0)) {
+            List<String> lines = PixelFont.wrap(text, w - 8);
+            if (row + lines.size() * step > bottom + 3) {
+                return;
+            }
+            boolean ready = text.startsWith("You have");
+            c.fill(x + 8, row - 1, w - 16, 1, ready ? Palette.BRASS[4] : Palette.BONE[2], 0.8f);
+            row += 2;
+            for (String line : lines) {
+                c.textCentered(line, x + w / 2f, row, ready ? Palette.BRASS[6] : Palette.BONE[4], 1);
+                row += step;
+            }
+        }
+    }
+
+    /** A pair card shows its two halves at the sides, held by a chain. */
+    private void halves(Canvas c, UpgradeDef u, float middle, float y, float half) {
+        if (!u.pair()) {
+            return;
+        }
+        for (int side = -1; side <= 1; side += 2) {
+            float x = side < 0 ? middle - half - 24 : middle + half + 8;
+            c.fill(side < 0 ? x + 17 : x - 8, y + 7, 7, 2, Palette.BRASS[5], 1);
+            c.fill(x - 1, y - 1, 18, 18, Palette.INK[1], 1);
+            c.frame(x - 1, y - 1, 18, 18, Palette.BRASS[5]);
+            c.image(services.sprites().icon(u.needs().cards().get(side < 0 ? 0 : 1)), x, y, 16, 16, 0xffffff, 1);
+        }
     }
 
     /** The weapon or tool in hand that a card works with. */

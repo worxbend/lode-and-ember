@@ -209,7 +209,7 @@ Frames at 60 Hz ticks. "Parts" means a pose made by offsetting body parts, not a
 |---|---|---|
 | Prospector | 14 x 18 | idle 2x30 parts, run 6x5, jump 1, fall 1, fly 2x4 (legs trail), land 2x4, drill 2x2 shake, hurt 1x8, crank 4x8, teleport 6x4 dissolve, die 6x6 then helmet rolls as an object |
 | Scarf | 5 linked points, 3 to 1 px wide | simulated: lags velocity, lifts with the jet |
-| `enm.skitterling` | 11 x 7 | run 4x3, hop 1, chew 2x5, die: bursts into 6 to 10 ichor cells |
+| `enm.skitterling` | 11 x 7 | run 4x3, hop 1, chew 2x5, die: bursts into 6 to 10 ichor cells. Coats `@1` to `@6`: black with a sand rim, white-blue spikes, dark crust with orange cracks, moss with spots, water blue with a fin, glowing flesh of a broken crust; the pink eyes stay |
 | `enm.cindertick` | 10 x 8 | run 4x3, fuse 2x4 swelling 1 px, dud 1 (grey) |
 | `enm.gasbag` | 15 x 15 | drift 4x10, leak 2x6, lit 2x3 |
 | `enm.borer` | 15 x 10 | crawl 4x5, drill 3x2, telegraph = cells shake, lunge 1 |
@@ -498,6 +498,8 @@ No information is carried by colour alone. Even with flash reduction off, no ful
 
 | Id | Recipe |
 |---|---|
+| `sfx.coat_tar` / `_rime` / `_crack` / `_gas` | squelch at 0.62 LP900 / shatter at 1.25 + N HP3500 / clank at 0.7 + chip at 0.6 / N BP(1300,2) e(.02,.38). Each has a caption the first time |
+| `sfx.steam_burst`, `sfx.quarry` | N HP(1400>3600/.4) + sine 95 / collapse at 1.7 + chip at 0.5 |
 | `sfx.skitter_run` / `_bite` / `_die` | 6 clicks N BP(3000,8) e(.0005,.008) / N BP(1200,3) e(.001,.04) / N LP(1800>300/.1) squelch |
 | `sfx.borer_rumble` / `_lunge` | N LP(140) x1.5 with 17 Hz gate, .7 s telegraph / O(saw 70>210/.15) LP(1200) |
 | `sfx.tick_fuse` | O(square 700>1500/.5) gated at 12>30 Hz |

@@ -84,6 +84,74 @@ class CardsTest {
     }
 
     @Test
+    void twoHalvesBringTheirPairInTheNextHandOnce() {
+        Profile p = with(Map.of(), "wpn.rivet_gun", "wpn.mortar", "tool.satchel");
+        List<UpgradeDef> pairs = Upgrades.ALL.all().stream().filter(UpgradeDef::pair).toList();
+        assertEquals(5, pairs.size());
+        for (UpgradeDef pair : pairs) {
+            assertEquals(UpgradeDef.Rarity.EPIC, pair.rarity());
+            try (Expedition run = RunRules.arena(p)) {
+                run.sheet().addRank(pair.needs().cards().getFirst());
+                run.levels().freeChoice();
+                for (int i = 0; i < 100; i++) {
+                    assertTrue(run.offer().stream().noneMatch(c -> c.upgradeId().equals(pair.id())), "one half is not enough");
+                    run.levels().dealAgain();
+                }
+                run.command(new Command.SkipCards());
+                run.sheet().addRank(pair.needs().cards().getLast());
+                int before = run.levels().hiddenState();
+                run.levels().freeChoice();
+                assertEquals(pair.id(), run.offer().getLast().upgradeId());
+                assertEquals(3, run.offer().stream().map(Card::upgradeId).distinct().count());
+                run.command(new Command.SkipCards());
+                assertTrue(before != run.levels().hiddenState(), "that it has been shown is remembered and hashed");
+                int again = 0;
+                run.levels().freeChoice();
+                for (int i = 0; i < 300; i++) {
+                    again += run.offer().stream().anyMatch(c -> c.upgradeId().equals(pair.id())) ? 1 : 0;
+                    run.levels().dealAgain();
+                }
+                assertTrue(again > 0 && again < 150, "later it is one card among others: " + again);
+            }
+        }
+    }
+
+    @Test
+    void theMissingHalfComesMoreOften() {
+        int[] seen = new int[2];
+        for (int owned = 0; owned < 2; owned++) {
+            try (Expedition run = RunRules.arena(with(Map.of(), "wpn.rivet_gun"))) {
+                if (owned == 1) {
+                    run.sheet().addRank("up.exhaust_burn");
+                }
+                run.levels().freeChoice();
+                for (int i = 0; i < 2000; i++) {
+                    seen[owned] += run.offer().stream().anyMatch(c -> c.upgradeId().equals("up.fireproof")) ? 1 : 0;
+                    run.levels().dealAgain();
+                }
+            }
+        }
+        assertTrue(seen[1] > 1.5f * seen[0], seen[0] + " and " + seen[1]);
+    }
+
+    @Test
+    void onlyPairsThatCanStillComeAboutAreNamed() {
+        Profile streams = with(Map.of(), "wpn.flamer", "wpn.cryo_lance");
+        Profile guns = with(Map.of(), "wpn.rivet_gun");
+        assertEquals(List.of(), names("up.conductor", streams), "no gun that could chill");
+        assertEquals(List.of("up.live_water"), names("up.conductor", guns));
+        assertEquals(List.of("up.steam_burst", "up.live_water"), names("up.cold_snap", guns));
+        assertEquals(List.of("up.live_water"), names("up.conductor", streams, "up.cold_snap"), "the other half is in the hand already");
+        assertEquals(List.of("up.steam_burst"), names("up.cold_snap", guns, "up.conductor", "up.live_water"), "one that is owned needs no word");
+        assertEquals(List.of(), names("up.demolitionist", guns));
+        assertEquals(List.of(), names("up.hot_loads", guns));
+    }
+
+    private static List<String> names(String half, Profile p, String... owned) {
+        return Upgrades.pairsOf(half, p, 1, Set.of(owned)::contains).stream().map(UpgradeDef::id).toList();
+    }
+
+    @Test
     void aRerollShowsThreeOthers() {
         List<List<Card>> hands = hands(TYPICAL.getFirst(), 300);
         for (int i = 1; i < hands.size(); i++) {

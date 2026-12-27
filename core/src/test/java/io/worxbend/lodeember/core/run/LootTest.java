@@ -208,7 +208,7 @@ class LootTest {
     void cardsNeverGoBeyondTheirRanksAndTheFillerClosesTheGap() {
         try (Expedition run = RunRules.arena(Profile.fresh(1))) {
             int ranks = Upgrades.ALL.all().stream().filter(u -> !u.id().equals(Upgrades.FILLER)
-                    && u.needs().met(run.profile(), run.level())).mapToInt(UpgradeDef::ranks).sum();
+                    && u.needs().met(run.profile(), run.level(), c -> Upgrades.ALL.get(c).needs().met(run.profile(), run.level()))).mapToInt(UpgradeDef::ranks).sum();
             for (int i = 0; i < ranks; i++) {
                 run.levels().freeChoice();
                 Set<String> ids = new HashSet<>();
@@ -216,8 +216,12 @@ class LootTest {
                     assertTrue(c.rank() <= Upgrades.ALL.get(c.upgradeId()).ranks());
                     assertTrue(ids.add(c.upgradeId()) || c.upgradeId().equals(Upgrades.FILLER));
                 }
-                assertFalse(run.offer().getFirst().upgradeId().equals(Upgrades.FILLER));
-                run.command(new Command.PickCard(0));
+                // A pair card has the last place, also when nothing else is left.
+                int real = 0;
+                while (run.offer().get(real).upgradeId().equals(Upgrades.FILLER)) {
+                    real++;
+                }
+                run.command(new Command.PickCard(real));
             }
             run.levels().freeChoice();
             assertEquals(Set.of(Upgrades.FILLER), run.offer().stream().map(Card::upgradeId).collect(Collectors.toSet()));

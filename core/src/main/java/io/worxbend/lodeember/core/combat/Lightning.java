@@ -77,7 +77,7 @@ public final class Lightning {
             float toX = next.body().centerX();
             float toY = next.body().centerY();
             bolt(fromX, fromY, toX, toY);
-            amount *= wetKeeps && (next.status() & Status.WET) != 0 ? 1 : fade;
+            amount *= wetKeeps && carries(ctx, next.status()) ? 1 : fade;
             ctx.targets().damage(next.id(), Damage.of(amount, Damage.Kind.ARC, source));
             fromX = toX;
             fromY = toY;
@@ -111,6 +111,12 @@ public final class Lightning {
             ctx.targets().damage(TargetGroup.PLAYER, Damage.of(damage, Damage.Kind.ARC, source));
         }
         return n;
+    }
+
+    /** Does a body with this status carry a current well? The wet do, and with Live Water the chilled too. */
+    public static boolean carries(RunContext ctx, int status) {
+        return (status & Status.WET) != 0
+                || (status & (Status.CHILLED | Status.FROZEN)) != 0 && ctx.stats().rank("up.live_water") > 0;
     }
 
     public static Set<Integer> nobody() {

@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
@@ -36,6 +37,10 @@ final class LevelSystem {
     private final Deque<Boolean> free = new ArrayDeque<>();
     /** One reroll more for those the guild knows well. */
     private final int thanks;
+    /** How much likelier the other half of a pair is than another card of its rarity. */
+    private static final int HALF_WEIGHT = 3;
+    /** Pair cards that have had their certain place in a hand. */
+    private final Set<String> paired = new TreeSet<>();
     private int rerollsUsed;
     private List<Card> offer = List.of();
     /** Ticks until the next hand may open, see {@link #SIEGE_BREAK}. */
@@ -115,15 +120,34 @@ final class LevelSystem {
         List<Card> hand = new ArrayList<>();
         // The loadout can change during a run, so it is looked up for every hand.
         List<UpgradeDef> left = Upgrades.ALL.all().stream().filter(u -> !u.id().equals(Upgrades.FILLER)
-                && run.stats().rank(u.id()) < u.ranks() && u.needs().met(run.profile(), level)).toList();
+                && run.stats().rank(u.id()) < u.ranks() && u.needs().met(run.profile(), level, this::owned)).toList();
+        // Two halves owned: the next hand has their pair for certain, once. After that it is a card like others.
+        UpgradeDef pair = left.stream().filter(u -> u.pair() && !paired.contains(u.id())).findFirst().orElse(null);
         left = narrowed(left, u -> u.rarity().compareTo(choices.getFirst()) >= 0);
         left = new ArrayList<>(narrowed(left, u -> !not.contains(u.id())));
-        while (hand.size() < CARDS) {
+        if (pair != null) {
+            paired.add(pair.id());
+            left.remove(pair);
+        }
+        while (hand.size() < (pair == null ? CARDS : CARDS - 1)) {
             UpgradeDef next = left.isEmpty() ? Upgrades.ALL.get(Upgrades.FILLER) : draw(left);
             left.remove(next);
             hand.add(new Card(next.id(), run.stats().rank(next.id()) + 1));
         }
+        if (pair != null) {
+            hand.add(new Card(pair.id(), 1));
+        }
         return List.copyOf(hand);
+    }
+
+    private boolean owned(String card) {
+        return run.stats().rank(card) > 0;
+    }
+
+    /** Within its rarity, the half that is missing to a pair comes more often. */
+    private int weight(UpgradeDef u) {
+        boolean half = !owned(u.id()) && Upgrades.pairsOf(u.id(), run.profile(), level, this::owned).stream().anyMatch(p -> owned(p.partner(u.id())));
+        return half ? HALF_WEIGHT : 1;
     }
 
     private static List<UpgradeDef> narrowed(List<UpgradeDef> from, Predicate<UpgradeDef> wanted) {
@@ -143,7 +167,12 @@ final class LevelSystem {
                 at -= r.weight;
                 if (at < 0) {
                     List<UpgradeDef> same = left.stream().filter(u -> u.rarity() == r).toList();
-                    return same.get(rng.below(same.size()));
+                    int card = rng.below(same.stream().mapToInt(this::weight).sum());
+                    int n = 0;
+                    while (card >= weight(same.get(n))) {
+                        card -= weight(same.get(n++));
+                    }
+                    return same.get(n);
                 }
             }
         }
@@ -212,7 +241,7 @@ final class LevelSystem {
 
     /** Choices still waiting and how good each must be; the open hand is hashed by its cards. */
     int hiddenState() {
-        int h = rerollsUsed * 31 + rest;
+        int h = (rerollsUsed * 31 + rest) * 31 + String.join(",", paired).hashCode();
         for (UpgradeDef.Rarity least : choices) {
             h = h * 31 + least.ordinal() + 1;
         }

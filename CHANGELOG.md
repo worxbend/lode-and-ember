@@ -5,6 +5,15 @@ next version, and the release page on GitHub shows it.
 
 ## Unreleased
 
+- Each deeper layer dresses some of its skitterlings: tarred ones spill oil or throw fire, rimed ones burst into cold and
+  freeze water, slagged ones shrug off shots until water, cold or a blast cracks their crust. Changed layers have coats of
+  their own. The handbook explains them.
+- Five pair cards. Own both halves and the next hand has their pair: Steam Burst, Live Water, Quarryman, Scorched Soles and
+  Deep Charge. A card says what it belongs with.
+- The Cinder Sprayer does less damage and spares those behind the first three, though all still catch fire.
+- Rivets add up: a body that carries five takes half as much again from every further one.
+- The task to mine coal no longer follows you into the deep ice.
+
 ## 0.1.0 (2026-12-26)
 
 The first release of Lode & Ember, a pixel-art mining game for Linux on amd64 and arm64.

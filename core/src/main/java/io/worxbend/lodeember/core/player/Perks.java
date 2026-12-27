@@ -16,6 +16,7 @@ import io.worxbend.lodeember.core.phys.Body;
 import io.worxbend.lodeember.core.util.Rng;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 /** Level-ups that act on their own when something dies or flies: conductor, exhaust burn, and two overclocks. */
 final class Perks {
@@ -34,6 +35,12 @@ final class Perks {
     static final float EXHAUST_DAMAGE = 40;
     static final int EXHAUST_LENGTH = 24;
     private static final float EXHAUST_EVERY = 0.1f;
+    static final float STEAM_DAMAGE = 18;
+    static final float STEAM_RADIUS = 24;
+    private static final int STEAM_CELLS = 20;
+    static final float POOL_DAMAGE = 15;
+    private static final int POOL_DEPTH = 10;
+    private static final float POOL_EVERY = 0.5f;
 
     /** What one kill may still set off, shared by everything that dies of it. */
     private static final class Chain {
@@ -53,6 +60,9 @@ final class Perks {
     /** The death whose effect is being dealt out right now, or null: whatever dies meanwhile belongs to its chain. */
     private Death cause;
     private float exhaustWait;
+    /** Where steam bursts next tick, x and y in turn, for the same reason. */
+    private List<Float> steam = new ArrayList<>();
+    private float poolWait;
 
     Perks(RunContext ctx, Body body, Lightning lightning) {
         this.ctx = ctx;
@@ -60,9 +70,16 @@ final class Perks {
         this.lightning = lightning;
         rng = ctx.rng("perks");
         ctx.events().on(GameEvent.EnemyKilled.class, k -> {
+            // Live Water needs the conductor, so it is in this list too.
             if (has("up.conductor") || has("up.oc_flamer") || has("up.oc_cryo")) {
                 deaths.add(new Death(k.x(), k.y(), statusOf(k), cause == null ? new Chain() : cause.chain,
                         cause == null ? 0 : cause.step + 1));
+            }
+        });
+        ctx.events().on(GameEvent.Cue.class, c -> {
+            if (c.id().equals("vfx.steam_burst")) {
+                steam.add(c.x());
+                steam.add(c.y());
             }
         });
     }
@@ -82,12 +99,21 @@ final class Perks {
     }
 
     void tick(boolean thrusting, float dt) {
+        poolWait = Math.max(0, poolWait - dt);
+        List<Float> hot = steam;
+        steam = new ArrayList<>();
+        for (int i = 0; i < hot.size(); i += 2) {
+            scald(hot.get(i), hot.get(i + 1));
+        }
         List<Death> due = deaths;
         deaths = new ArrayList<>();
         for (Death d : due) {
             cause = d;
             if (has("up.conductor")) {
                 conduct(d);
+            }
+            if (d.step == 0 && poolWait == 0 && has("up.live_water")) {
+                electrify(d);
             }
             if (has("up.oc_cryo") && (d.status & Status.FROZEN) != 0) {
                 shatter(d);
@@ -114,9 +140,46 @@ final class Perks {
                 return;
             }
             lightning.bolt(d.x, d.y, e.body().centerX(), e.body().centerY());
-            boolean full = d.step == 0 || (e.status() & Status.WET) != 0;
+            boolean full = d.step == 0 || Lightning.carries(ctx, e.status());
             ctx.targets().damage(e.id(), Damage.of(full ? CONDUCTOR_DAMAGE : CONDUCTOR_DAMAGE / 2, Damage.Kind.ARC, TargetGroup.PLAYER));
         }
+    }
+
+    /** Fire and cold have met on a body: it and all around it are scalded. The steam itself drifts off. */
+    private void scald(float x, float y) {
+        ctx.events().cue("sfx.steam_burst", x, y);
+        for (EnemyView e : Foes.near(ctx, x, y, STEAM_RADIUS)) {
+            if (Foes.sees(ctx, x, y, e.body())) {
+                ctx.targets().damage(e.id(), Damage.of(STEAM_DAMAGE, Damage.Kind.FIRE, TargetGroup.PLAYER));
+            }
+        }
+        for (int i = 0; i < STEAM_CELLS; i++) {
+            int sx = (int) Math.floor(x) + i % 5 - 2;
+            int sy = (int) Math.floor(y) + i / 5 - 2;
+            if (ctx.world().get(sx, sy) == 0) {
+                ctx.world().put(sx, sy, Mat.STEAM);
+            }
+        }
+    }
+
+    /** What dies over water puts it under current. The player is spared: it is their card. */
+    private void electrify(Death d) {
+        int x = (int) Math.floor(d.x);
+        int y = (int) Math.floor(d.y);
+        for (int deep = 0; deep <= POOL_DEPTH; deep++) {
+            if (ctx.world().mat(x, y + deep) == Mat.WATER) {
+                Set<Integer> struck = Lightning.nobody();
+                struck.add(TargetGroup.PLAYER);
+                lightning.electrify(x, y + deep, POOL_DAMAGE, TargetGroup.PLAYER, struck);
+                ctx.events().cue("sfx.arc_zap", d.x, d.y);
+                poolWait = POOL_EVERY;
+                return;
+            }
+        }
+    }
+
+    int hiddenState() {
+        return (Float.floatToIntBits(poolWait) * 31 + steam.hashCode()) * 31 + deaths.size();
     }
 
     /** A frozen body flies apart. Those it kills frozen follow a tick later, as long as the chain lasts. */

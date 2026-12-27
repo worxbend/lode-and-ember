@@ -46,6 +46,9 @@ public final class RenderScenarios {
         gallery(all);
         for (int tier = 1; tier <= 4; tier++) {
             foes(all, tier);
+            if (tier > 1) {
+                coats(all, tier);
+            }
         }
         swarm(all);
         boss(all);
@@ -254,6 +257,25 @@ public final class RenderScenarios {
                 String kind = kinds[i % 8];
                 boolean flies = kind.equals("enm.gasbag") || kind.equals("enm.spitter");
                 s.enemy(kind, flies ? "drift" : i % 8 > 5 ? "walk" : "run", 0, x + 255 + i / 4 * 46, y + 92 + i % 4 * 30, true, 0, -1, 0);
+            }
+        }));
+    }
+
+    /** The coats of skitterlings before the rock of the layer they belong to, the plain one first: for measuring contrast. */
+    private static void coats(Registry<Scenario> all, int tier) {
+        int[] rock = {Mat.LOAM, Mat.SANDSTONE, Mat.ICE, Mat.BASALT};
+        int[][] looks = {{0}, {0, 1, 4}, {0, 2, 5}, {0, 3, 6}};
+        all.add(Scenario.named("coats_tier" + tier, "Coated skitterlings against the rock of layer " + tier).withWorld(new Cavern(tier)).withSetup(run -> {
+            int x = Cavern.X;
+            int y = new Cavern(tier).y();
+            for (int cy = y + 60; cy < y + 200; cy++) {
+                for (int cx = x + 235; cx < x + 440; cx++) {
+                    run.world().put(cx, cy, rock[tier - 1]);
+                }
+            }
+            Staged s = hover(run, Staged.begin(run), x + 215, y + 122, x + 340, y + 128);
+            for (int i = 0; i < 15; i++) {
+                s.enemy("enm.skitterling", "run", looks[tier - 1][i % 3], x + 250 + i / 3 * 30, y + 100 + i % 3 * 24, i % 2 == 0, 0, -1, 0);
             }
         }));
     }

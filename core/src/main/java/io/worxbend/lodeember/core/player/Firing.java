@@ -38,6 +38,9 @@ final class Firing {
     private static final float SHELL_WEIGHT = 0.6f;
     private static final float GRAVITY = 520;
     private static final int FREEZE_RADIUS = 5;
+    /** So many of the nearest take the whole stream, the others this share of it. */
+    private static final int FLAME_FULL = 3;
+    private static final float FLAME_REST = 0.4f;
     private static final int CHAIN_JUMPS = 3;
     private static final float CHAIN_RADIUS = 70;
     private static final float CHAIN_FADE = 0.7f;
@@ -206,8 +209,11 @@ final class Firing {
 
     private void flame(WeaponDef gun, Aim aim) {
         float reach = reachOf(aim, gun.reach());
+        int hit = 0;
         for (EnemyView e : Foes.cone(ctx, aim.x(), aim.y(), aim.dx(), aim.dy(), reach, 3, 0.18f)) {
-            ctx.targets().damage(e.id(), new Damage(damage, Damage.Kind.FIRE, TargetGroup.PLAYER, 0, 0, Status.BURNING, 0));
+            // The first in the stream shield those behind them. Everybody catches fire.
+            float share = hit++ < FLAME_FULL ? 1 : FLAME_REST;
+            ctx.targets().damage(e.id(), new Damage(damage * share, Damage.Kind.FIRE, TargetGroup.PLAYER, 0, 0, Status.BURNING, 0));
         }
         if (reach > MUZZLE + 2) {
             for (int i = 0; i < 4; i++) {

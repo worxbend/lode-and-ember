@@ -98,6 +98,62 @@ final class SpriteTables {
             n.h.h..h.h.
             .h..h..h..h
             """);
+        // Its coats: tarred, rimed, slagged, gassed, finned, and slagged with a broken crust.
+        GRIDS.put("enm.skitterling@1", """
+            ...ddddd...
+            .ddKKKKKdd.
+            dKKKqKKKKKd
+            VVKKKKqKKKd
+            hrdKrrdKrd.
+            n.h.h..h.h.
+            .h..h..h..h
+            """);
+        GRIDS.put("enm.skitterling@2", """
+            ..i..N..i..
+            .iiNiiiiNi.
+            iNiiiiNiiii
+            VViiiiiiiNi
+            hrrrrrrrrh.
+            n.h.h..h.h.
+            .h..h..h..h
+            """);
+        GRIDS.put("enm.skitterling@3", """
+            ...aaaaa...
+            .aaEaaaaEa.
+            aaaaEaaEaaa
+            VVaaaEEaaaa
+            aaaaaaaaaa.
+            n.h.h..h.h.
+            .h..h..h..h
+            """);
+        GRIDS.put("enm.skitterling@4", """
+            ...m.mmm...
+            .mdmmmmdmm.
+            mmmmdmmmmdm
+            VVmmmmmdmmm
+            hrrrrrrrrh.
+            n.h.h..h.h.
+            .h..h..h..h
+            """);
+        GRIDS.put("enm.skitterling@5", """
+            ......ww...
+            ...wwCwww..
+            .wwwwwwwwww
+            wwKwwKwwwww
+            VVwwwwwwwwC
+            hrrrrrrrrh.
+            n.h.h..h.h.
+            .h..h..h..h
+            """);
+        GRIDS.put("enm.skitterling@6", """
+            ...oEoEo...
+            .oYorroYoo.
+            orroYYorroo
+            VVroooorroo
+            aroraororra
+            n.h.h..h.h.
+            .h..h..h..h
+            """);
         GRIDS.put("enm.cindertick", """
             ....aaaa..
             ..aaEYaaa.

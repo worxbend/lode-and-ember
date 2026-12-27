@@ -3,10 +3,14 @@ package io.worxbend.lodeember.client.screen;
 import io.worxbend.lodeember.core.api.Bonus;
 import io.worxbend.lodeember.core.api.Stat;
 import io.worxbend.lodeember.core.api.Stats;
+import io.worxbend.lodeember.core.meta.Profile;
 import io.worxbend.lodeember.core.meta.UpgradeDef;
+import io.worxbend.lodeember.core.meta.Upgrades;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 /** What a card says: the numbers now and after taking it, or its rule. */
@@ -59,9 +63,18 @@ final class CardText {
         };
     }
 
-    /** Do two cards build on each other: the same one, the same number, or the same gear? */
+    /** Under a half: what it belongs with and what they make. Pairs that lack only this card come first. */
+    static List<String> pairs(UpgradeDef card, Profile profile, int level, Predicate<String> owned) {
+        return Upgrades.pairsOf(card.id(), profile, level, owned).stream()
+                .sorted(Comparator.comparing(p -> !owned.test(p.partner(card.id()))))
+                .map(p -> (owned.test(p.partner(card.id())) ? "You have " : "With ") + Upgrades.ALL.get(p.partner(card.id())).name() + ": " + p.name())
+                .toList();
+    }
+
+    /** Do two cards build on each other: the same one, the same number, the same gear, or a pair and its halves? */
     static boolean related(UpgradeDef a, UpgradeDef b) {
-        return a.id().equals(b.id()) || a.gear() != null && a.gear().equals(b.gear())
+        return a.id().equals(b.id()) || a.needs().cards().contains(b.id()) || b.needs().cards().contains(a.id())
+                || Upgrades.ALL.all().stream().anyMatch(p -> b.id().equals(p.partner(a.id()))) || a.gear() != null && a.gear().equals(b.gear())
                 || a.bonuses().stream().map(Bonus::stat).collect(Collectors.toSet()).stream()
                 .anyMatch(s -> b.bonuses().stream().anyMatch(o -> o.stat() == s));
     }

@@ -10,6 +10,7 @@ import io.worxbend.lodeember.core.api.TargetGroup;
 import io.worxbend.lodeember.core.cell.Cell;
 import io.worxbend.lodeember.core.cell.Mat;
 import io.worxbend.lodeember.core.cell.Materials;
+import io.worxbend.lodeember.core.combat.Lightning;
 import io.worxbend.lodeember.core.combat.StatusSet;
 import io.worxbend.lodeember.core.phys.Body;
 import io.worxbend.lodeember.core.phys.Terrain;
@@ -51,6 +52,8 @@ abstract class Enemy implements EnemyView {
     /** Set in {@link #think} while it does something useful on the spot. */
     boolean busy;
     float bite;
+    /** Rivets that stick in it. */
+    int rivets;
 
     private final Jaws jaws;
     private final float[] point = new float[2];
@@ -280,9 +283,12 @@ abstract class Enemy implements EnemyView {
         if (gone || dying()) {
             return;
         }
+        // Fire ends a chill, so what was there before has to be known.
+        int before = effects.bits();
         effects.apply(d.status() & ~immune(), d.statusSeconds());
+        swarm.meet(this, before, d.status());
         float amount = d.amount() * toll(d.kind(), d.source()) * (effects.has(Status.FROZEN) ? 1.5f : 1)
-                * (d.kind() == Damage.Kind.ARC && effects.has(Status.WET) ? 1.5f : 1);
+                * (d.kind() == Damage.Kind.ARC && Lightning.carries(ctx, effects.bits()) ? 1.5f : 1);
         health -= amount;
         if (amount > 0) {
             ctx.events().emit(new GameEvent.EnemyHurt(id, amount, body.centerX(), body.centerY()));
@@ -747,6 +753,11 @@ abstract class Enemy implements EnemyView {
     @Override
     public final String anim() {
         return anim;
+    }
+
+    @Override
+    public final int rivets() {
+        return rivets;
     }
 
     @Override

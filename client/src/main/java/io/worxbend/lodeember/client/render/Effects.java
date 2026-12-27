@@ -262,6 +262,10 @@ final class Effects {
                 burst(FROST, c.x(), c.y(), 30, 130, 28);
                 rings.add(new Ring(c.x(), c.y(), 24, Palette.ICE, now, 10));
             }
+            case "vfx.steam_burst" -> {
+                burst(STEAM, c.x(), c.y(), 22, 110, 34);
+                rings.add(new Ring(c.x(), c.y(), 24, Palette.BONE, now, 10));
+            }
             case "vfx.frost" -> burst(FROST, c.x(), c.y(), 16, 80, 26);
             case "vfx.chain" -> {
                 rings.add(new Ring(c.x(), c.y(), 22, Palette.BRASS, now, 12));

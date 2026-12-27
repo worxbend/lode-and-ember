@@ -11,6 +11,7 @@ import io.worxbend.lodeember.core.api.Stat;
 import io.worxbend.lodeember.core.meta.UpgradeDef.Needs;
 import io.worxbend.lodeember.core.util.Registry;
 import java.util.List;
+import java.util.function.Predicate;
 
 /** The table of game-design.md section 13. */
 public final class Upgrades {
@@ -61,6 +62,11 @@ public final class Upgrades {
         overclock("up.oc_flamer", "Slow Burn", "What dies burning spills burning oil", "wpn.flamer");
         overclock("up.oc_cryo", "Shatter", "What dies frozen bursts: 40 cold damage nearby", "wpn.cryo_lance");
         overclock("up.oc_arc", "Conductive", "Jumps to 6, at full strength between the wet", "wpn.arc_coil");
+        pair("up.steam_burst", "Steam Burst", "Fire on the chilled or cold on the burning ends both: 18 damage nearby", "up.combustor", "up.cold_snap");
+        pair("up.live_water", "Live Water", "The chilled conduct like the wet. A kill over water electrifies it", "up.conductor", "up.cold_snap");
+        pair("up.quarryman", "Quarryman", "When the rock shield breaks, it flies off as 12 stones", "up.wide_bore", "up.rock_shield");
+        pair("up.scorched_soles", "Scorched Soles", "Flames you stand in do not hurt. They refuel the jetpack", "up.exhaust_burn", "up.fireproof");
+        pair("up.deep_charge", "Deep Charge", "Every 20 ore blasted free give back a charge or a mortar shell", "up.demolitionist", "up.clean_break");
         card(FILLER, "Field Ration", "Heals 30 and gives 10 iron", COMMON, 99);
     }
 
@@ -69,6 +75,20 @@ public final class Upgrades {
     /** Changes what one weapon does. Not among the first cards, so that it is the turn of a run and not its start. */
     private static void overclock(String id, String name, String about, String weapon) {
         card(id, name, about, EPIC, 1, Needs.anyOf(weapon).fromLevel(3));
+    }
+
+    /** What two cards make together. */
+    private static void pair(String id, String name, String about, String half, String other) {
+        card(id, name, about, EPIC, 1, Needs.both(half, other));
+    }
+
+    /**
+     * The pair cards that a card is half of and that can still come about in this run: the other half is owned, or may
+     * be dealt with the present gear.
+     */
+    public static List<UpgradeDef> pairsOf(String half, Profile profile, int level, Predicate<String> owned) {
+        return ALL.all().stream().filter(p -> p.partner(half) != null && !owned.test(p.id())
+                && (owned.test(p.partner(half)) || ALL.get(p.partner(half)).needs().met(profile, level, owned))).toList();
     }
 
     private static void card(String id, String name, String about, UpgradeDef.Rarity rarity, int ranks, Bonus... bonuses) {

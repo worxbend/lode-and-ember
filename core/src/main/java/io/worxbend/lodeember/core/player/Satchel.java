@@ -42,6 +42,15 @@ final class Satchel {
         }
     }
 
+    /** False if none is missing. */
+    boolean giveBack() {
+        if (charges == CHARGES) {
+            return false;
+        }
+        charges++;
+        return true;
+    }
+
     void press(Aim aim) {
         if (ctx.projectiles().detonate(TargetGroup.PLAYER) > 0) {
             ctx.events().cue("sfx.satchel_beep", aim.x(), aim.y());

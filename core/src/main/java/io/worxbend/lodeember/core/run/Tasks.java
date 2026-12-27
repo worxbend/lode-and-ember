@@ -23,6 +23,9 @@ final class Tasks {
     private static final int FIGHT = 200;
     /** Below this layer there is hardly any coal. */
     private static final int COAL = 2;
+    /** From tier 3 on none is drawn so close above the end of the coal, and one without a piece ends after so long below it. */
+    private static final int COAL_LEFT = 300;
+    private static final int COAL_PATIENCE = 45 * 60;
     /** Ticks between looks at whether a task still makes sense. */
     private static final int LOOK = 60;
 
@@ -34,6 +37,8 @@ final class Tasks {
         /** Where the player stood when it came. */
         float from;
         boolean finished;
+        /** Ticks spent below the coal with a coal task. */
+        int deep;
     }
 
     private final Expedition run;
@@ -105,6 +110,10 @@ final class Tasks {
         if (depth != null) {
             depth.done = Math.max(depth.done, Math.round(run.player().body().footY() - depth.from));
         }
+        Slot coal = slot("task.coal");
+        if (coal != null && layer(0) > COAL) {
+            coal.deep++;
+        }
         for (Slot s : slots) {
             tick(s);
         }
@@ -128,7 +137,7 @@ final class Tasks {
             Body b = run.player().body();
             run.loot().drop(LootSystem.GLIMMER, TaskTypes.pay(run.spec().tier()), b.centerX(), b.footY() - 4);
             run.events().cue("sfx.task_done", b.centerX(), b.centerY());
-        } else if (look && !fits(s.type, 2)) {
+        } else if (look && (!fits(s.type, 2) || s.deep > COAL_PATIENCE && s.done == 0)) {
             s.type = null;
             s.wait = WAIT;
             // It could not be finished, so it does not count as one of the run's few.
@@ -143,6 +152,7 @@ final class Tasks {
         }
         s.type = some.get(rng.below(some.size()));
         s.done = 0;
+        s.deep = 0;
         s.finished = false;
         s.from = run.player().body().footY();
         last = s.type.id();
@@ -164,11 +174,18 @@ final class Tasks {
             }
             // One layer deeper it may still be on the way home; below that it would only block the place of another.
             // The boilers need every piece of it: one goal for the same coal is enough.
-            case "task.coal" -> !run.spec().contractId().equals("msn.boilers") && run.layout().tierAt((int) b.centerX(), (int) b.footY()) <= COAL + reach - 1;
+            case "task.coal" -> !run.spec().contractId().equals("msn.boilers") && layer(0) <= COAL + reach - 1
+                    && (reach > 1 || run.spec().tier() <= COAL || layer(COAL_LEFT) <= COAL);
             case "task.blast" -> "tool.satchel".equals(run.player().utility()) || carries("wpn.mortar");
             case "task.cache" -> cache(b, CACHE * reach);
             default -> true;
         };
+    }
+
+    /** The layer so many px below the feet. */
+    private int layer(int below) {
+        Body b = run.player().body();
+        return run.layout().tierAt((int) b.centerX(), (int) b.footY() + below);
     }
 
     private boolean carries(String weapon) {
@@ -224,7 +241,7 @@ final class Tasks {
         int h = (drawn * 31 + finished) * 31 + (open ? 1 : 0);
         for (Slot s : slots) {
             h = ((h * 31 + (s.type == null ? 0 : s.type.id().hashCode())) * 31 + s.done) * 31 + s.wait;
-            h = (h * 31 + Float.floatToIntBits(s.from)) * 31 + (s.finished ? 1 : 0);
+            h = (h * 31 + Float.floatToIntBits(s.from)) * 31 + (s.finished ? 1 : 0) + s.deep * 2;
         }
         return h * 31 + (last == null ? 0 : last.hashCode());
     }

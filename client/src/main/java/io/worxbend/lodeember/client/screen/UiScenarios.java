@@ -99,6 +99,8 @@ public final class UiScenarios {
         SCREENS.put("ui-build", "Build mode");
         SCREENS.put("ui-levelup", "Three cards");
         SCREENS.put("ui-levelup-guns", "Three cards, two of them for the gun in hand");
+        SCREENS.put("ui-levelup-pairs", "Halves whose partner is owned, and a pair card");
+        SCREENS.put("ui-levelup-halves", "Halves that belong with two others, or with none owned");
         SCREENS.put("ui-levelup-overclocks", "Cards that change a weapon");
         SCREENS.put("ui-contracts-changed", "The board with contracts in changed layers");
         SCREENS.put("ui-contracts-last", "The board with the queen on it");
@@ -505,6 +507,10 @@ public final class UiScenarios {
             case "ui-levelup-overclocks" -> s.with("offer", List.of(new Card("up.oc_rivet", 1), new Card("up.oc_scatter", 1), new Card("up.combustor", 2)))
                     .with("stats", new Ranks(real.stats(), Map.of("up.oc_mortar", 1, "up.oc_flamer", 1, "up.oc_cryo", 1, "up.oc_arc", 1, "up.oc_rivet", 1,
                             "up.combustor", 1)));
+            case "ui-levelup-pairs" -> s.with("offer", List.of(new Card("up.combustor", 1), new Card("up.wide_bore", 1), new Card("up.live_water", 1)))
+                    .with("stats", new Ranks(real.stats(), Map.of("up.cold_snap", 1, "up.conductor", 1, "up.hot_loads", 1)));
+            case "ui-levelup-halves" -> s.with("offer", List.of(new Card("up.cold_snap", 1), new Card("up.fireproof", 1), new Card("up.quarryman", 1)))
+                    .with("stats", new Ranks(real.stats(), Map.of("up.wide_bore", 1, "up.rock_shield", 1, "up.exhaust_burn", 1)));
             case "ui-pause" -> {
                 s.with("feats", career(Set.of(), Set.of()));
                 s.with("commissions", List.of(new CommissionView("com.caches", "A nose for chests", 1, 3, false),
