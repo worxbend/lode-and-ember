@@ -535,6 +535,8 @@ The Forge gives 0 / 1 / 2 / 2 / 3 pockets by level (`Stat.POCKETS`). At its pane
 - They can be packed again whenever one is home, also between two shifts of the siege; the Ascender is a good moment to think of it. During a shift the Forge is closed.
 - In the panel each pocket is a tile: a press takes the next load the Vault can pay, in the order of 11.1, then none. It shows the price, and what comes back.
 
+Measured with `StandSiege` on eight hauls that reached the siege (T2 seeds 211 to 214, T3 211, 212, 213 and 215), all pockets used in it: the bot and the script that only walks to the weights won 8 of 8 with and without them; the one that never moves its feet 5 without, 6 with. If they ever win more than one siege in eight more, lower the pockets to 0 / 1 / 1 / 2 / 2.
+
 ## 12. Tools and structures
 
 ### 12.1 Tools
