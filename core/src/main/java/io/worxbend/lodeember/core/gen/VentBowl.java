@@ -17,11 +17,15 @@ public final class VentBowl {
     private static final int GRATE = 3;
     /** Half of the grate and of the hole under it. */
     public static final int GRATE_HALF = 14;
+    /** Half of the hole between the grate and the sump. */
+    public static final int NECK_HALF = GRATE_HALF - 2;
     private static final int NECK = 6;
     /** Rows from the bottom of the bowl to the sump. */
     public static final int UNDER = GRATE + NECK;
     private static final int SUMP = 26;
     private static final int SUMP_HALF = 58;
+    /** Rows from the bottom of the bowl to the floor of the sump. */
+    public static final int FALL = UNDER + SUMP;
     /** In the middle, for tiers 2 to 4. That makes about 700, 900 and 1100 cells. */
     private static final int[] LAVA_ROWS = {9, 9, 12, 14};
     /** The bottom falls one row in so many px towards the grate, so that a hole there empties the bowl. */
@@ -64,7 +68,7 @@ public final class VentBowl {
         if (v >= deep && v < deep + GRATE && side < GRATE_HALF) {
             return Mat.BUILT_METAL;
         }
-        if (v >= deep + GRATE && sump < 0 && side < GRATE_HALF - 2) {
+        if (v >= deep + GRATE && sump < 0 && side < NECK_HALF) {
             return Mat.AIR;
         }
         if (sump >= 0 && sump < SUMP && side < SUMP_HALF - 3 * Math.max(0, Math.max(4 - sump, sump - SUMP + 5))) {

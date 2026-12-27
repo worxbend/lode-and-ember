@@ -7,6 +7,7 @@ import io.worxbend.lodeember.core.api.Command;
 import io.worxbend.lodeember.core.api.Damage;
 import io.worxbend.lodeember.core.api.EnemyView;
 import io.worxbend.lodeember.core.api.GameEvent;
+import io.worxbend.lodeember.core.api.PlayerInput;
 import io.worxbend.lodeember.core.api.Prop;
 import io.worxbend.lodeember.core.api.RunPhase;
 import io.worxbend.lodeember.core.api.RunSpec;
@@ -203,6 +204,52 @@ class VentsTest {
             }
             assertEquals(RunPhase.SURGE, run.phase());
             assertTrue(RunRules.noticed(run, "msg.wake_warning"));
+        }
+    }
+
+    /** First the water, then the grate: what has set must fall through and not close the way out. */
+    @Test
+    void crustDoesNotPlugTheHoleUnderTheGrate() {
+        try (Expedition run = RunRules.scenario("vents")) {
+            beside(run, 0);
+            flood(run, 0, 300);
+            wait(run, 120);
+            Prop v = vent(run, 0);
+            for (int y = 0; y < 3; y++) {
+                for (int x = -VentBowl.GRATE_HALF; x < VentBowl.GRATE_HALF; x++) {
+                    run.world().put(v.x() + x, v.y() + v.h() + y, Mat.AIR);
+                }
+            }
+            wait(run, 60 * 5);
+            int neck = 0;
+            for (int y = v.y() + v.h(); y < v.y() + v.h() + VentBowl.UNDER; y++) {
+                for (int x = v.x() - 12; x < v.x() + 12; x++) {
+                    int mat = run.world().mat(x, y);
+                    neck += mat == Mat.BASALT || mat == Mat.OBSIDIAN ? 1 : 0;
+                }
+            }
+            assertTrue(neck < 24, "crust hangs in the hole: " + neck);
+        }
+    }
+
+    /** Whoever cuts the grate from the sump stands under it. */
+    @Test
+    void crustThatFallsOnThePlayerDoesNotHoldHim() {
+        try (Expedition run = RunRules.scenario("vents")) {
+            beside(run, 0);
+            flood(run, 0, 300);
+            wait(run, 120);
+            Prop v = vent(run, 0);
+            int floor = v.y() + v.h() + VentBowl.UNDER + 26;
+            run.player().teleport(v.x(), floor);
+            breakTheGrate(run, 0);
+            wait(run, 60 * 5);
+            float x = run.player().body().centerX();
+            for (int i = 0; i < 120; i++) {
+                run.player().heal(100);
+                run.tick(new PlayerInput(PlayerInput.RIGHT, x + 60, floor));
+            }
+            assertTrue(run.player().body().centerX() - x > 15, "free to walk");
         }
     }
 

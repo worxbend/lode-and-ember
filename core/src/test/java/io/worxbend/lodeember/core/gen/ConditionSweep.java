@@ -31,7 +31,7 @@ final class ConditionSweep {
         int broken = 0;
         long[] cells = new long[4];
         for (int seed = from; seed < from + count; seed++) {
-            String contract = CONTRACTS[seed % (tier == 1 ? 2 : 3)];
+            String contract = CONTRACTS[seed % (tier == 1 ? 2 : CONTRACTS.length)];
             RunSpec spec = WorldPicture.spec(seed, contract, tier).withCondition(id);
             try {
                 WorldGen.Result made = new LayeredWorldGen().generate(spec, _ -> {});

@@ -20,7 +20,7 @@ final class VariantSweep {
     static List<RunSpec> specs(int tier, boolean changed, long from, int count) {
         List<RunSpec> out = new ArrayList<>();
         for (long seed = from; out.size() < count; seed++) {
-            RunSpec spec = WorldPicture.spec(seed, CONTRACTS[out.size() % (tier == 1 ? 2 : 3)], tier);
+            RunSpec spec = WorldPicture.spec(seed, CONTRACTS[out.size() % (tier == 1 ? 2 : CONTRACTS.length)], tier);
             if (Variants.of(spec, tier) != Variants.Variant.PLAIN == changed) {
                 out.add(spec);
             }

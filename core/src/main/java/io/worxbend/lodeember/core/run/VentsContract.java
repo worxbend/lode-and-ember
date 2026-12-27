@@ -150,9 +150,9 @@ final class VentsContract implements Contract {
     private void sink(Vent v) {
         CellWorld world = run.world();
         for (int x = v.at.x() - VentBowl.HALF; x < v.at.x() + VentBowl.HALF; x++) {
-            // Through the hole of a broken grate it falls, and so never plugs it.
-            boolean hole = Math.abs(x - v.at.x()) < VentBowl.GRATE_HALF;
-            for (int y = v.at.y() + v.depth - 1 + (hole ? VentBowl.UNDER : 0); y > v.at.y() - ABOVE; y--) {
+            // Through the hole of a broken grate it falls, down to the floor of the sump, and so never plugs it.
+            boolean hole = x >= v.at.x() - VentBowl.NECK_HALF && x < v.at.x() + VentBowl.NECK_HALF;
+            for (int y = v.at.y() + v.depth - 1 + (hole ? VentBowl.FALL : 0); y > v.at.y() - ABOVE; y--) {
                 int above = world.get(x, y - 1);
                 int here = world.mat(x, y);
                 if ((here == Mat.LAVA || hole && (here == Mat.AIR || here == Mat.STEAM)) && crust(world.mat(x, y - 1))) {
