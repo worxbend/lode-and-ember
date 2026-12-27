@@ -5,6 +5,7 @@ import io.worxbend.lodeember.core.cell.CellWorld;
 import io.worxbend.lodeember.core.cell.Mat;
 import io.worxbend.lodeember.core.cell.Materials;
 import java.util.Arrays;
+import java.util.List;
 import java.util.stream.IntStream;
 
 /**
@@ -59,6 +60,20 @@ final class WalkGrid {
 
     int y(int node) {
         return node / w * STEP + 4;
+    }
+
+    /** Shuts the halls of the short ways, for whoever needs a way that is safe. */
+    WalkGrid without(List<Branch> branches) {
+        for (Branch b : branches) {
+            Room r = b.hall();
+            for (int y = r.top(); y < r.y(); y += STEP) {
+                for (int x = r.left(); x < r.right(); x += STEP) {
+                    open[node(x, y)] = false;
+                    stand[node(x, y)] = false;
+                }
+            }
+        }
+        return this;
     }
 
     /** An open node at a spot or right beside it. */

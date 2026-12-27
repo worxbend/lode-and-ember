@@ -31,7 +31,9 @@ final class SeedSweep {
             StringBuilder open = new StringBuilder();
             try {
                 LayeredWorldGen.Attempt a = new LayeredWorldGen.Attempt(spec, seed, repairs, _ -> {});
-                problems = a.problems.toString();
+                List<String> found = new ArrayList<>(a.problems);
+                found.addAll(ForkChecks.problems(spec, a.world, a.plan, a.places));
+                problems = found.toString();
                 CellWorld w = a.world;
                 for (int t = 1; t <= 4; t++) {
                     open.append(String.format(" %.3f", 1 - WorldPicture.share(w, Biomes.BY_TIER.get(t), Kind.SOLID, Kind.POWDER)));

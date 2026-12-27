@@ -100,6 +100,9 @@ final class Hints {
     /** The nearest boiler and crucible within {@link #SITE}, or null. */
     private Prop boiler;
     private Prop crucible;
+    /** The nearest sign of a short way, or null; and whether one has been left behind. */
+    private Prop sign;
+    private boolean signPassed;
     private boolean coaled;
     private boolean watered;
     private boolean heldOut;
@@ -141,6 +144,7 @@ final class Hints {
                 () -> goldPoured);
         add("hint.satchel", "{UTILITY} throws a charge, once more sets it off",
                 () -> "tool.satchel".equals(run.player().utility()) && run.player().utilityAmount() > 0 && !home(), () -> blown);
+        add("hint.fork", "Two ways: the one with the sign is shorter, and dangerous", () -> sign != null, () -> signPassed);
         add("hint.drill", "Hold {DRILL} to drill", () -> run.phase() != RunPhase.BRIEF && depth() > -60 && !home() || dug > 0, () -> dug >= 100);
         add("hint.ore", "Ore glints. Drill it, then walk over the nuggets", () -> oreNear.contains(Mat.IRON),
                 () -> run.bag().contents().values().stream().mapToInt(Integer::intValue).sum() >= 5);
@@ -295,6 +299,9 @@ final class Hints {
         Prop last = boiler;
         boiler = near(b, "prop.boiler");
         crucible = near(b, "prop.crucible");
+        Prop passed = sign;
+        sign = near(b, "prop.fork");
+        signPassed |= passed != null && sign == null;
         if (last != null && boiler != null && last.id() == boiler.id()) {
             Want before = wants(last);
             Want now = wants(boiler);

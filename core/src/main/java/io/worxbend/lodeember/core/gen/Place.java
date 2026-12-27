@@ -14,6 +14,7 @@ package io.worxbend.lodeember.core.gen;
  * <li>{@code BOSS_ARENA}: a dome. Rows from {@code y - 60} up to {@code y} are lava-proof apart from the pillars.
  * <li>{@code ARENA_DOOR}: the only opening of the arena, {@code w} long and {@code h} high, on a sill above the lava.
  * <li>{@code VEIN}: {@code w} and {@code h} are the extent of the ore, {@code y} its lowest row + 1.
+ * <li>{@code FORK}: a sign at one end of a {@link Fork}. {@code ref} tells what waits there, as {@link Fork.Hazard#ref}.
  * </ul>
  *
  * @param ref contract id for mission places, else a design id, or the material id of a vein ({@code mat.iron})
@@ -26,5 +27,5 @@ public record Place(Type type, String ref, int tier, int x, int y, int w, int h)
     /** Thickness of its sides and bottom: 44 x 34 = 1496 cells fit inside. */
     public static final int CRUCIBLE_WALL = 2;
 
-    public enum Type { GATE, CACHE, SHRINE, CRUCIBLE, BOILER, BOSS_ARENA, WATER_POCKET, GLOWCAP, VEIN, ARENA_DOOR }
+    public enum Type { GATE, CACHE, SHRINE, CRUCIBLE, BOILER, BOSS_ARENA, WATER_POCKET, GLOWCAP, VEIN, ARENA_DOOR, FORK }
 }

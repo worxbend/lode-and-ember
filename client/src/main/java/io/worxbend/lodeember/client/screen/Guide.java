@@ -82,7 +82,7 @@ final class Guide {
         add("Try your legs", "{LEFT} {RIGHT} walk. {JUMP} jumps: hold it to fly", () -> flown >= 40, () -> flown / 40, () -> null);
         add("Into the mountain", "The shaft is beside the base. Drop in, and hold {JUMP} to brake", () -> depth() > 50, null,
                 () -> new Marker("guide", run.layout().shaftX(), run.layout().groundY()));
-        add("Drill", "Hold {DRILL} and point at the rock. You can dig anywhere", () -> dug >= 150, () -> dug / 150f, () -> null);
+        add("Drill", "Hold {DRILL} and point at the rock. Almost everything gives way", () -> dug >= 150, () -> dug / 150f, () -> null);
         add("Fill your pockets", "Iron glints. Drill it and walk over the nuggets. Bring together " + POCKET + " ore",
                 () -> banked || powered || run.bag().used() >= POCKET, () -> run.bag().used() / (float) POCKET, () -> marker("objective"));
         pocket = steps.getLast();

@@ -86,6 +86,7 @@ class WorldGenTest {
         try {
             WorldChecks.all(spec, made.world, made.places);
             route(made);
+            assertEquals(List.of(), ForkChecks.problems(spec, made.world, made.plan, made.places));
         } catch (AssertionError e) {
             throw new AssertionError(what + ": " + e.getMessage(), e);
         }
@@ -115,7 +116,7 @@ class WorldGenTest {
             }
         }
         // Everything that must be reached can be, and one can come back up with the starting jetpack.
-        WalkGrid grid = new WalkGrid(w);
+        WalkGrid grid = new WalkGrid(w).without(made.plan.branches);
         boolean[] down = grid.reach(grid.node(1290, 380));
         WalkGrid.Climb up = grid.climb(grid.openNode(Math.round(route.x()[route.size() - 1]), 5950), null);
         assertTrue(up.gets(grid.openNode(1290, 380)), "the climb home");
@@ -184,6 +185,26 @@ class WorldGenTest {
             WorldGen.Result made = new LayeredWorldGen().generate(spec, _ -> {});
             assertTrue(made.report().attempts() > 1);
             WorldChecks.all(spec, made.world(), made.layout().places());
+        }
+    }
+
+    /** Plans alone. */
+    @Test
+    void theFirstExpeditionHasNoShortWayInItsLayerAndFloodedOnesHoldWater() {
+        assertEquals(List.of(2, 3, 4), plan(RunSpec.first(3)).branches.stream().map(b -> b.hall().tier()).toList());
+        RunSpec haul = WorldPicture.spec(4, "msn.haul", 1);
+        assertEquals(List.of("fork.sand", "fork.oil", "fork.water", "fork.lava"), plan(haul).branches.stream().map(b -> b.hall().ref()).toList());
+        RunSpec flooded = haul.withCondition(io.worxbend.lodeember.core.meta.Conditions.FLOODED);
+        assertEquals(List.of("fork.water", "fork.oil", "fork.water", "fork.lava"), plan(flooded).branches.stream().map(b -> b.hall().ref()).toList());
+    }
+
+    private static Plan plan(RunSpec spec) {
+        for (long seed = spec.seed();; seed++) {
+            try {
+                return new Plan(spec, seed);
+            } catch (Plan.Failed e) {
+                // The next one.
+            }
         }
     }
 

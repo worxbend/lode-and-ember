@@ -10,16 +10,16 @@ package io.worxbend.lodeember.core.gen;
  */
 record Room(Kind kind, String ref, int tier, int x, int y, int w, int h, int shell, int side, int fill) {
     enum Kind {
-        GATE, CACHE, SHRINE, CRUCIBLE, BOILER, ARENA, POCKET, LAKE, DOME;
+        GATE, CACHE, SHRINE, CRUCIBLE, BOILER, ARENA, POCKET, LAKE, DOME, FORK;
 
         /** Closed all round: no tunnel may cut into it. */
         boolean sealed() {
-            return this == POCKET || this == ARENA;
+            return this == POCKET || this == ARENA || this == FORK;
         }
 
         /** The player must be able to get there without digging. */
         boolean mustReach() {
-            return this != POCKET && this != LAKE && this != DOME;
+            return this != POCKET && this != LAKE && this != DOME && this != FORK;
         }
     }
 

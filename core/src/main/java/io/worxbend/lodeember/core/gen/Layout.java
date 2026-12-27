@@ -27,6 +27,11 @@ public interface Layout {
         return Math.abs(x - baseX()) <= 210 && y <= groundY() + 8;
     }
 
+    /** The short and dangerous ways beside the long dry one, from the top down. */
+    default List<Fork> forks() {
+        return List.of();
+    }
+
     /** What is different about a layer, by tier. */
     default Variants.Variant variant(int tier) {
         return Variants.Variant.PLAIN;

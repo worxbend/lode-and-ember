@@ -31,7 +31,7 @@ public final class ContractTypes {
             List.of(new Quota("res.iron", 300), new Quota("res.coal", 220)),
             List.of(new Quota("res.blastspar", 190), new Quota("res.gold", 180)),
             List.of(new Quota("res.rimeglass", 220), new Quota("res.gold", 190)),
-            List.of(new Quota("res.ember", 120)));
+            List.of(new Quota("res.ember", 120), new Quota("res.gold", 170)));
 
     /** Molten gold cells the crucible needs, by tier; none at tier 1. */
     private static final int[] CRUCIBLE_CELLS = {0, 900, 1200, 1400};

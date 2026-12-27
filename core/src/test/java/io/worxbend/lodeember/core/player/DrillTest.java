@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.worxbend.lodeember.core.api.EnemyView;
+import io.worxbend.lodeember.core.api.GameEvent;
 import io.worxbend.lodeember.core.api.PlayerInput;
 import io.worxbend.lodeember.core.api.Status;
 import io.worxbend.lodeember.core.cell.Cell;
@@ -64,6 +65,17 @@ class DrillTest {
             s.aim(-60, 0).ticks(60);
             assertEquals(100, s.count(Mat.BUILT_METAL));
             assertEquals(50, s.count(Mat.PLATFORM));
+        }
+    }
+
+    @Test
+    void bedrockAnswersWithAClangAndWordsOnce() {
+        try (Stage s = new Stage()) {
+            s.fill(165, 300, 185, 320, Mat.BEDROCK).hold(DRILL).ticks(1);
+            s.ticks(120);
+            long clangs = s.cues("sfx.bedrock");
+            assertTrue(clangs >= 4 && clangs <= 7, "not a rattle: " + clangs);
+            assertEquals(1, s.events.stream().filter(e -> e instanceof GameEvent.Notice n && n.id().equals("msg.bedrock")).count());
         }
     }
 

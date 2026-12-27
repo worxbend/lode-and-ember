@@ -27,7 +27,7 @@ public final class Conditions {
 
     static {
         ALL.add(new Condition(GASSY, "Gassy", "Three more pockets of methane", 1.25f, 1, 1, 2));
-        ALL.add(new Condition(FLOODED, "Flooded", "Three more lakes in the way", 1.15f, 1, 1, 3));
+        ALL.add(new Condition(FLOODED, "Flooded", "The short way of its layer is under water, and more lakes", 1.15f, 1, 1, 3));
         ALL.add(new Condition(RICH, "Rich veins", "Veins hold 40% more, and more comes to guard them", 1, 1.2f, 1, 4));
         ALL.add(new Condition(QUIET, "Quiet mountain", "Fewer enemies, no side job, less pay", 0.8f, 0.75f, 1, 4));
         ALL.add(new Condition(BROKEN_GATES, "Broken network", "Crank every gate. In the surge one layer at a time",

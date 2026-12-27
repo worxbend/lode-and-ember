@@ -21,6 +21,7 @@ import io.worxbend.lodeember.core.cell.CellWorld;
 import io.worxbend.lodeember.core.cell.Mat;
 import io.worxbend.lodeember.core.gen.BiomeDef;
 import io.worxbend.lodeember.core.gen.Biomes;
+import io.worxbend.lodeember.core.gen.Fork;
 import io.worxbend.lodeember.core.gen.Variants;
 import io.worxbend.lodeember.core.meta.Resources;
 import io.worxbend.lodeember.core.phys.Body;
@@ -60,7 +61,7 @@ final class MapScreen extends UiScreen {
         from = travel && run.focus() != null ? run.focus().ref() : null;
         mapW = run.world().w / SCALE;
         mapH = run.world().h / SCALE;
-        picture = paintWorld(run.world(), play);
+        picture = paintWorld(run, play);
     }
 
     /** Something with a name on the map. @param dim nothing left to do there */
@@ -109,7 +110,8 @@ final class MapScreen extends UiScreen {
         return all;
     }
 
-    private static Texture paintWorld(CellWorld world, PlayScreen eyes) {
+    private static Texture paintWorld(RunView run, PlayScreen eyes) {
+        CellWorld world = run.world();
         MaterialColors colors = new MaterialColors();
         int w = world.w / SCALE;
         int h = world.h / SCALE;
@@ -133,6 +135,15 @@ final class MapScreen extends UiScreen {
                     rgb = colors.of(mat, Cell.shade(cell), Resources.ofOre(mat) != null ? 1 : top ? 1.4f : 0.2f);
                 }
                 p.drawPixel(x, y, Palette.rgba(rgb, 255));
+            }
+        }
+        for (Fork f : run.layout().forks()) {
+            int rgb = Palette.danger(f.hazard().ref.substring(5))[4];
+            for (int i = 0; i < f.x().length; i++) {
+                // Dashed, so that it is a line and not a vein.
+                if (i % 6 < 4 && eyes.explored(f.x()[i], f.y()[i])) {
+                    p.drawPixel(f.x()[i] / SCALE, f.y()[i] / SCALE, Palette.rgba(rgb, 255));
+                }
             }
         }
         Texture t = new Texture(p);

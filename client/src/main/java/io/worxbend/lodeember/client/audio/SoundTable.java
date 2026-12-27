@@ -56,6 +56,9 @@ final class SoundTable {
         loop("jet_loop", REST, 0.32, s -> s.noise(0.92, flat(1)).filter(Pass.LOW, wobble(700, 200, 11), 0.8)
                 .add(s.osc(SAW, 0.92, 58, flat(0.2)), 1));
         once("jet_empty", REST, 1, 0.35, s -> cough(s).add(cough(s), 0.8, 0.07).add(cough(s), 0.6, 0.15));
+        // A bit that finds nothing to bite: a dull bell with a scrape on top.
+        once("bedrock", REST, 3, 0.4, s -> s.osc(SINE, 0.28, 196, hit(0.001, 0.16)).add(s.osc(SINE, 0.2, 523, hit(0.001, 0.07)), 0.45)
+                .add(s.noise(0.05, hit(0.001, 0.03)).low(2600), 0.5));
         loop("drill_idle_loop", REST, 0.3, s -> motor(s));
         loop("drill_bite_loop", REST, 0.42, s -> bite(s, 1500));
         loop("drill_soft_loop", REST, 0.4, s -> bite(s, 500));
