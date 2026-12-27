@@ -40,4 +40,5 @@ jobs:
         with:
           distribution: temurin
           java-version: "25"
+          cache: gradle # a dozen machines at once: without it Maven Central refuses some of them
       - run: ./gradlew ${{ matrix.tests }}

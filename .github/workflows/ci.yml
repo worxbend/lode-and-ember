@@ -30,6 +30,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "25"
+          cache: gradle
       - name: Install a virtual screen and software OpenGL
         run: |
           sudo apt-get update
