@@ -22,6 +22,7 @@ import io.worxbend.lodeember.core.api.Marker;
 import io.worxbend.lodeember.core.api.MissionView;
 import io.worxbend.lodeember.core.api.PlayerView;
 import io.worxbend.lodeember.core.api.Prop;
+import io.worxbend.lodeember.core.api.ScoutView;
 import io.worxbend.lodeember.core.api.ShardsView;
 import io.worxbend.lodeember.core.api.SiegeAct;
 import io.worxbend.lodeember.core.api.Run;
@@ -53,6 +54,8 @@ final class Hud {
     static final int POINTER_W = 36;
     static final int POINTER_H = 30;
     private static final int THREAT = 14;
+    /** Where the mark for something over the picture hangs if nothing else is there. */
+    private static final int ICE_TOP = 56;
     /** Contracts whose task line changes as they go on, so it stays. */
     private static final Set<String> LONG_TASKS = Set.of("msn.boilers", "msn.crucible", "msn.vents");
     /** Ticks after which a step of the guide folds away where the interface is large. */
@@ -210,6 +213,7 @@ final class Hud {
             // Behind a banner nobody can read them, so their time does not run.
             notices.tick();
         }
+        plate.tick(tick, announcing());
         Prop at = run.focus();
         looked = at != null && at.type().equals(lookedAt) ? looked + 1 : 0;
         lookedAt = at == null ? null : at.type();
@@ -304,7 +308,7 @@ final class Hud {
         payday(c, tasks);
         Body b = run.player().body();
         dangers.draw(c, b, screenX(c, b.centerX()), screenY(c, b.centerY()), services.settings().reduceFlashes);
-        plate.draw(c, run.profile(), tick, announcing(), compact ? Math.min(above + (build.on() ? 0 : 13), h - 32) : h - 33, texts);
+        plate.paint(c, run.profile(), tick, compact ? Math.min(above + (build.on() ? 0 : 13), h - 32) : h - 33, texts);
         reticle(c);
     }
 
@@ -749,14 +753,20 @@ final class Hud {
         if (f == null || f.prompt() == null || !run.offer().isEmpty() || ch != null && !ch.id().equals("crank")) {
             return line;
         }
+        boolean late = run.phase() == RunPhase.SURGE || run.phase() == RunPhase.SIEGE;
+        if (late && (ch != null || f.type().equals("prop.board"))) {
+            // The bar already says that it is being cranked, and nobody reads contracts now.
+            return line;
+        }
         boolean compact = c.w() < 400;
         String says = f.prompt();
         boolean locked = false;
         if (Buildings.ALL.has(f.type()) && !f.type().equals("bld.ascender")) {
             BuildingDef d = Buildings.ALL.get(f.type());
             // A newcomer walking past is not told what all they cannot have, and nobody shops in the siege.
-            locked = guide != null && BuildingScreen.refusal(d, run.profile()) != null;
-            if (locked && (looked < LOOKING || run.phase() == RunPhase.SURGE || run.phase() == RunPhase.SIEGE)) {
+            boolean refused = BuildingScreen.refusal(d, run.profile()) != null;
+            locked = guide != null && refused;
+            if (refused && late || locked && looked < LOOKING) {
                 return line;
             }
             says = locked ? "Look at the " + d.name() : Goals.prompt(d, run.profile());
@@ -880,6 +890,7 @@ final class Hud {
         // Nothing may stand in front of the player.
         pointed.add(box(screenX(c, b.centerX()) - 18, screenY(c, b.centerY()) - 20, 36, 40));
         threats(c);
+        scout(c);
         if (waypoint.isSet()) {
             point(c, waypoint.x(), waypoint.y(), Glyph.MARK, Palette.WATER[5], true);
         }
@@ -914,7 +925,12 @@ final class Hud {
             Glyph glyph = home ? Glyph.HOME : vein ? Glyph.VEIN : ice ? Glyph.CHILLED : Glyph.TARGET;
             int rgb = home ? Palette.FUNGUS[4] : vein ? Palette.BRASS[5] : ice ? Palette.RIME[5] : Palette.EMBER[5];
             if (shown == 1) {
-                point(c, m.x(), y, glyph, rgb, home, home ? null : remaining());
+                if (ice) {
+                    above(c, m.x(), y, glyph, rgb);
+                } else if (!home || run.channel() == null || !run.channel().id().equals("crank")) {
+                    // Whoever cranks a gate is on the way already.
+                    point(c, m.x(), y, glyph, rgb, home, home ? null : remaining());
+                }
             } else {
                 small(c, m.x(), y, glyph, rgb);
             }
@@ -1001,6 +1017,25 @@ final class Hud {
         }
     }
 
+    /** The scout wears a mark, and over it a bar that fills until it calls; out of sight an arrow leads to it. */
+    private void scout(Canvas c) {
+        ScoutView s = run.director().scout();
+        if (s == null) {
+            return;
+        }
+        Body b = s.enemy().body();
+        float x = Math.round(screenX(c, b.centerX()));
+        float y = Math.round(screenY(c, b.y));
+        if (!inView(c, x, y)) {
+            small(c, b.centerX(), b.y, Glyph.SKULL, Palette.HOSTILE);
+            return;
+        }
+        plate(c, x - 9, y - 18, 19, 15);
+        c.glyph(Glyph.SKULL, x - 3, y - 16);
+        c.fill(x - 7, y - 7, 15, 2, Palette.STEEL[2], 1);
+        c.fill(x - 7, y - 7, Math.round(15 * s.call01()), 2, Palette.EMBER[5], 1);
+    }
+
     /** Where at the edge something of this size can stand that points along dx, dy and covers nothing. */
     private float[] edge(Canvas c, float dx, float dy, int w, int h) {
         int marginX = 26;
@@ -1051,6 +1086,34 @@ final class Hud {
         if (note != null) {
             c.labelCentered(note, ex, ey + 16, Palette.BONE[4], 1);
         }
+    }
+
+    /** What hangs over the picture: an arrow at the upper edge in the very column of the thing, so that one shoots straight at it. */
+    private void above(Canvas c, float worldX, float worldY, Glyph glyph, int rgb) {
+        float x = screenX(c, worldX);
+        // Who has climbed past it must not be sent further up.
+        if (screenY(c, worldY) > c.h() - 8 || inView(c, x, screenY(c, worldY)) || x < 12 || x > c.w() - 12) {
+            point(c, worldX, worldY, glyph, rgb, true);
+            return;
+        }
+        float y = clear(x);
+        plate(c, x - 7, y - 11, 14, 22);
+        c.glyph(Glyph.arrow(0, -1), x - 4, y - 9, rgb, 1);
+        c.glyph(glyph, x - 4, y + 1);
+        pointed.add(new float[] {x, y, 7, 11});
+    }
+
+    /** The first height in a column that no panel and no line of text covers. */
+    private float clear(float x) {
+        float y = ICE_TOP;
+        for (int pass = 0; pass < pointed.size(); pass++) {
+            for (float[] o : pointed) {
+                if (Math.abs(o[0] - x) < o[2] + 7 && Math.abs(o[1] - y) < o[3] + 11) {
+                    y = o[1] + o[3] + 12;
+                }
+            }
+        }
+        return y;
     }
 
     /** The same for what comes second: only a dim arrow and the icon, and nothing in view but the icon. */

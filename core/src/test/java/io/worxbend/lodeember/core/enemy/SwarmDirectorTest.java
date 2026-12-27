@@ -1,6 +1,7 @@
 package io.worxbend.lodeember.core.enemy;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.worxbend.lodeember.core.api.Damage;
@@ -25,6 +26,13 @@ import org.junit.jupiter.api.Timeout;
 /** The numbers of game-design.md section 10. Minutes of play in one test take more than the usual limit on a busy machine. */
 @Timeout(300)
 class SwarmDirectorTest {
+    /** Only the director, and nobody is cleared away. */
+    private static void only(Cave c, float seconds) {
+        for (int i = Math.round(seconds * 60); i > 0; i--) {
+            c.director.tick();
+        }
+    }
+
     /** Lets time pass for the director alone. What it sends is taken away at once. */
     private static void pass(Cave c, float seconds) {
         for (int i = Math.round(seconds * 60); i > 0; i--) {
@@ -178,7 +186,7 @@ class SwarmDirectorTest {
     }
 
     /** What came in the first waves of a layer, one map of kinds per wave, and what was said before. */
-    private record Waves(List<Map<String, Integer>> came, List<String> said, List<Float> ahead, float earned, float held) {}
+    private record Waves(List<Map<String, Integer>> came, List<String> said, List<Float> ahead, List<Integer> with, float earned, float held) {}
 
     private static Waves waves(RunSpec spec, int mat, int cycles) {
         try (Cave c = new Cave(spec, mat, List.of())) {
@@ -188,8 +196,14 @@ class SwarmDirectorTest {
             c.fill(760, 520, 200, 20, Mat.LAVA);
             c.run.player().teleport(520, Cave.FLOOR);
             c.director.mode(Director.Mode.CYCLE);
-            Waves w = new Waves(new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), 0, 0);
+            Waves w = new Waves(new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), 0, 0);
             c.run.events().on(GameEvent.Notice.class, e -> {
+                if (e.id().startsWith("msg.with_")) {
+                    w.with.add(w.said.size());
+                }
+                if (!e.id().startsWith("msg.wave_")) {
+                    return;
+                }
                 w.said.add(e.id());
                 w.ahead.add(c.director.untilSurge());
             });
@@ -207,7 +221,7 @@ class SwarmDirectorTest {
                 clear(c);
                 earned += c.director.minute() * 60 > SwarmDirector.QUIET ? c.director.rate() * RunContext.DT : 0;
             }
-            return new Waves(w.came, w.said, w.ahead, earned, c.director.spent() + c.director.purse());
+            return new Waves(w.came, w.said, w.ahead, w.with, earned, c.director.spent() + c.director.purse());
         }
     }
 
@@ -240,7 +254,8 @@ class SwarmDirectorTest {
                     default -> assertTrue(about.equals("magmaws") && came.getOrDefault("magmaw", 0) >= 2, came.toString());
                 }
             }
-            assertEquals(w.earned, w.held, 1, "paid from the same purse");
+            assertEquals(tier == 3 ? List.of(0, 1, 2, 3) : each ? List.of(1, 2, 3) : List.of(), w.with, "a second kind, in tier 3 from the start");
+            assertEquals(w.earned, w.held, 1, "paid from the same purse, what comes along is free");
         }
     }
 
@@ -255,7 +270,11 @@ class SwarmDirectorTest {
     void a_boiler_puts_the_wave_off_and_it_is_announced_again() {
         try (Cave c = cycling()) {
             List<Float> ahead = new ArrayList<>();
-            c.run.events().on(GameEvent.Notice.class, e -> ahead.add(c.director.untilSurge()));
+            c.run.events().on(GameEvent.Notice.class, e -> {
+                if (e.id().startsWith("msg.wave_")) {
+                    ahead.add(c.director.untilSurge());
+                }
+            });
             pass(c, 90 + 63);
             assertEquals(1, ahead.size());
             c.director.mode(Director.Mode.SURGE);
@@ -264,6 +283,94 @@ class SwarmDirectorTest {
             pass(c, 10);
             assertEquals(2, ahead.size());
             assertEquals(5, ahead.get(1), 0.05f);
+        }
+    }
+
+    /** In a tier 2 haul: until the scout is there, the player where it cannot reach. What it says goes to the list. */
+    private static Enemy scouted(Cave c, List<String> said) {
+        c.fill(60, 440, 240, 100, Mat.AIR);
+        c.fill(740, 440, 240, 100, Mat.AIR);
+        c.run.player().teleport(520, Cave.FLOOR);
+        c.run.events().on(GameEvent.Notice.class, e -> said.add(e.id()));
+        c.director.mode(Director.Mode.CYCLE);
+        pass(c, 90);
+        assertEquals(null, c.director.scout(), "none in the first cycle, and none before its time");
+        for (int i = 0; i < 30 * 60 && c.director.scout() == null; i++) {
+            c.director.tick();
+        }
+        assertEquals("msg.scout", said.getLast());
+        return c.swarm.enemy(c.director.scout().enemy().id());
+    }
+
+    @Test
+    void a_scout_left_alive_calls_the_wave_early_with_the_usual_warning() {
+        try (Cave c = new Cave(new RunSpec(5, "msn.haul", 2, "res.iron", 60, 1, false), Mat.STONE, List.of())) {
+            List<String> said = new ArrayList<>();
+            Enemy scout = scouted(c, said);
+            float before = c.director.untilSurge();
+            assertTrue(before > 40, "in the middle of the lull: " + before);
+            int hash = c.director.hiddenState();
+            scout.body.x = 600;
+            for (int i = 0; i < Math.round(Scout.NEEDS * 60) + 3 && c.director.scout() != null; i++) {
+                c.director.tick();
+            }
+            assertTrue(said.contains("msg.scout_called"), said.toString());
+            assertEquals("msg.scout_called", said.getLast(), "alone for as long as a line stays");
+            assertEquals(7.5f, c.director.untilSurge(), 0.1f);
+            only(c, 2);
+            assertEquals("msg.scout_called", said.getLast());
+            only(c, 1);
+            assertTrue(said.getLast().startsWith("msg.wave_"), said.toString());
+            assertEquals(4.5f, c.director.untilSurge(), 0.1f);
+            assertTrue(hash != c.director.hiddenState());
+        }
+    }
+
+    @Test
+    void a_scout_does_not_claim_a_wave_that_comes_anyway() {
+        try (Cave c = new Cave(new RunSpec(5, "msn.haul", 2, "res.iron", 60, 1, false), Mat.STONE, List.of())) {
+            List<String> said = new ArrayList<>();
+            Enemy scout = scouted(c, said);
+            // Its time would be up between the announcement of the wave and the wave.
+            while (c.director.untilSurge() > Scout.NEEDS + 3 && c.director.scout() != null) {
+                c.director.tick();
+            }
+            assertTrue(c.director.scout() != null);
+            scout.body.x = 600;
+            only(c, 16);
+            assertFalse(said.contains("msg.scout_called"), said.toString());
+            assertEquals(null, c.director.scout());
+        }
+    }
+
+    @Test
+    void a_scout_waits_while_the_player_is_at_home() {
+        try (Cave c = new Cave(new RunSpec(5, "msn.haul", 2, "res.iron", 60, 1, false), Mat.STONE, List.of())) {
+            List<String> said = new ArrayList<>();
+            Enemy scout = scouted(c, said);
+            int home = c.run.layout().baseX();
+            int sky = c.run.layout().groundY();
+            c.run.player().teleport(home, sky);
+            scout.body.placeFeet(home + 60, sky);
+            assertTrue(c.swarm.closed(home, sky));
+            only(c, Scout.NEEDS + 3);
+            assertEquals(0, c.director.scout().call01(), 0.001f);
+            assertFalse(said.contains("msg.scout_called"), said.toString());
+        }
+    }
+
+    @Test
+    void a_scout_killed_in_time_changes_nothing_and_pays() {
+        try (Cave c = new Cave(new RunSpec(5, "msn.haul", 2, "res.iron", 60, 1, false), Mat.STONE, List.of())) {
+            List<String> said = new ArrayList<>();
+            Enemy scout = scouted(c, said);
+            float before = c.director.untilSurge();
+            scout.kill();
+            pass(c, 5);
+            assertEquals("msg.joy.scout", said.getLast());
+            assertEquals(null, c.director.scout());
+            assertEquals(before - 5, c.director.untilSurge(), 0.1f);
+            assertTrue(c.run.nuggets().stream().anyMatch(n -> n.resourceId().equals("res.glimmer")));
         }
     }
 

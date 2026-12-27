@@ -41,6 +41,13 @@ next version, and the release page on GitHub shows it.
 - Rivets add up: a body that carries five takes half as much again from every further one. They melt on the
   Mother Furnace.
 - The task to mine coal no longer follows you into the deep ice.
+- Scouts: from tier 2 on, one of the locals comes looking for you in the quiet between two waves, with a skull and a bar over its
+  head. Kill it before the bar is full, or it calls the next wave early.
+- Later waves of tier 2 and up bring a second kind along, and say so.
+- Every vent and every quenching leaves cracks in the plates of the Mother Furnace, so long fights against her come to an end.
+- The mark for the ice over her stands right below the block, at the upper edge, not somewhere along the edge.
+- Coal is only asked for where there is plenty of it.
+- While the Deep is awake the buildings no longer talk about upgrades you cannot buy, and nothing stands over a gate being cranked.
 - A Relay Gate built after the Deep has woken starts dark, like every other gate, and has to be cranked. Cranking your own
   takes half as long as an old one, so place it early or hold the spot. A relay without power now looks dark.
 - Taking a structure back returns half to where it was paid from. The Vault's share goes straight back to the Vault and no

@@ -180,6 +180,7 @@ public final class RunAudio {
         }
         String means = switch (id) {
             case "sfx.borer_rumble" -> "Something digs";
+            case "sfx.scout_call" -> "A scout calls";
             case "sfx.tick_fuse" -> "A fuse burns";
             case "sfx.chain_grind" -> "A chain grinds";
             case "sfx.shard_ping" -> "An embershard sings";

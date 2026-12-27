@@ -25,6 +25,7 @@ import io.worxbend.lodeember.core.api.Prop;
 import io.worxbend.lodeember.core.api.Run;
 import io.worxbend.lodeember.core.api.RunPhase;
 import io.worxbend.lodeember.core.api.RunSpec;
+import io.worxbend.lodeember.core.api.ScoutView;
 import io.worxbend.lodeember.core.api.ShardsView;
 import io.worxbend.lodeember.core.api.SiegeAct;
 import io.worxbend.lodeember.core.api.RunSummary;
@@ -92,6 +93,7 @@ public final class UiScenarios {
         SCREENS.put("ui-shop", "At the base with enough in the Vault for a purchase");
         SCREENS.put("ui-finds", "A mark set on the map and a cache that has been seen");
         SCREENS.put("ui-surge", "The HUD in the surge");
+        SCREENS.put("ui-scout", "A scout about to call, a wave of two kinds, and ice over the queen to the side");
         SCREENS.put("ui-chain", "Kills in a row with everything below them, and the bag being counted");
         SCREENS.put("ui-payday", "Five kinds of ore on their way into the Vault");
         SCREENS.put("ui-siege", "The HUD in the siege, health low");
@@ -293,7 +295,11 @@ public final class UiScenarios {
 
     private record Mission(String title, String task, int done, int target) implements MissionView {}
 
-    private record Threat(Beat beat, float untilSurge, float minute) implements DirectorView {}
+    private record Threat(Beat beat, float untilSurge, float minute, ScoutView scout) implements DirectorView {
+        Threat(Beat beat, float untilSurge, float minute) {
+            this(beat, untilSurge, minute, null);
+        }
+    }
 
     private record Bag(Map<String, Integer> contents, int used, int capacity) implements BagView {
         @Override
@@ -463,6 +469,14 @@ public final class UiScenarios {
             case "ui-shop" -> s.with("phase", RunPhase.BRIEF).with("props", real.props()).with("profile",
                     Profile.fresh(1).withBank(Map.of("res.iron", 44, "res.coal", 31)).withHints(Set.of("hint.move", "hint.ore", "hint.shoot")))
                     .with("spec", board(seed).get(0)).with("focus", focus(real, "bld.vault"));
+            case "ui-scout" -> {
+                Foe scout = new Foe("enm.spitter", "walk", at(x + 52, y));
+                s.with("enemies", List.of(scout));
+                s.with("director", new Threat(DirectorView.Beat.BUILD, 5, 3, new ScoutView(scout, 0.6f)));
+                s.with("markers", List.of(new Marker("ice", x - 96, y - 260)));
+                events.add(new GameEvent.Notice("msg.with_borers"));
+                events.add(new GameEvent.Notice("msg.wave_spitters"));
+            }
             case "ui-surge" -> {
                 s.with("phase", RunPhase.SURGE).with("tideY", y + 214).with("channel", new Channel("crank", 0.4f));
                 s.with("mission", new Mission("Ore Quota: Iron", "Get back to the base and start the Ascender", 60, 60));

@@ -201,10 +201,10 @@ class TasksTest {
                     continue;
                 }
                 seen = true;
-                world.tier = 3;
+                world.tier = 2;
                 RunRules.idle(run, 61);
                 assertTrue(run.tasks().stream().anyMatch(t -> t.id().equals("task.coal")), "a layer deeper it is still on the way");
-                world.tier = 4;
+                world.tier = 3;
                 RunRules.idle(run, 61);
                 assertTrue(run.tasks().stream().noneMatch(t -> t.id().equals("task.coal")));
             }
@@ -228,11 +228,11 @@ class TasksTest {
                     if (!asksForCoal(run)) {
                         continue;
                     }
-                    if (mined) {
-                        run.events().emit(new GameEvent.PickedUp("res.coal", 1, 0, 0));
-                    }
-                    world.tier = 3;
+                    world.tier = 2;
                     for (int i = 0; i < 46 * 60 && asksForCoal(run); i++) {
+                        if (mined && i % (30 * 60) == 0) {
+                            run.events().emit(new GameEvent.PickedUp("res.coal", 1, 0, 0));
+                        }
                         run.player().heal(100);
                         RunRules.idle(run, 1);
                         run.command(new io.worxbend.lodeember.core.api.Command.SkipCards());

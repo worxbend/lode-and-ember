@@ -4,6 +4,7 @@ import io.worxbend.lodeember.core.api.Director;
 import io.worxbend.lodeember.core.api.EnemyView;
 import io.worxbend.lodeember.core.api.GameEvent;
 import io.worxbend.lodeember.core.api.RunContext;
+import io.worxbend.lodeember.core.api.ScoutView;
 import io.worxbend.lodeember.core.api.SiegeAct;
 import io.worxbend.lodeember.core.meta.Conditions;
 import io.worxbend.lodeember.core.phys.Body;
@@ -22,6 +23,8 @@ public final class SwarmDirector implements Director {
     static final float LULL_SHARE = 0.30f;
     static final float BUILD_SHARE = 0.30f;
     static final float SURGE_SHARE = 0.40f;
+    /** By the tier of the contract, how fast a lull passes: the same points in less time, and the next wave sooner. */
+    private static final float[] PACE = {1, 1, 1.2f, 1.4f, 1};
     /** No spawns at the very start. */
     static final float QUIET = 20;
     /** The first expedition was left alone before, until there was ore in the bag: then its first fight comes soon and is small. */
@@ -64,6 +67,8 @@ public final class SwarmDirector implements Director {
     private static final float QUEEN_SHARE = 0.5f;
     private static final float QUEEN_NEAR = 400;
     private static final int QUEEN_LOOK = 30;
+    /** Share of the points of the time skipped that a called wave brings along. */
+    private static final float CALLED_SHARE = 0.5f;
     private static final float MERCY = 10;
     private static final float MERCY_EVERY = 90;
     private static final float[] ELITE_MINUTES = {4, 8, 12};
@@ -74,6 +79,8 @@ public final class SwarmDirector implements Director {
     private static final float THEMES = 1;
     private static final float THEMES_FIRST_TIER = 2;
     private static final float NOTICE = 5;
+    /** Seconds before the surge to which a call puts the clock: its own line can be read before the wave is announced. */
+    private static final float CALLED = NOTICE + 2.5f;
     /** So long in a layer brings those who live there, whatever the minute; but nobody from the first layer before minute 1. */
     private static final float AT_HOME = 45;
     /** Tries to find room for a part of a theme before it is left out. */
@@ -93,7 +100,18 @@ public final class SwarmDirector implements Director {
     /** So many of one kind; the small ones come as one pack, the others one by one. */
     private record Part(String type, int count) {}
 
-    private record Theme(String notice, List<Part> parts) {}
+    /** @param own how many of the parts are its own; those after them come along for free */
+    private record Theme(String notice, List<Part> parts, int own) {
+        Theme(String notice, List<Part> parts) {
+            this(notice, parts, parts.size());
+        }
+
+        Theme with(Theme other) {
+            List<Part> all = new ArrayList<>(parts);
+            all.addAll(other.parts);
+            return new Theme(notice, List.copyOf(all), parts.size());
+        }
+    }
 
     private static final Part FEW = new Part(FILLER, 4);
     private static final Part SOME = new Part(FILLER, 5);
@@ -106,6 +124,14 @@ public final class SwarmDirector implements Director {
             List.of(theme("msg.wave_spitters", "enm.spitter", 2, SOME), CINDERTICKS_4),
             List.of(theme("msg.wave_rimebacks", "enm.rimeback", 2, FEW)),
             List.of(theme("msg.wave_magmaws", "enm.magmaw", 2), CINDERTICKS_5));
+
+    /** By the tier of the contract: from this minute on a wave has a second kind in it. The runs of tier 3 are the shortest for their gear. */
+    private static final float[] MIXED = {99, 99, 2, 0.75f, 2};
+    /** By layer, who comes along. */
+    private static final List<List<Theme>> COMPANY = List.of(List.of(), List.of(theme("msg.with_cinderticks", "enm.cindertick", 3)),
+            List.of(theme("msg.with_borers", "enm.borer", 2), theme("msg.with_cinderticks", "enm.cindertick", 3)),
+            List.of(theme("msg.with_borers", "enm.borer", 3), theme("msg.with_spitters", "enm.spitter", 2)),
+            List.of(theme("msg.with_borers", "enm.borer", 3), theme("msg.with_cinderticks", "enm.cindertick", 4)));
 
     private static Theme theme(String notice, String type, int count, Part... more) {
         List<Part> parts = new ArrayList<>(Collections.nCopies(count, new Part(type, 1)));
@@ -178,12 +204,13 @@ public final class SwarmDirector implements Director {
     private final float[] prizeAt;
     private int prizesSent;
     private int prizeTries;
+    private final Scout scout;
     /** Points turned into enemies so far, for tests. */
     private int spent;
 
     public SwarmDirector(RunContext ctx) {
         this.ctx = ctx;
-        float[] beats = Conditions.is(ctx.spec(), Conditions.RESTLESS) ? RESTLESS : USUAL;
+        float[] beats = restless() ? RESTLESS : USUAL;
         lull = beats[0];
         build = beats[1];
         surge = beats[2];
@@ -195,6 +222,7 @@ public final class SwarmDirector implements Director {
         waves = ctx.rng("waves");
         landings = ctx.rng("landings");
         prizes = ctx.rng("glutton");
+        scout = new Scout(ctx);
         float[] early = PRIZE_MINUTES[ctx.spec().firstRun() ? 1 : 0];
         float[] late = PRIZE_MINUTES[2];
         prizeAt = new float[] {prizes.range(early[0], early[1]), prizes.range(late[0], late[1])};
@@ -218,8 +246,9 @@ public final class SwarmDirector implements Director {
             lived[layer()] += RunContext.DT;
         }
         if (mode == Mode.CYCLE) {
-            cycle += RunContext.DT;
+            cycle += RunContext.DT * (cycle % whole < lull ? pace() : 1);
         }
+        scout(swarm);
         announce();
         speak();
         prepare(swarm);
@@ -237,6 +266,25 @@ public final class SwarmDirector implements Director {
             spend(swarm);
             elite(swarm);
             prize(swarm);
+        }
+    }
+
+    /** From tier 2 on: a lull with a task in it, and a shorter one for whoever lets it be. */
+    private void scout(Swarm swarm) {
+        if (mode != Mode.CYCLE || queen || untilSurge() <= CALLED) {
+            // So close to the wave a call would change nothing.
+            scout.forget();
+            return;
+        }
+        Body p = ctx.player().body();
+        boolean out = !swarm.closed(p.centerX(), p.footY()) && !ctx.player().dead();
+        if (ctx.spec().tier() > 1 && !ctx.spec().firstRun() && beat() == Beat.LULL && out) {
+            scout.lull((int) (cycle / whole), cycle % whole, layer());
+        }
+        if (scout.calls(out)) {
+            float skipped = untilSurge() - CALLED;
+            purse = Math.min(PURSE, purse + rate() * skipped * CALLED_SHARE);
+            cycle += lull + build - CALLED - cycle % whole;
         }
     }
 
@@ -312,8 +360,28 @@ public final class SwarmDirector implements Director {
                 part = 0;
                 misses = 0;
                 wish = null;
+                // Of two warnings the later one stands on top.
+                company(swarm);
                 ctx.events().emit(new GameEvent.Notice(t.notice));
             }
+        }
+    }
+
+    /** Two kinds at once ask for two answers: the runs of a tier differ more in that than in how many there are. */
+    private void company(Swarm swarm) {
+        if (queen || minute() < MIXED[ctx.spec().tier()]) {
+            return;
+        }
+        // Waves come twice as often there, and company is free: every second one keeps it at the usual number a minute.
+        if (restless() && (int) (cycle / whole) % 2 == 0) {
+            return;
+        }
+        List<Theme> some = COMPANY.get(layer()).stream().filter(t -> !t.parts.getFirst().type.equals(theme.parts.getFirst().type)
+                && swarm.room(t.parts.getFirst().type)).toList();
+        if (!some.isEmpty()) {
+            Theme t = some.get(waves.below(some.size()));
+            theme = theme.with(t);
+            ctx.events().emit(new GameEvent.Notice(t.notice));
         }
     }
 
@@ -339,7 +407,7 @@ public final class SwarmDirector implements Director {
                     * (1 + OVERTIME * overtime) * slack;
             case SURGE -> perCycle * surgeShare / surge;
             case CYCLE -> (queen ? QUEEN_SHARE : 1) * switch (beat()) {
-                case LULL -> perCycle * lullShare / lull;
+                case LULL -> perCycle * lullShare / lull * pace();
                 case BUILD -> perCycle * buildShare / build;
                 default -> perCycle * surgeShare / surge;
             };
@@ -413,14 +481,15 @@ public final class SwarmDirector implements Director {
                 wish(giant ? EnemyTypes.ALL.get(ELITE) : pick());
             }
         }
-        if (purse < wish.cost() * pack) {
+        boolean free = themed && part >= theme.own;
+        if (!free && purse < wish.cost() * pack) {
             saving += RunContext.DT;
             if (saving < PATIENCE || purse < wish.cost()) {
                 return;
             }
             pack = (int) (purse / wish.cost());
         }
-        Enemy first = swarm.arrive(wish.id(), wish.cost());
+        Enemy first = swarm.arrive(wish.id(), free ? 0 : wish.cost());
         if (wish.id().equals(ELITE) && (first != null || ++misses >= TRIES)) {
             giant = false;
         }
@@ -434,7 +503,9 @@ public final class SwarmDirector implements Director {
             wait = 0.5f;
             return;
         }
-        pay(wish);
+        if (!free) {
+            pay(wish);
+        }
         for (int i = 1; i < pack; i++) {
             int x = (int) first.body.centerX() + (i % 2 == 0 ? 1 : -1) * (i + 1) / 2 * 10;
             Enemy next = swarm.enemy(swarm.spawn(wish.id(), x, (int) first.body.footY()));
@@ -624,9 +695,9 @@ public final class SwarmDirector implements Director {
         h = (h * 31 + squads) * 31 + flank;
         h = h * 31 + (wish == null ? 0 : wish.id().hashCode());
         h = h * 31 + (line == null ? 0 : line.hashCode() + Float.floatToIntBits(lineWait));
-        h = h * 31 + (theme == null ? 0 : theme.notice().hashCode());
+        h = h * 31 + (theme == null ? 0 : theme.notice().hashCode() * 31 + theme.parts().hashCode());
         for (int n : new int[] {pack, part, misses, elites, spent, giant ? 1 : 0, opening ? 1 : 0, queen ? 1 : 0, prizesSent, prizeTries,
-                ((Swarm) ctx.swarm()).hiddenState()}) {
+                ((Swarm) ctx.swarm()).hiddenState(), scout.hiddenState()}) {
             h = h * 31 + n;
         }
         for (float f : new float[] {seconds, cycle, purse, borrowed, owed, saving, rest, wait, mercy, mercyWait, prizeAt[1], squadWait, slack}) {
@@ -708,12 +779,26 @@ public final class SwarmDirector implements Director {
 
     private float untilSurge(float cycle) {
         float at = cycle % whole;
-        return at < lull + build ? lull + build - at : 0;
+        return at < lull ? (lull - at) / pace() + build : at < lull + build ? lull + build - at : 0;
     }
 
     @Override
     public float minute() {
         return seconds / 60;
+    }
+
+    @Override
+    public ScoutView scout() {
+        return scout.view();
+    }
+
+    /** Its cycle has a pace and a promise of its own: as many points a minute as ever. */
+    private boolean restless() {
+        return Conditions.is(ctx.spec(), Conditions.RESTLESS);
+    }
+
+    private float pace() {
+        return restless() ? 1 : PACE[ctx.spec().tier()];
     }
 
     float purse() {

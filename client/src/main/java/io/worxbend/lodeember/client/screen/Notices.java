@@ -44,7 +44,7 @@ final class Notices {
     private final Deque<Line> praise = new ArrayDeque<>();
 
     static Rank rank(String id) {
-        if (id.startsWith("msg.siege_") || id.startsWith("msg.wave_") || id.startsWith("msg.weight_") || id.equals("msg.wake_warning")) {
+        if (id.startsWith("msg.siege_") || id.startsWith("msg.wave_") || id.startsWith("msg.with_") || id.startsWith("msg.scout") || id.startsWith("msg.weight_") || id.equals("msg.wake_warning")) {
             return Rank.WARNING;
         }
         // What a layer or a glutton is about has to be known now; the rest of the good news can wait.

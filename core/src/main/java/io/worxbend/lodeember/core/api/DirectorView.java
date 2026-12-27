@@ -10,4 +10,9 @@ public interface DirectorView {
 
     /** Minutes on the threat clock. */
     float minute();
+
+    /** The scout that is about to call the next wave, or null. */
+    default ScoutView scout() {
+        return null;
+    }
 }

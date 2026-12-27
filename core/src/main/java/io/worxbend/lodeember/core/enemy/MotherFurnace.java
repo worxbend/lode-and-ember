@@ -25,6 +25,9 @@ import io.worxbend.lodeember.core.phys.Terrain;
 final class MotherFurnace extends Enemy {
     private static final float HOT = 0.35f;
     private static final float CRACKED = 1.5f;
+    /** Every vent and every quenching leaves cracks that stay: the hot plates let so much more through each time, up to the most. */
+    private static final float WEAR = 0.1f;
+    private static final float WORN = 1;
     private static final float QUENCH = 8;
     private static final float LAST_QUENCH = 10;
     private static final float QUENCH_IMMUNE = 12;
@@ -91,6 +94,7 @@ final class MotherFurnace extends Enemy {
     private float cold;
     private float sinceVent;
     private float vent;
+    private float plates = HOT;
     private float lava;
     private int raised;
     private int dir = -1;
@@ -243,7 +247,8 @@ final class MotherFurnace extends Enemy {
     void recover() {
         if (dying == 0) {
             float most = maxHealth * BORDERS[Math.max(phase, phaseByHealth()) - 1];
-            health = Math.min(most, health + maxHealth * RECOVERY * DT);
+            // The more cracks she has, the less she mends.
+            health = Math.min(most, health + maxHealth * RECOVERY * DT * (WORN - plates) / (WORN - HOT));
         }
     }
 
@@ -502,6 +507,7 @@ final class MotherFurnace extends Enemy {
         if (quenched > 0) {
             quenched = Math.max(0, quenched - DT);
             if (quenched == 0) {
+                wear();
                 quenchImmune = QUENCH_IMMUNE;
                 cue("sfx.boss_roar");
             }
@@ -510,6 +516,9 @@ final class MotherFurnace extends Enemy {
         sinceVent += DT;
         if (vent > 0) {
             vent = Math.max(0, vent - DT);
+            if (vent == 0) {
+                wear();
+            }
         } else if (sinceVent >= VENT_EVERY && act == Act.WALK) {
             sinceVent = 0;
             vent = VENT;
@@ -523,6 +532,10 @@ final class MotherFurnace extends Enemy {
                 quench();
             }
         }
+    }
+
+    private void wear() {
+        plates = Math.min(WORN, plates + WEAR);
     }
 
     /** Water that reaches the plates turns to steam. Flying drops pass through the box in about 15 ticks. */
@@ -592,7 +605,7 @@ final class MotherFurnace extends Enemy {
 
     @Override
     float toll(Damage.Kind kind, int source) {
-        return source == id ? 0 : quenched > 0 || vent > 0 || stunned > 0 ? CRACKED : HOT;
+        return source == id ? 0 : quenched > 0 || vent > 0 || stunned > 0 ? CRACKED : plates;
     }
 
     // ---- her arena
@@ -688,7 +701,7 @@ final class MotherFurnace extends Enemy {
     @Override
     int hiddenState() {
         int h = phase * 31 + bites;
-        for (float f : new float[] {stunned, sinceBite, retreat, retreatWait, bite}) {
+        for (float f : new float[] {stunned, sinceBite, retreat, retreatWait, bite, plates}) {
             h = h * 31 + Float.floatToIntBits(f);
         }
         return h;

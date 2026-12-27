@@ -109,6 +109,30 @@ class MotherFurnaceTest {
     }
 
     @Test
+    void every_vent_leaves_cracks_so_that_no_fight_goes_on_for_ever() {
+        try (Cave c = cave()) {
+            MotherFurnace m = wake(c);
+            float last = m.toll(Damage.Kind.BULLET, 0);
+            for (int k = 0; k < 9; k++) {
+                for (int i = 0; i < 40 * 60 && m.variant() == 0; i++) {
+                    c.safeTicks(1);
+                }
+                for (int i = 0; i < 10 * 60 && m.variant() != 0; i++) {
+                    c.safeTicks(1);
+                }
+                float now = m.toll(Damage.Kind.BULLET, 0);
+                assertTrue(k > 5 ? now >= last : now > last, k + ": " + last + " then " + now);
+                last = now;
+            }
+            assertEquals(1, last, 0.001f);
+            bring(m, 0.9f);
+            float worn = m.health;
+            m.recover();
+            assertEquals(worn, m.health, "and she no longer mends");
+        }
+    }
+
+    @Test
     void the_phases_bring_new_attacks() {
         try (Cave c = cave()) {
             MotherFurnace m = wake(c);

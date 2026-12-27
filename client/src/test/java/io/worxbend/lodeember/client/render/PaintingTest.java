@@ -10,6 +10,7 @@ import io.worxbend.lodeember.core.api.RunSpec;
 import io.worxbend.lodeember.core.cell.CellWorld;
 import io.worxbend.lodeember.core.cell.Mat;
 import io.worxbend.lodeember.core.cell.Materials;
+import io.worxbend.lodeember.core.scenario.Arena;
 import io.worxbend.lodeember.core.scenario.Scenario;
 import io.worxbend.lodeember.core.util.Registry;
 import java.util.Arrays;
@@ -125,7 +126,9 @@ class PaintingTest {
     @ParameterizedTest
     @MethodSource("scenes")
     void renderScenariosRun(String name) {
-        Scenario s = scenarios().get(name);
+        Scenario whole = scenarios().get(name);
+        // The six bases differ only in what stands on them: one in the whole mountain is enough.
+        Scenario s = name.matches("base_level[1-5]") ? whole.withWorld(new Arena()) : whole;
         try (var run = s.start(1)) {
             for (int t = 0; t < 3; t++) {
                 run.tick(s.script().input(t, run));
