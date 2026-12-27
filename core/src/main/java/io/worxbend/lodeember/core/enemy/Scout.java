@@ -66,8 +66,8 @@ final class Scout {
         ctx.events().emit(new GameEvent.Cue(CRY, p.centerX() + dx, p.centerY() + dy, 0.7f));
     }
 
-    /** True in the one tick in which it calls. */
-    boolean calls() {
+    /** True in the one tick in which it calls. @param out the player is where a wave would find him */
+    boolean calls(boolean out) {
         if (one == null) {
             return false;
         }
@@ -84,7 +84,7 @@ final class Scout {
             return false;
         }
         Body p = ctx.player().body();
-        if (Math.abs(p.centerX() - b.centerX()) < NEAR && Math.abs(p.centerY() - b.centerY()) < NEAR / 2) {
+        if (out && Math.abs(p.centerX() - b.centerX()) < NEAR && Math.abs(p.centerY() - b.centerY()) < NEAR / 2) {
             watched += RunContext.DT;
         }
         if (watched < NEEDS) {

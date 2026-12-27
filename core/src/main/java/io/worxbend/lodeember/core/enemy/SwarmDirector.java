@@ -79,6 +79,8 @@ public final class SwarmDirector implements Director {
     private static final float THEMES = 1;
     private static final float THEMES_FIRST_TIER = 2;
     private static final float NOTICE = 5;
+    /** Seconds before the surge to which a call puts the clock: its own line can be read before the wave is announced. */
+    private static final float CALLED = NOTICE + 2.5f;
     /** So long in a layer brings those who live there, whatever the minute; but nobody from the first layer before minute 1. */
     private static final float AT_HOME = 45;
     /** Tries to find room for a part of a theme before it is left out. */
@@ -249,19 +251,20 @@ public final class SwarmDirector implements Director {
 
     /** From tier 2 on: a lull with a task in it, and a shorter one for whoever lets it be. */
     private void scout(Swarm swarm) {
-        if (mode != Mode.CYCLE || queen || beat() == Beat.SURGE) {
+        if (mode != Mode.CYCLE || queen || untilSurge() <= CALLED) {
+            // So close to the wave a call would change nothing.
             scout.forget();
             return;
         }
         Body p = ctx.player().body();
-        if (ctx.spec().tier() > 1 && !ctx.spec().firstRun() && beat() == Beat.LULL && !swarm.closed(p.centerX(), p.footY()) && !ctx.player().dead()) {
+        boolean out = !swarm.closed(p.centerX(), p.footY()) && !ctx.player().dead();
+        if (ctx.spec().tier() > 1 && !ctx.spec().firstRun() && beat() == Beat.LULL && out) {
             scout.lull((int) (cycle / CYCLE), cycle % CYCLE, layer());
         }
-        // Later than its notice the wave has been announced already.
-        if (scout.calls() && untilSurge() > NOTICE) {
-            float skipped = untilSurge() - NOTICE - RunContext.DT / 2;
+        if (scout.calls(out)) {
+            float skipped = untilSurge() - CALLED;
             purse = Math.min(PURSE, purse + rate() * skipped * CALLED_SHARE);
-            cycle += LULL + BUILD - NOTICE - RunContext.DT / 2 - cycle % CYCLE;
+            cycle += LULL + BUILD - CALLED - cycle % CYCLE;
         }
     }
 
@@ -668,7 +671,7 @@ public final class SwarmDirector implements Director {
         h = (h * 31 + squads) * 31 + flank;
         h = h * 31 + (wish == null ? 0 : wish.id().hashCode());
         h = h * 31 + (line == null ? 0 : line.hashCode() + Float.floatToIntBits(lineWait));
-        h = h * 31 + (theme == null ? 0 : theme.notice().hashCode());
+        h = h * 31 + (theme == null ? 0 : theme.notice().hashCode() * 31 + theme.parts().hashCode());
         for (int n : new int[] {pack, part, misses, elites, spent, giant ? 1 : 0, opening ? 1 : 0, queen ? 1 : 0, prizesSent, prizeTries,
                 ((Swarm) ctx.swarm()).hiddenState(), scout.hiddenState()}) {
             h = h * 31 + n;

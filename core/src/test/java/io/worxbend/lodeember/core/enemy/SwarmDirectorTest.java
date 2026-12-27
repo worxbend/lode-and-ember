@@ -1,6 +1,7 @@
 package io.worxbend.lodeember.core.enemy;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.worxbend.lodeember.core.api.Damage;
@@ -25,6 +26,13 @@ import org.junit.jupiter.api.Timeout;
 /** The numbers of game-design.md section 10. Minutes of play in one test take more than the usual limit on a busy machine. */
 @Timeout(300)
 class SwarmDirectorTest {
+    /** Only the director, and nobody is cleared away. */
+    private static void only(Cave c, float seconds) {
+        for (int i = Math.round(seconds * 60); i > 0; i--) {
+            c.director.tick();
+        }
+    }
+
     /** Lets time pass for the director alone. What it sends is taken away at once. */
     private static void pass(Cave c, float seconds) {
         for (int i = Math.round(seconds * 60); i > 0; i--) {
@@ -307,10 +315,47 @@ class SwarmDirectorTest {
                 c.director.tick();
             }
             assertTrue(said.contains("msg.scout_called"), said.toString());
-            c.director.tick();
+            assertEquals("msg.scout_called", said.getLast(), "alone for as long as a line stays");
+            assertEquals(7.5f, c.director.untilSurge(), 0.1f);
+            only(c, 2);
+            assertEquals("msg.scout_called", said.getLast());
+            only(c, 1);
             assertTrue(said.getLast().startsWith("msg.wave_"), said.toString());
-            assertEquals(5, c.director.untilSurge(), 0.1f);
+            assertEquals(4.5f, c.director.untilSurge(), 0.1f);
             assertTrue(hash != c.director.hiddenState());
+        }
+    }
+
+    @Test
+    void a_scout_does_not_claim_a_wave_that_comes_anyway() {
+        try (Cave c = new Cave(new RunSpec(5, "msn.haul", 2, "res.iron", 60, 1, false), Mat.STONE, List.of())) {
+            List<String> said = new ArrayList<>();
+            Enemy scout = scouted(c, said);
+            // Its time would be up between the announcement of the wave and the wave.
+            while (c.director.untilSurge() > Scout.NEEDS + 3 && c.director.scout() != null) {
+                c.director.tick();
+            }
+            assertTrue(c.director.scout() != null);
+            scout.body.x = 600;
+            only(c, 16);
+            assertFalse(said.contains("msg.scout_called"), said.toString());
+            assertEquals(null, c.director.scout());
+        }
+    }
+
+    @Test
+    void a_scout_waits_while_the_player_is_at_home() {
+        try (Cave c = new Cave(new RunSpec(5, "msn.haul", 2, "res.iron", 60, 1, false), Mat.STONE, List.of())) {
+            List<String> said = new ArrayList<>();
+            Enemy scout = scouted(c, said);
+            int home = c.run.layout().baseX();
+            int sky = c.run.layout().groundY();
+            c.run.player().teleport(home, sky);
+            scout.body.placeFeet(home + 60, sky);
+            assertTrue(c.swarm.closed(home, sky));
+            only(c, Scout.NEEDS + 3);
+            assertEquals(0, c.director.scout().call01(), 0.001f);
+            assertFalse(said.contains("msg.scout_called"), said.toString());
         }
     }
 

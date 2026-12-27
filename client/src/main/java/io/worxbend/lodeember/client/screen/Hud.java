@@ -898,7 +898,7 @@ final class Hud {
             if (shown == 1) {
                 if (ice) {
                     above(c, m.x(), y, glyph, rgb);
-                } else if (!home || run.channel() == null) {
+                } else if (!home || run.channel() == null || !run.channel().id().equals("crank")) {
                     // Whoever cranks a gate is on the way already.
                     point(c, m.x(), y, glyph, rgb, home, home ? null : remaining());
                 }
@@ -1050,7 +1050,8 @@ final class Hud {
     /** What hangs over the picture: an arrow at the upper edge in the very column of the thing, so that one shoots straight at it. */
     private void above(Canvas c, float worldX, float worldY, Glyph glyph, int rgb) {
         float x = screenX(c, worldX);
-        if (inView(c, x, screenY(c, worldY)) || x < 12 || x > c.w() - 12) {
+        // Who has climbed past it must not be sent further up.
+        if (screenY(c, worldY) > c.h() - 8 || inView(c, x, screenY(c, worldY)) || x < 12 || x > c.w() - 12) {
             point(c, worldX, worldY, glyph, rgb, true);
             return;
         }
