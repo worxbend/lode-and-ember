@@ -88,4 +88,5 @@ never renamed**, and `Mat` numbers are never reused.
 
 `scripts/` holds what is run by hand; [testing.md](../testing.md) explains the ones for playing and measuring. Main classes in
 the test sources measure or draw one thing each: `CellBench`, `SwarmBench`, `PaintBench`, `MinerBench` (by way of
-`scripts/bench.sh`), `SeedSweep`, `WorldPicture`, `SoundSheet`, `RunTape`.
+`scripts/bench.sh`), `SurgeBench`, `StandSiege`, `PayoffBench`, `OverclockBench`, `SeedSweep`, `ConditionSweep`, `ShardSweep`,
+`WorldPicture`, `SoundSheet`, `RunTape`.

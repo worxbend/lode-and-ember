@@ -15,7 +15,7 @@ get out before the Deep wakes.
 | ![The base](docs/images/base.png) | ![Rootloam](docs/images/rootloam.png) |
 | ![Tar Hollows](docs/images/tar-hollows.png) | ![Rimevault](docs/images/rimevault.png) |
 
-![The Mother Furnace, quenched](docs/images/furnace.png)
+![The Mother Furnace, with ice hanging through the ceiling above her](docs/images/furnace.png)
 
 ## The first shift
 
@@ -27,8 +27,8 @@ explains the job, staying alive, ores, creatures, contracts, tools and the keys.
 ## An expedition
 
 1. **Pick a contract**: bring together a quota of ore, fill a crucible with molten gold, restart three boilers, choke
-   three vents of lava, or quench the Mother Furnace at the bottom. Later ones may have a
-   **condition**: more gas, richer veins, a broken gate network, rock that breaks twice as wide, waves without a lull.
+   three vents of lava, or quench the Mother Furnace at the bottom. Later ones may have one of ten **conditions**: more gas,
+   a broken gate network, half the lamp, rock that breaks twice as wide.
 2. **Dig.** The mountain is new every time: four layers, each more reactive than the last, and each with a second face
    that turns up now and then: loose sandstone, gas-filled works, drowned halls, glass. Drill the ore, or blast, burn,
    flood or freeze your way to it. A post with a picture marks a **short way** past the long dry one: quicker, with good
@@ -41,17 +41,16 @@ explains the job, staying alive, ores, creatures, contracts, tools and the keys.
 4. **Go home.** Power the old gates with ore, or crank them by hand, and jump to the base on the surface. The guild pays
    for your very first gate. Loot in the Vault is yours for good and pays for upgrades, weapons and tools on the spot.
 5. **Get out.** Fulfilling the contract wakes the Deep. Lava climbs after you. **Embershards** beside the way up pay extra
-   and make the lava faster. Reach the base, start the Ascender and
-   hold on through three waves until it is ready, freeing the counterweights that stick. Then board, or ring the bell for **overtime**: every further shift pays
-   more ore, and dying loses all of that pay. A quota of ore is safe in the Vault by then.
+   and make the lava faster. Reach the base, start the Ascender and hold on through three acts until it is ready, freeing the
+   counterweights that stick. Then board, or ring the bell for **overtime**: every further shift pays more ore, and dying
+   loses all of that pay. A quota of ore is safe in the Vault by then.
 
 When a run ends, the summary counts what it brought, feat by feat, and sells you the next building right there.
 
 From the second contract on there is a **side job**: some of another ore for three quarters more pay, if you dare to stay.
-Short tasks come up during a run, chains of kills and veins cleared to the last bit bring glimmer, and 41 **feats** each
-pay once and are kept for good. The guild adds **commissions**, small goals that each pay once. Caches in the caves offer ore, a card or a rest, and
-shrines a good card for whoever deals with the guardian.
-Four seconds without a scratch and your health comes back, up to one half.
+Short tasks come up during a run, chains of kills and veins cleared to the last bit bring glimmer. About 40 **feats** and a
+dozen guild **commissions** each pay once. Caches in the caves offer ore, a card or a rest, and shrines a good card for
+whoever deals with the guardian. Four seconds without a scratch and your health comes back, up to one half.
 
 If you die, you lose what is in the bag. The Vault and everything you built stay.
 
@@ -80,8 +79,8 @@ and captions, and assists: less damage taken and a slower game. Assists cost not
 ## Install
 
 Get the newest version from the [releases page](https://github.com/worxbend/lode-and-ember/releases/latest);
-[CHANGELOG.md](CHANGELOG.md) says what is new. The packages bring their own Java. They need a graphics driver with OpenGL
-3.2. Pick `amd64` for Intel and AMD, `arm64` for ARM.
+[CHANGELOG.md](CHANGELOG.md) says what is new, and what will come with the next one: this page describes `main`. The packages
+bring their own Java. They need a graphics driver with OpenGL 3.2. Pick `amd64` for Intel and AMD, `arm64` for ARM.
 
 | File | How to start it |
 |---|---|
@@ -129,7 +128,8 @@ Start with [CONTRIBUTING.md](CONTRIBUTING.md); [the map of the code](docs/design
 
 `site/` is plain HTML, CSS and JavaScript without a build step. The mountain at the top is `site/mountain.js`, a small
 simulation of its own. To look at it, run `python3 -m http.server -d site`. Every change on `main` goes online through
-`.github/workflows/site.yml`, which also fills in the latest release. `scripts/make-webfont.py` makes the web font.
+`.github/workflows/site.yml`, which also fills in the latest release. `scripts/site-films.py` records its films in
+the real game, `scripts/make-webfont.py` makes the web font.
 
 ## Making packages
 

@@ -17,9 +17,17 @@
     <p>
       Take a contract, dig down, fill the bag, get home, build the base up, and get out before the Deep wakes.
     </p>
+    <ul>
+      <li>A new mountain every time: four layers, old gates, short ways past the long one, and rooms with a prize and two answers</li>
+      <li>Five kinds of contract: haul ore, pour molten gold, restart boilers, choke vents of lava, quench the Mother Furnace</li>
+      <li>A swarm that grows by the minute, and cards that change how a weapon works</li>
+      <li>A climb ahead of the lava, and a siege at a base you have built up yourself</li>
+      <li>Changeable keys, large text, captions, less motion, fewer flashes and free assists</li>
+    </ul>
   </description>
   <launchable type="desktop-id">io.worxbend.LodeAndEmber.desktop</launchable>
-  <url type="homepage">https://github.com/worxbend/lode-and-ember</url>
+  <url type="homepage">https://worxbend.github.io/lode-and-ember/</url>
+  <url type="vcs-browser">https://github.com/worxbend/lode-and-ember</url>
   <url type="bugtracker">https://github.com/worxbend/lode-and-ember/issues</url>
   <screenshots>
     <screenshot type="default">
@@ -29,6 +37,10 @@
     <screenshot>
       <image>https://raw.githubusercontent.com/worxbend/lode-and-ember/main/docs/images/base.png</image>
       <caption>The base on the surface</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/worxbend/lode-and-ember/main/docs/images/furnace.png</image>
+      <caption>The Mother Furnace at the bottom</caption>
     </screenshot>
   </screenshots>
   <categories>

@@ -1,6 +1,6 @@
 # Lode & Ember: Engine Design
 
-Status: baseline for the first build. Companion to `game-design.md` (rules, ids, numbers) and `art-audio.md` (look, light, sound). Where this file and those disagree about *what the game does*, they win; about *how the code does it*, this file wins.
+Status: how the code on `main` works. Companion to `game-design.md` (rules, ids, numbers) and `art-audio.md` (look, light, sound). Where this file and those disagree about *what the game does*, they win; about *how the code does it*, this file wins.
 
 **Evidence labels.** *Measured* = run in a throwaway prototype on this machine. *Checked* = read from the real file or a real run. Everything else is design and still has to be proven by the tests in section 15.
 
@@ -457,6 +457,6 @@ What a cell step costs is printed by the main class `CellBench`, light and pictu
 | Boards without OpenGL 3.2 core (for example Raspberry Pi) | keep shaders to features shared with GLSL ES 300 and put the version header in one place, so an ES mode can be added. Decide when somebody with such a board asks |
 | Worst-case scenes exceed the budget on slow machines | the load cap; then a smaller window. A smaller window changes the simulation, so it is fixed at the start of a run and stored in replays |
 | Seams between chunks show as stripes in falling sand | solved by the bottom to top order of 5.1; the `sandbox` scene shows it |
-| Liquids level slowly over wide distances | accept, or raise `spread`; do not add pressure simulation in the first build |
+| Liquids level slowly over wide distances | accept, or raise `spread`; do not add pressure simulation |
 | `core.run` becomes a dumping ground | one class per system (`MissionSystem`, `GateSystem`, `LootSystem`...); `Expedition` only orders them |
 | LWJGL override breaks something in libGDX | fall back to 3.3.3 and accept the warning; both ran here |

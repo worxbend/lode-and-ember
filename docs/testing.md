@@ -24,6 +24,9 @@ minutes without orders. Always `stop` a session you started.
 prepared cave and a script of keys:
 twenty seconds of work for the machine, 7.6 seconds of play, one blast. Look at it before committing it, and keep it below 2.5 MB.
 
+`scripts/site-films.py` records the films of the website (`site/media`) in the real game: a scenario, a seed, orders
+and the bot, 300 kB each at most. After a change of the rules the same orders give another film, so watch it to its end.
+
 ## Playing
 
     scripts/play.py -s NAME start --scenario tier1 --seed 3

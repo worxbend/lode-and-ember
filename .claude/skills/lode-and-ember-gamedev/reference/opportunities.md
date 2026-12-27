@@ -33,6 +33,7 @@ seen in the code, "measured" means a run, "idea" is a judgement. The last measur
 
 - Tar Hollows is brown on brown, with loud strata lines on solid rock that compete with creatures. The rims of the creatures solve
   the worst of it; the strata are still loud.
+- With an embershard on the back the corner of the screen holds seven lines on the way out (seen, film `rimevault` of the website).
 - Death by one's own fire, blast or acid is the main complaint about Noita. The summary names it; the reticle does not show
   how far the own blast reaches (idea).
 - Hints linger 4 s after their reason (read, `Hints.LINGER`), so a falling player reads about a gate already out of sight.
