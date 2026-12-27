@@ -303,12 +303,12 @@ public final class StructureSystem implements Structures {
         ctx.loot().refund(home);
     }
 
-    /** What the view does not show but decides the future: who paid. */
+    /** What the view does not show but decides the future: what was paid, and who paid. */
     @Override
     public int hiddenState() {
         int h = Float.floatToIntBits(freePlatformIn);
         for (Built b : standing) {
-            h = h * 31 + b.banked.units().hashCode();
+            h = (h * 31 + b.paid.units().hashCode()) * 31 + b.banked.units().hashCode();
         }
         return h;
     }

@@ -6,7 +6,7 @@ next version, and the release page on GitHub shows it.
 ## Unreleased
 
 - A Relay Gate built after the Deep has woken starts dark, like every other gate, and has to be cranked. Cranking your own
-  takes half as long as an old one, so place it early or hold the spot.
+  takes half as long as an old one, so place it early or hold the spot. A relay without power now looks dark.
 - Taking a structure back returns half to where it was paid from. The Vault's share goes straight back to the Vault and no
   longer counts towards a quota.
 - Build mode at the base counts the ore in the Vault, and says when the Vault pays.

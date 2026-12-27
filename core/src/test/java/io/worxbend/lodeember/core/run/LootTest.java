@@ -250,6 +250,36 @@ class LootTest {
         }
     }
 
+    /** Level-ups drop loot while a lump is being picked up. */
+    @Test
+    void whatDropsDuringAPickupNeitherLosesNorDoublesAnything() {
+        try (Expedition run = RunRules.arena(Profile.fresh(1))) {
+            RunRules.stand(run, 300);
+            RunRules.idle(run, 2);
+            float x = run.player().body().centerX();
+            float y = run.player().body().centerY();
+            NuggetField field = new NuggetField(run);
+            for (int i = 0; i < 400; i++) {
+                field.drop("res.glimmer", 1, x, y);
+            }
+            int[] got = {0};
+            boolean[] dropped = {false};
+            NuggetField.Taker taker = (_, units, _, _) -> {
+                if (units > 0 && !dropped[0]) {
+                    dropped[0] = true;
+                    field.drop("res.iron", 1, x, y);
+                    field.drop("res.glimmer", 7, x, y);
+                }
+                got[0] += units;
+                return units == 0 ? 1 : units;
+            };
+            for (int i = 0; i < 300; i++) {
+                field.tick(RunPhase.OBJECTIVE, taker);
+            }
+            assertEquals(408, got[0] + field.all().stream().mapToInt(Nugget::units).sum());
+        }
+    }
+
     @Test
     void glimmerLevelsUpAndTheGameWaitsForTheCard() {
         try (Expedition run = RunRules.scenario("cards")) {

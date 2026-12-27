@@ -146,7 +146,10 @@ final class NuggetField {
             float reach = glimmer && siege && l.age > SIEGE_AGE ? Math.max(near, SIEGE_REACH) : near;
             if (alive && l.age > 10 && d <= reach && taker.take(l.resourceId, 0, l.x, l.y) > 0) {
                 if (d <= TOUCH) {
-                    l.units -= taker.take(l.resourceId, l.units, l.x, l.y);
+                    // Out of the field while it is taken: a level-up may drop loot now, and that must not join it.
+                    int units = l.units;
+                    l.units = 0;
+                    l.units += units - taker.take(l.resourceId, units, l.x, l.y);
                     l.vx = 0;
                     l.vy = 0;
                 } else {
