@@ -68,6 +68,9 @@ final class Miner implements Scenario.Script {
     private boolean cooling;
     /** The vent it is at, while it looks for water. */
     private Prop bowl;
+    private int ventId;
+    private float ventLeft;
+    private long ventSince;
     private GateView exit;
     private long exitAt;
     /** Places that gave nothing for a long time. */
@@ -143,6 +146,7 @@ final class Miner implements Scenario.Script {
             over = 0;
             exitAt = 0;
             exit = null;
+            ventId = 0;
         }
         now = tick;
         buttons = 0;
@@ -447,8 +451,19 @@ final class Miner implements Scenario.Script {
         if (next == null) {
             return;
         }
-        bowl = next;
         int side = me().centerX() < next.x() ? -1 : 1;
+        if (next.value01() < ventLeft - 0.05f || next.id() != ventId) {
+            ventId = next.id();
+            ventLeft = next.value01();
+            ventSince = now;
+        }
+        if (now - ventSince > 60 * 25) {
+            // The water it knows of is out of reach: a minute beside the bowl does it as well.
+            go(next.x() + side * 64, next.y(), 8);
+            ventSince = now - ventSince > 60 * 85 ? now : ventSince;
+            return;
+        }
+        bowl = next;
         fetchWater(next.x() + side * 64, next.y(), next.x(), next.y() - 20);
         bowl = null;
     }

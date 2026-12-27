@@ -142,6 +142,24 @@ class VentsTest {
     }
 
     @Test
+    void anOpenedLakeOfLavaCannotFeedAVentForEver() {
+        try (Expedition run = RunRules.scenario("vents")) {
+            beside(run, 1);
+            Prop v = vent(run, 1);
+            flood(run, 1, 150);
+            for (int s = 0; s < 240 && !vent(run, 1).state().equals("open"); s++) {
+                for (int x = 0; x < 10; x++) {
+                    run.world().put(v.x() + x, v.y() - 6, Mat.LAVA);
+                }
+                float before = vent(run, 1).value01();
+                wait(run, 60);
+                assertTrue(vent(run, 1).value01() < before + 0.03f, "never hotter again");
+            }
+            assertEquals(1, run.mission().done());
+        }
+    }
+
+    @Test
     void itSpitsAFewTicksAndSaysSoBefore() {
         try (Expedition run = RunRules.scenario("vents")) {
             beside(run, 0);

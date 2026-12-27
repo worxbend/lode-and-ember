@@ -24,6 +24,8 @@ final class VentsContract implements Contract {
     /** Seconds it has to stay below that. */
     private static final float SMOTHER = 5;
     private static final int LOOK = 6;
+    /** Cells that may leave the bowl for a moment and fall back. */
+    private static final int SPLASH = 12;
     /** Ticks in which a crust sinks by one row. */
     private static final int SINK = 3;
     /** Rows above the floor in which a crust is still pulled down. */
@@ -57,6 +59,8 @@ final class VentsContract implements Contract {
         /** Lava at the start, 0 until it was measured. */
         int full;
         int lava;
+        /** The least there has been: a vent never gets hotter again. */
+        int least;
         float low;
         float condensed;
         boolean dry;
@@ -95,6 +99,7 @@ final class VentsContract implements Contract {
         for (Vent v : vents) {
             v.lava = count(v);
             v.full = Math.max(1, v.lava);
+            v.least = v.lava;
         }
     }
 
@@ -117,6 +122,11 @@ final class VentsContract implements Contract {
         }
         if (run.tick() % LOOK == 0) {
             v.lava = count(v);
+            if (v.lava > v.least + SPLASH) {
+                skin(v, v.lava - v.least);
+                v.lava = v.least;
+            }
+            v.least = Math.min(v.least, v.lava);
         }
         if (run.tick() % 60 == 0) {
             v.dry = waterNear(v) < DRY;
@@ -148,6 +158,19 @@ final class VentsContract implements Contract {
                 if ((here == Mat.LAVA || hole && (here == Mat.AIR || here == Mat.STEAM)) && crust(world.mat(x, y - 1))) {
                     world.set(x, y - 1, world.get(x, y));
                     world.set(x, y, above);
+                }
+            }
+        }
+    }
+
+    /** Lava that runs in from elsewhere sets as it arrives. A lake that somebody opened could otherwise feed a vent for ever. */
+    private void skin(Vent v, int cells) {
+        CellWorld world = run.world();
+        for (int y = v.at.y(); y < v.at.y() + v.depth && cells > 0; y++) {
+            for (int x = v.at.x() - VentBowl.HALF; x < v.at.x() + VentBowl.HALF && cells > 0; x++) {
+                if (world.mat(x, y) == Mat.LAVA) {
+                    world.put(x, y, Mat.BASALT);
+                    cells--;
                 }
             }
         }
@@ -352,6 +375,7 @@ final class VentsContract implements Contract {
         int h = 0;
         for (Vent v : vents) {
             h = h * 31 + v.lava;
+            h = h * 31 + v.least;
             h = h * 31 + (v.done ? 1 : 0) + (v.dry ? 2 : 0);
             h = h * 31 + Float.floatToIntBits(v.low);
             h = h * 31 + Float.floatToIntBits(v.condensed);
