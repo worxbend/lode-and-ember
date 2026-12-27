@@ -17,6 +17,10 @@ final class SeedSweep {
     /** A different contract for each seed in turn. */
     static RunSpec spec(long seed) {
         String[] c = CONTRACTS[Math.floorMod(seed, CONTRACTS.length)];
+        if (c[0].equals("msn.haul") && c[1].equals("4") && Math.floorMod(seed, 2) == 1) {
+            // The other ore of that layer, which needs many more veins.
+            return new RunSpec(seed, "msn.haul", 4, "res.gold", 170, 1, false);
+        }
         return c[0].equals("first") ? RunSpec.first(seed) : WorldPicture.spec(seed, c[0], Integer.parseInt(c[1]));
     }
 

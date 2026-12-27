@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.ResourceLock;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /** The short ways, walked and set off by hand. */
 @ResourceLock("big-world")
@@ -104,21 +105,22 @@ class ForkTest {
         }
     }
 
-    /** Nobody waits behind the lava: what runs on walls takes the ceiling. */
-    @Test
-    void aSwarmComesAcrossTheLava() {
+    /** Nobody waits behind the lava: what runs on walls takes the ceiling, others jump, fly or do not mind. */
+    @ParameterizedTest
+    @ValueSource(strings = {"enm.skitterling", "enm.rimeback", "enm.magmaw", "enm.gasbag"})
+    void aSwarmComesAcrossTheLava(String type) {
         try (Expedition run = Scenarios.all().get("fork4").start(SEED)) {
             Fork f = fork(run, 4);
             int far = dir(f) > 0 ? f.left() + f.w() - 14 : f.left() + 14;
             for (int i = 0; i < 4; i++) {
-                run.swarm().spawn("enm.skitterling", far - i * 5 * dir(f), f.top() + f.h() - Fork.PIT);
+                run.swarm().spawn(type, far - i * 5 * dir(f), f.top() + f.h() - Fork.PIT);
             }
             int came = 0;
             for (int i = 0; i < 900 && came == 0; i++) {
                 run.player().heal(100);
                 run.tick(new PlayerInput(0, far, f.top()));
                 for (EnemyView e : run.enemies()) {
-                    came += e.type().equals("enm.skitterling") && Math.abs(e.body().centerX() - run.player().body().centerX()) < 40 ? 1 : 0;
+                    came += e.type().equals(type) && Math.abs(e.body().centerX() - run.player().body().centerX()) < 40 ? 1 : 0;
                 }
             }
             assertTrue(came > 0, "still on the other side");
