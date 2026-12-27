@@ -192,6 +192,14 @@ final class SoundTable {
         });
         once("skitter_bite", FIGHT, 2, 0.4, s -> s.noise(0.06, hit(0.001, 0.04)).band(1200, 3));
         once("skitter_die", FIGHT, 3, 0.4, SoundTable::squelch);
+        // Coats: a wet slap, thin ice, a pot that cracks, a hiss.
+        once("coat_tar", FIGHT, 2, 0.4, s -> squelch(s).speed(0.62).low(900));
+        once("coat_rime", FIGHT, 2, 0.4, s -> shatter(s).speed(1.25).add(s.noise(0.2, hit(0.002, 0.16)).high(3500), 0.5));
+        once("coat_crack", FIGHT, 2, 0.45, s -> clank(s).speed(0.7).add(chip(s).speed(0.6), 0.9, 0.03));
+        once("coat_gas", FIGHT, 2, 0.32, s -> s.noise(0.45, hit(0.02, 0.38)).band(1300, 2));
+        once("steam_burst", FIGHT, 3, 0.45, s -> s.noise(0.5, hit(0.004, 0.42)).filter(Pass.HIGH, sweep(1400, 3600, 0.4), 0.8)
+                .add(s.sine(0.16, 95, hit(0.001, 0.13)), 0.8));
+        once("quarry", FIGHT, 2, 0.5, s -> collapse(s).speed(1.7).add(chip(s).speed(0.5), 0.8));
         once("borer_rumble", URGENT, 1, 0.65, s -> s.noise(0.85, swell(0.1, 0.55, 0.2)).low(140).gain(1.5)
                 .shape(gate(flat(17))).drive(2));
         once("borer_lunge", FIGHT, 2, 0.5, s -> s.osc(SAW, 0.28, sweep(70, 210, 0.15), hit(0.01, 0.25)).low(1200).drive(2));

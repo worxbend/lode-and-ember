@@ -161,7 +161,14 @@ final class SpriteBook {
 
     private void skitterling() {
         String id = "enm.skitterling";
-        Grid g = grid(id);
+        skitterling(id, grid(id));
+        // The coats, in the order of EnemyView.variant.
+        for (int look = 1; look <= 6; look++) {
+            skitterling(id + "@" + look, grid(id + "@" + look));
+        }
+    }
+
+    private void skitterling(String id, Grid g) {
         grids(id, "run", 3, true, g, g.legs(".nh.h.h..h.", ".h.h..h.h.."), g.legs("n..hh..hh..", "h..h..h..h."),
                 g.legs(".nh..hh..h.", "..h.h...h.h"));
         grids(id, "hop", 60, true, g.legs("n.hh...hh..", "hh.......hh"));

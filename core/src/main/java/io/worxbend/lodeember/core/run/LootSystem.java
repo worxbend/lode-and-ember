@@ -37,6 +37,9 @@ final class LootSystem implements Loot, BagView {
     private long lost;
     private int towardsGlimmer;
     private int towardsHealing;
+    /** Deep Charge. */
+    private static final int UNITS_PER_CHARGE = 20;
+    private int towardsCharge;
     private float bagFullWait;
 
     LootSystem(Expedition run) {
@@ -148,6 +151,12 @@ final class LootSystem implements Loot, BagView {
     private void count(Method method, int units, float x, float y) {
         won.merge(method, units, Integer::sum);
         towardsGlimmer += units;
+        if (method == Method.BLASTED && run.stats().rank("up.deep_charge") > 0) {
+            towardsCharge += units;
+            for (; towardsCharge >= UNITS_PER_CHARGE; towardsCharge -= UNITS_PER_CHARGE) {
+                run.player().resupply();
+            }
+        }
         if (towardsGlimmer >= UNITS_PER_GLIMMER) {
             nuggets.drop(GLIMMER, towardsGlimmer / UNITS_PER_GLIMMER, x, y);
             towardsGlimmer %= UNITS_PER_GLIMMER;
@@ -293,6 +302,6 @@ final class LootSystem implements Loot, BagView {
 
     /** What the public view does not show but decides the future. */
     int hiddenState() {
-        return 31 * (31 * remainder.hashCode() + towardsGlimmer) + towardsHealing;
+        return 31 * (31 * remainder.hashCode() + towardsGlimmer) + towardsHealing + 1000 * towardsCharge;
     }
 }

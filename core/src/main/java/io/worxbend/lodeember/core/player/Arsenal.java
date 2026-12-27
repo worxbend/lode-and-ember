@@ -51,6 +51,15 @@ final class Arsenal {
         }
     }
 
+    /** One more shot for a weapon that is carried, up to a full magazine. */
+    void load(String weapon) {
+        for (Slot s : slots) {
+            if (s != null && s.def.id().equals(weapon) && s.reload == 0) {
+                s.ammo = Math.min(magazine(s.def), s.ammo + 1);
+            }
+        }
+    }
+
     int hand() {
         return hand;
     }

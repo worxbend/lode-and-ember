@@ -213,6 +213,44 @@ class TasksTest {
     }
 
     @Test
+    void coalEndsWhenNoneIsMinedBelowItAndIsNotDrawnAtTheEndOfTheCoal() {
+        RunSpec spec = new RunSpec(1, "msn.haul", 4, "res.gold", 60, 1, false);
+        int ended = 0;
+        int kept = 0;
+        for (long seed = 1; seed < 40 && (ended == 0 || kept == 0); seed++) {
+            for (boolean mined : new boolean[] {false, true}) {
+                Sinking world = new Sinking();
+                world.tier = 1;
+                try (Expedition run = Scenario.named("test", "").withWorld(world).withProfile(Profile.fresh(1)).withSpec(spec).start(seed)) {
+                    RunRules.idle(run, 1);
+                    RunRules.stand(run, 260);
+                    RunRules.idle(run, 90);
+                    if (!asksForCoal(run)) {
+                        continue;
+                    }
+                    if (mined) {
+                        run.events().emit(new GameEvent.PickedUp("res.coal", 1, 0, 0));
+                    }
+                    world.tier = 3;
+                    for (int i = 0; i < 46 * 60 && asksForCoal(run); i++) {
+                        run.player().heal(100);
+                        RunRules.idle(run, 1);
+                        run.command(new io.worxbend.lodeember.core.api.Command.SkipCards());
+                    }
+                    assertEquals(mined, asksForCoal(run), "seed " + seed);
+                    ended += mined ? 0 : 1;
+                    kept += mined ? 1 : 0;
+                }
+            }
+        }
+        assertTrue(ended > 0 && kept > 0);
+    }
+
+    private static boolean asksForCoal(Expedition run) {
+        return run.tasks().stream().anyMatch(t -> t.id().equals("task.coal"));
+    }
+
+    @Test
     void whatIsCalledOffDoesNotUseUpTheSix() {
         Sinking world = new Sinking();
         RunSpec spec = new RunSpec(1, "msn.haul", 4, "res.gold", 60, 1, false);

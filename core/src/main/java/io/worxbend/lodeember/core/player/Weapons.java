@@ -9,12 +9,12 @@ public final class Weapons {
     public static final Registry<WeaponDef> ALL = new Registry<>("weapon", WeaponDef::id);
 
     static {
-        add("wpn.rivet_gun", "Rivet Gun", "Rivets stick in rock and spark gas", 9, 1, 6, 24, 1.1f, 260, 520, 4, 0, null);
+        add("wpn.rivet_gun", "Rivet Gun", "Sparks gas. After 5 rivets a body takes +50%", 9, 1, 6, 24, 1.1f, 260, 520, 4, 0, null);
         add("wpn.scattergun", "Scattergun", "Blows loose sand and liquid away", 8, 7, 1.5f, 6, 1.4f, 90, 480, 5, 0,
                 forge(1, "60 Fe 30 Co"));
         add("wpn.mortar", "Blast Mortar", "Digs craters, sets off blastspar", 60, 1, 1, 4, 1.8f, 400, 260, 20, 18,
                 forge(2, "100 Fe 40 Au 40 Bs"));
-        add("wpn.flamer", "Cinder Sprayer", "Burning oil that flows, melts gold and ice", 5, 1, 10, 60, 1.6f, 80, 0, 0, 0,
+        add("wpn.flamer", "Cinder Sprayer", "Burning oil that flows, melts gold and ice", 3, 1, 10, 60, 1.6f, 80, 0, 0, 0,
                 forge(2, "100 Fe 60 Co 30 Au"));
         add("wpn.cryo_lance", "Cryo Lance", "Freezes water and lava, quenches ember", 4, 1, 10, 60, 1.6f, 110, 0, 0, 0,
                 forge(3, "120 Fe 60 Au 60 Rg"));

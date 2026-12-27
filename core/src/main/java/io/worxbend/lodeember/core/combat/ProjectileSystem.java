@@ -34,6 +34,10 @@ public final class ProjectileSystem implements Projectiles {
     private static final float STRIKE_RADIUS = 28;
     private static final float STRIKE_DAMAGE = 8;
     private static final int CHARGED = 12;
+    /** A body that carries so many rivets already takes so much more from the next: the gun for large single ones. */
+    static final int PINNED = 5;
+    static final float PINNED_FACTOR = 1.5f;
+    private static final String RIVET = "shot.rivet";
 
     private static final class Shot {
         Spec spec;
@@ -183,7 +187,8 @@ public final class ProjectileSystem implements Projectiles {
         if (spec.blastRadius() == 0) {
             float speed = Math.max(1, (float) Math.sqrt(s.vx * s.vx + s.vy * s.vy));
             float push = Math.min(80, spec.damage() * 4) / speed;
-            ctx.targets().damage(target, new Damage(spec.damage(), spec.kind(), s.source, s.vx * push, s.vy * push,
+            boolean deep = spec.sprite().equals(RIVET) && ctx.swarm().pin(target) >= PINNED;
+            ctx.targets().damage(target, new Damage(deep ? spec.damage() * PINNED_FACTOR : spec.damage(), spec.kind(), s.source, s.vx * push, s.vy * push,
                     spec.status(), spec.statusSeconds()));
         }
         land(s, targetHit.x + 0.5f, targetHit.y + 0.5f, targetHit.x, targetHit.y);

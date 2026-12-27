@@ -19,4 +19,12 @@ public interface Player extends PlayerView, TargetGroup {
     void equip(int slot, String itemId);
 
     void selectWeapon(int slot);
+
+    /** Gives back one charge or shell that has been used. */
+    default void resupply() {}
+
+    /** What its view does not show and decides the future. */
+    default int hiddenState() {
+        return 0;
+    }
 }

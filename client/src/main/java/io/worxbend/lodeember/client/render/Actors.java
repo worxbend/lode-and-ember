@@ -565,7 +565,19 @@ final class Actors {
         } else {
             body(r, b, e.upX(), e.upY(), 0, 0, tint, PICTURE);
         }
+        rivets(e);
         afflictions(e.status(), b, e.id());
+    }
+
+    /** Those that stick in a body. When they glow, the next ones bite deeper. */
+    private void rivets(EnemyView e) {
+        Body b = e.body();
+        int n = Math.min(6, e.rivets());
+        for (int k = 0; k < n; k++) {
+            int x = Math.round(b.x + 1 + TileNoise.at(k, e.id(), 11) * (b.w - 3));
+            int y = Math.round(b.y + 1 + TileNoise.at(k, e.id(), 12) * (b.h - 3));
+            fill(x, y, 2, 1, e.rivets() >= 5 ? Palette.EMBER[5] : Palette.STEEL[5], e.rivets() >= 5 ? 0.9f : 0.3f);
+        }
     }
 
     private static int tint(int status) {

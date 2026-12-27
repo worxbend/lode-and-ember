@@ -20,6 +20,11 @@ public interface Enemies extends TargetGroup {
         return null;
     }
 
+    /** A rivet stays in the body. Returns how many it carried before. */
+    default int pin(int target) {
+        return 0;
+    }
+
     /** Pushes walkers away, for gate arrivals. */
     void repel(int x, int y, int radius);
 }

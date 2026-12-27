@@ -21,6 +21,7 @@ import io.worxbend.lodeember.core.meta.Upgrades;
 import io.worxbend.lodeember.core.phys.Body;
 import io.worxbend.lodeember.core.util.Rng;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
@@ -43,6 +44,8 @@ public final class RunAudio {
             "sfx.extracted", "sfx.recall_charge", "sfx.revive", "sfx.blastspar_fizz", "sfx.vein_found",
             "sfx.chain_tick", "sfx.chain_step", "sfx.vein_done", "sfx.haul_step");
     private static final Set<String> ARMORED = Set.of("enm.rimeback", "enm.lodeback", "boss.mother_furnace");
+    /** The look of a skitterling in its crust. */
+    private static final int SLAGGED = 3;
     /** Ticks without danger before the motif leaves. */
     private static final int QUIET_AFTER = 40 * 60;
     private static final int SETTLE = 150;
@@ -80,6 +83,8 @@ public final class RunAudio {
     private long nextSince;
     private boolean wasSurge;
     private long tideTold = -10_000;
+    /** Sounds of coats that have had their caption: words the first time, after that they would only be noise. */
+    private final Set<String> explained = new HashSet<>();
 
     public RunAudio(AudioOut out) {
         this.out = out;
@@ -181,13 +186,17 @@ public final class RunAudio {
             case "sfx.glutton_chew" -> "Something chews";
             case "sfx.blastspar_fizz" -> "Blastspar fizzes";
             case "sfx.boss_inhale" -> "The Furnace breathes in";
+            case "sfx.coat_tar" -> "Tar splashes";
+            case "sfx.coat_rime" -> "Ice bursts, its cold slows";
+            case "sfx.coat_crack" -> "A crust breaks";
+            case "sfx.coat_gas" -> "Gas hisses out";
             default -> null;
         };
         if (means != null) {
             Body b = run.player().body();
             float dx = c.x() - b.centerX();
             float dy = c.y() - b.centerY();
-            if (dx * dx + dy * dy < EARSHOT * EARSHOT) {
+            if (dx * dx + dy * dy < EARSHOT * EARSHOT && (!id.startsWith("sfx.coat_") || explained.add(id))) {
                 captions.say(means, dx, dy);
             }
         }
@@ -229,7 +238,7 @@ public final class RunAudio {
     private static boolean armored(int id, RunView run) {
         for (EnemyView e : run.enemies()) {
             if (e.id() == id) {
-                return ARMORED.contains(e.type()) && e.variant() == 0;
+                return ARMORED.contains(e.type()) && e.variant() == 0 || e.type().equals("enm.skitterling") && e.variant() == SLAGGED;
             }
         }
         return false;
@@ -296,7 +305,8 @@ public final class RunAudio {
                 if (id.startsWith("msg.wave_")) {
                     // The rock stirs before the horn.
                     at("sfx.collapse", me.centerX(), me.footY() + 60, 0.6f, run);
-                } else if (!id.startsWith("msg.siege_") && !id.startsWith("msg.weight_") && !id.equals("msg.ice_above") && !id.startsWith("msg.com.") && !id.startsWith("msg.joy.")) {
+                } else if (!id.startsWith("msg.siege_") && !id.startsWith("msg.weight_") && !id.equals("msg.ice_above")
+                        && !id.startsWith("msg.com.") && !id.startsWith("msg.coat_") && !id.startsWith("msg.joy.")) {
                     // The siege has its horn, a commission its bells and good news its own cue. All else says no.
                     out.play("sfx.ui_deny", 1, 0, 1);
                 }

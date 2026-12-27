@@ -35,7 +35,7 @@ class ContentTest {
         assertEquals(4, Tools.ALL.size());
         assertEquals(6, StructureTypes.ALL.size());
         assertEquals(11, EnemyTypes.ALL.size());
-        assertEquals(31, Upgrades.ALL.size(), "30 and the filler");
+        assertEquals(36, Upgrades.ALL.size(), "35 and the filler");
         assertEquals(9, Buildings.ALL.size());
         assertEquals(4, ContractTypes.ALL.size());
         assertEquals(5, Biomes.ALL.size());

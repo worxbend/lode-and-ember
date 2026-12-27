@@ -305,6 +305,18 @@ Final health = base x (1 + 0.05 x threat minute) x tier factor (1 / 1.2 / 1.3 / 
 
 **In a siege** two of them have an errand. *Sappers* are cinderticks that come in pairs and run for the nearest wall, turret or bulwark, trailing sparks; without one they run for the player. *Balloons* are gasbags that sail in lines of four, 90 px above the ground, sink over the base, flash for 0.9 s and burst. They never go off together: 0.6 s lie between two blasts, one that is shot sooner only loses its gas, and a blast takes at most 30% of the health the player can have.
 
+**Coats** (`Coat`). From layer 2 on, 40% of the skitterlings that come by themselves (stream `coats`) wear what the layer gives them; in the siege it is the coat of the contract's layer, for what hatches from nests too. None in layer 1 and on the first expedition. Told once per expedition, when the first one is in sight within 130 px.
+
+| Coat | Where | Rule |
+|---|---|---|
+| tarred | layer 2 | burning on hurts it twice as much. Its death spills 8 cells of oil, or 6 of burning oil if it dies burning |
+| gassed | layer 2, Blackdamp Works | its death leaves 8 cells of methane: one is a puff of flame, a pack of them a pocket that explodes |
+| rimed | layer 3 | 8 more health (x 22 / 14). Its death chills everybody within 14 px for 1.5 s, the player too, without damage, and freezes water within 8 px, at most 100 cells and none within 3 px of the player |
+| finned | layer 3, Drowned Halls | swims as fast as it runs |
+| slagged | layer 4 | takes 35% damage until it is wet, chilled, frozen or hit by a blast; then its crust is broken for 3 s and it takes double. A blast or a cave-in itself does its full damage |
+
+All coats together leave at most 200 cells in one tick; within the base a death spills at most 3 cells of oil or gas, because nothing drains from its bedrock. `EnemyView.variant`: 1 tarred, 2 rimed, 3 slagged, 4 gassed, 5 finned, 6 slagged and broken.
+
 Movement fallback: any enemy that makes less than 16 px of progress towards the player in 6 s burrows (0.8 s) and re-emerges at a valid spawn point; more than 700 px away it is removed and its cost refunded to the director. A falling solid or powder mass of 30 or more cells deals 20 damage and buries any walker. Enemies also damage each other through materials.
 
 ### 8.2 Boss: `boss.mother_furnace`, the Mother Furnace
@@ -396,7 +408,7 @@ Two weapon slots, chosen at the Forge (also mid-run). Ammunition is unlimited; m
 | `wpn.rivet_gun` | Rivet Gun | 9 | 6 | 24 / 1.1 s | 260, speed 520 | 4 | rivets stick in rock; sparks light gas |
 | `wpn.scattergun` | Scattergun | 8 pellets x 7 | 1.5 | 6 / 1.4 s | 90 | 5 per pellet | blows loose powder and liquid away; pushes the player 60 px/s back |
 | `wpn.mortar` | Blast Mortar | 60, radius 18 | 1.0 | 4 / 1.8 s | arc, speed 260 | 20 per cell | digs craters, sets off blastspar |
-| `wpn.flamer` | Cinder Sprayer | 5 per tick of 0.1 s | 10 | 60 / 1.6 s | 80 | 0 | sprays burning oil cells that flow and pool; melts gold and ice |
+| `wpn.flamer` | Cinder Sprayer | 3 per tick of 0.1 s to the nearest three, 40% of it to the others; all catch fire | 10 | 60 / 1.6 s | 80 | 0 | sprays burning oil cells that flow and pool; melts gold and ice |
 | `wpn.cryo_lance` | Cryo Lance | 4 per tick of 0.1 s | 10 | 60 / 1.6 s | 110 | 0 | freezes water and lava into bridges, quenches ember, chills |
 | `wpn.arc_coil` | Arc Coil | 20, chains to 3 (x0.7 each) | 3 | 15 / 1.5 s | 120 | 0 | runs through water, built metal and iron veins (radius 100); lights methane |
 
@@ -408,6 +420,10 @@ Two weapon slots, chosen at the Forge (also mid-run). Ammunition is unlimited; m
 | `wpn.flamer` | 2 | 100 Fe, 60 Co, 30 Au |
 | `wpn.cryo_lance` | 3 | 120 Fe, 60 Au, 60 Rg |
 | `wpn.arc_coil` | 4 | 160 Fe, 120 Au, 40 Rg |
+
+**Rivets add up**: a body that carries 5 rivets takes 50% more from each further one, so the Rivet Gun is the answer to single large enemies. They show on the body, and glow from the fifth on.
+
+Measured in the arena of `OverclockBench`, hazard 2, player mortal, 20 skitterlings and 3 borers, 12 worlds, seconds to clear, before and after: Cinder Sprayer 2.6 / 3.6, Cryo Lance 4.6 / 4.6, mortar 6.2 / 6.2, Arc Coil 6.4 / 6.4, Scattergun 11.8 / 11.8, Rivet Gun 16.3 / 15.8. One lodeback, 6 worlds: Rivet Gun 6.6 / 5.0, Cinder Sprayer 5.0 / 8.5; one rimeback: 6.8 / 6.1 and 2.2 / 3.2. The cap on bodies alone hardly changed the sprayer (2.8 s): burning does the rest, so its damage went from 5 to 3 as well.
 
 Self-damage from the player's own explosions is 40%; from materials it is 100%.
 
@@ -495,7 +511,19 @@ The game pauses and offers 3 different upgrades. Rarity weights: common 60, rare
 
 Measured with `OverclockBench` (20 skitterlings and 3 borers in the arena, one in four wet, hazard 1 to 3, no other cards): how much faster the crowd is gone than with the same weapon alone. Live Rivets 50/34/24%, Shrapnel 22/14/14%, Cluster Shell -1/8/22%, Slow Burn 21/21/35%, Shatter 7/47/69%, Conductive 33/42/11%. A scripted player aims at the nearest enemy, so these are orders of magnitude, not a judgement of feel. Changing damage, radius and spread of Cluster Shell and Shatter by up to half hardly moved their numbers: at hazard 1 the mortar already kills the crowd as fast as it arrives, so this arena cannot tell what Cluster Shell is worth. Judge both by playing before changing them.
 
-`up.field_ration` (filler, not counted in the 31): heals 30 and gives 10 Fe.
+**Pairs**: two cards owned make a third. Epic, one rank. The next hand after the second half has the pair in its last place for certain, once; if it is left it is a card like others. While one half is owned, the other comes three times as often within its rarity. A half says on its card what it belongs with, but only if the other half is owned or can be dealt with the present gear (`Upgrades.pairsOf`).
+
+| Id | Name | Halves | Rule |
+|---|---|---|---|
+| `up.steam_burst` | Steam Burst | Combustor, Cold Snap | fire on a chilled or frozen body, or cold on a burning one, ends both and bursts: 18 damage within 24 px, 20 cells of steam, at most once in 0.3 s. Any fire or cold that comes with a hit counts, a rimed one's death too |
+| `up.live_water` | Live Water | Conductor, Cold Snap | the chilled conduct like the wet; whatever dies over water within 10 px, unless a card's effect killed it, puts the pool under current: 15 damage to all in it but the player, at most once in 0.5 s |
+| `up.quarryman` | Quarryman | Wide Bore, Rock Shield | a rock shield that held 5 or more and breaks flies off as 12 stones of 12 damage. They strike no sparks, so they never light gas |
+| `up.scorched_soles` | Scorched Soles | Exhaust Burn, Asbestos Weave | while the player touches flames, flames and burning do not hurt and fill the jetpack by 0.6 s a second. Lava and embers hurt as ever |
+| `up.deep_charge` | Deep Charge | Demolitionist, Clean Break | every 20 units of ore won by blasts give back a satchel charge, or a mortar shell if none is missing |
+
+Measured like the overclocks, hazard 2, 12 worlds, seconds without and with the pair but with both halves. Steam Burst: Rivet Gun 13.0 / 11.6, Scattergun 10.0 / 7.4, with two ranks of each half 11.2 / 7.8 and 10.5 / 6.3 (67% faster, the most of all; with 25 damage it was 91%). Live Water over a pool: 5.7 / 5.2 and 3.7 / 3.0, with two ranks of Cold Snap 4.0 / 2.9; without water next to nothing. Quarryman with a point of shield every quarter second: 15.8 / 14.2 and 11.8 / 10.3.
+
+`up.field_ration` (filler, not counted in the 35): heals 30 and gives 10 Fe.
 
 ### Veins and chains
 
@@ -710,7 +738,7 @@ Measured, bot, first two expeditions, seeds 501 to 504: 6, 6, 7 and 8 feats. "Ha
 | Id (`task.`) | Text | Tier 1 / 2 / 3 / 4 | Drawn only |
 |---|---|---|---|
 | `ore` | Mine n ore | 30 / 35 / 40 / 45 | |
-| `coal` | Mine n coal | 10 | in the two upper layers, where coal is; called off in the fourth; never with Cold Boilers, which need the coal |
+| `coal` | Mine n coal | 10 | in the two upper layers, where coal is, and from tier 3 on not within 300 px of their lower end; called off in the fourth, and after 45 s in the third if none has been mined; never with Cold Boilers, which need the coal |
 | `kills` | Kill n | 10 / 14 / 18 / 22 | also in surge and siege |
 | `depth` | Go n m deeper | 100 | if that is not below the layer of the contract |
 | `blast` | Blow something up | 1 | with a Satchel Charge or a mortar |
