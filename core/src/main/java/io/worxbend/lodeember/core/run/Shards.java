@@ -228,7 +228,7 @@ final class Shards {
 
     /** Is there nothing but plain rock where a pocket would be, its floor and roof included? Close to the way it may be open already. */
     private boolean solid(int from, int foot, int side, int length) {
-        for (int d = 6; d < length + 4; d++) {
+        for (int d = 6; d < length + 8; d++) {
             for (int y = foot - POCKET_HIGH - 4; y < foot + 5; y++) {
                 int m = run.world().mat(from + side * d, y);
                 boolean near = d < 32 && m == Mat.AIR && y < foot;

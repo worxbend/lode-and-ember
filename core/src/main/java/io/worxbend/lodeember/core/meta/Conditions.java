@@ -39,9 +39,9 @@ public final class Conditions {
                 1.4f, 1, 1, 4));
         ALL.add(new Condition(HUNTED, "Hunted", "Lodebacks come early and often", 1.25f, 1, 1, 4));
         ALL.add(new Condition(BRITTLE, "Brittle rock", "Every blast digs twice as wide, yours and theirs", 1.2f, 1, 1, 4));
-        ALL.add(new Condition(LIGHTS_OUT, "Lights out", "The lamp reaches half as far, but ore nearby glows", 1.2f, 1, 1, 4));
-        ALL.add(new Condition(HEAVY_BAG, "Heavy ore", "A full bag slows you by a third, but the Vault adds a quarter to it", 1, 1, 1, 4));
-        ALL.add(new Condition(RESTLESS, "Restless", "Short waves without a lull, but no weight sticks in the siege", 1.2f, 1, 1, 4));
+        ALL.add(new Condition(LIGHTS_OUT, "Lights out", "The lamp reaches half as far, ore nearby glows", 1.2f, 1, 1, 4));
+        ALL.add(new Condition(HEAVY_BAG, "Heavy ore", "A full bag slows you, the Vault adds a quarter", 1, 1, 1, 4));
+        ALL.add(new Condition(RESTLESS, "Restless", "Waves without a lull, and no weight sticks", 1.2f, 1, 1, 4));
     }
 
     /** Heavy ore: how much slower a full bag makes, and what the Vault adds to what is banked. */

@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.worxbend.lodeember.client.gfx.PixelFont;
+import io.worxbend.lodeember.core.api.RunSpec;
+import io.worxbend.lodeember.core.meta.Conditions;
 import io.worxbend.lodeember.core.meta.Profile;
 import io.worxbend.lodeember.core.meta.UpgradeDef;
 import io.worxbend.lodeember.core.meta.Upgrades;
@@ -57,5 +59,14 @@ class CardTextTest {
         assertTrue(CardText.related(Upgrades.ALL.get("up.diamond_bit"), Upgrades.ALL.get("up.wide_bore")));
         assertTrue(CardText.related(Upgrades.ALL.get("up.conductor"), Upgrades.ALL.get("up.conductor")));
         assertFalse(CardText.related(Upgrades.ALL.get("up.conductor"), Upgrades.ALL.get("up.big_tank")));
+    }
+
+    /** With large text there is one line for it below the cards, on a screen 320 px wide. */
+    @Test
+    void whatAConditionDoesIsNeverCutOff() {
+        for (Conditions.Condition c : Conditions.ALL.all()) {
+            String line = ContractCard.about(new RunSpec(1, "msn.haul", 2, "res.gold", 40, 1, false, c.id()));
+            assertTrue(PixelFont.width(line) <= 320 - 16, line + ": " + PixelFont.width(line));
+        }
     }
 }

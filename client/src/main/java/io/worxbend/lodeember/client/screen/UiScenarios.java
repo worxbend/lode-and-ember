@@ -277,7 +277,7 @@ public final class UiScenarios {
         return new SummaryScreen.Outcome(RunPhase.EXTRACTED, spec, new RunSummary(Map.of("DRILLED", 181, "MELTED", 66, "BLASTED", 48, "RIG", 40, "SHOT", 6),
                 23, 341, 412, ContractTypes.reward(spec), 4), Map.of(), veteran(), 60 * 1343, null, 1, false, List.of("A nose for chests"),
                 career(Set.of("feat.chain", "feat.clean", "feat.hundred", "feat.queen", "feat.shifts"), Set.of("feat.exterminator")),
-                Map.of("chain", 23, "best.chain", 14, "veins", 6, "shifts", 2, "best.home", 260));
+                Map.of("chain", 23, "best.chain", 14, "veins", 6, "shifts", 2, "best.home", 260, "shards", 2));
     }
 
     private static List<RunSpec> board(long seed) {
