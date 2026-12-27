@@ -54,21 +54,32 @@ Files are in `captures/play/NAME`: `shots/`, `orders.jsonl` (what replay repeats
 
 ### Reference
 
-December 2026, everything of the fourth round merged (old works, landings, Choke the Vents, embershards, new conditions, scouts, mixed
-waves), no aid, seeds 211 to 214, never used before. Compare with this one.
+December 2026, everything of the fifth round merged (slower lava at the heels, vents without a siphon trick, a queen who only cracks when hurt), no
+aid, seeds 231 to 234, never used before. Compare with this one.
 
 | Contract | Won | Minutes | Level at the end | Largest causes of damage |
 |---|---|---|---|---|
-| first contract | 4 of 4 | 2.1 to 3.0 | 8 | melee; never below 80% health |
-| tier 1 boilers | 4 of 4 | 4.2 to 4.8 | 10 to 11 | melee |
-| tier 1 haul | 4 of 4 | 4.9 to 6.9 | 12 to 14 | melee |
-| tier 2 boilers | 4 of 4 | 5.9 to 6.4 | 12 | melee, acid |
-| tier 2 crucible | 3 of 4 | 6.4 to 8.0 | 13 to 14 | melee, fire |
-| tier 2 haul | 4 of 4 | 4.3 to 9.0 | 12 to 15 | acid, melee |
-| tier 3 boilers | 2 of 4 | 8.9 to 10.1 | 16 to 17 | melee, fire, acid |
-| tier 3 haul | 4 of 4 | 5.6 to 9.5 | 13 to 17 | melee, acid |
-| tier 4 haul | 3 of 4 | 5.6 to 11.0 | 12 to 17 | fire, melee |
-| queen | 3 of 4 | 9.2 to 16.7 | 17 to 24 | fire, melee |
+| first contract | 4 of 4 | 2.3 to 3.5 | 7 to 8 | melee, fire; never below 77% health |
+| tier 1 boilers | 4 of 4 | 4.5 to 5.4 | 11 to 12 | melee, drowning |
+| tier 1 haul | 4 of 4 | 6.4 to 7.1 | 13 to 14 | melee |
+| tier 2 boilers | 4 of 4 | 5.7 to 11.7 | 12 to 18 | acid, melee |
+| tier 2 crucible | 3 of 4 | 4.6 to 8.5 | 11 to 15 | fire, melee |
+| tier 2 haul | 4 of 4 | 5.1 to 9.0 | 13 to 16 | melee, blasts |
+| tier 3 boilers | 4 of 4 | 6.2 to 10.9 | 13 to 18 | melee, acid |
+| tier 3 haul | 4 of 4 | 7.6 to 11.7 | 14 to 19 | melee, acid |
+| tier 4 haul | 3 of 4 | 7.8 to 12.1 | 14 to 19 | fire, melee |
+| queen | 3 of 4 | 5.4 to 14.0 | 12 to 21 | fire, melee |
+
+- More seeds of the same code: tier 3 boilers and haul, 235 to 238, 3 of 4 each; tier 2 crucible, 235 to 238, 4 of 4; tier 4 haul 235 to 237
+  3 of 3, queen 235 to 237 2 of 3 (one after 22 minutes). All in all tier 2 15 of 16 and tier 3 14 of 16.
+- Choke the Vents: tier 2 seeds 235 and 236 2 of 2, tier 3 seeds 235 to 240 4 of 6, tier 4 seeds 235 and 236 2 of 2; 3.1 to 8.2 minutes.
+- Conditions, seeds 235 and 236: lights out (tier 2 haul), heavy ore, brittle rock and restless (tier 3 haul) 2 of 2 each.
+- Frame work with `live 6`, version 0.1.0 against this one in turn on the same four cores, two runs each: `tier2` median 6.2 and 6.4 ms against
+  6.8 and 6.5, p95 10.3 and 10.0 against 9.7 and 10.3; `swarm` 6.8 and 7.7 against 6.6 and 6.4, p95 10.0 and 11.2 against 10.4 and 10.5. Single
+  frames of 48 to 85 ms come in both.
+
+The round before, seeds 211 to 214 (old works, landings, vents, embershards, new conditions, scouts, mixed waves), wins of 4: first contract 4; tier 1
+boilers 4, haul 4; tier 2 boilers 4, crucible 3, haul 4; tier 3 boilers 2, haul 4; tier 4 haul 3, queen 3. About those seeds:
 
 - More seeds of the same code: tier 3 boilers 215 to 220 6 of 6, tier 3 haul 215 to 218 3 of 4, tier 4 haul 215 to 217 2 of 3. All in all
   tier 2 11 of 12 and tier 3 15 of 18.
@@ -93,7 +104,8 @@ After the fair escape (lava 4 px/s close by and 2 at the heels, fast only from 4
 - `SurgeBench` on seeds 951 to 953, never used before (boilers T3, haul T3, vents T4): 7 of 9 flights reached the siege, 18 to 65 s under 300 px, 42 s in the
   median. Boilers 951 died of the swarm with the lava never nearer than 122 px. Haul 951 was caught: the bot paced for 50 s in a hall whose way up,
   100 px higher to the right, is open. On queen T4 seed 951 the bot had not reached the queen after 22 minutes: it stood in layers 2 and 3
-  with a half full bag. Why is not known.
+  with a half full bag. On the merged code the same seed is won after 16.2 minutes; again
+  the bot paced a hall at the top of layer 3 for three minutes, fighting, and then went on.
 - A vent in the test yard: with the siphon 8 s before, now 67 s, no quicker than standing beside it.
 - Haul T3 seed 714, a bot lost for 21 minutes: it stood 200 px from a gate that had power, on ground that had been blown away around the gate's
   plinth. The rim beside it is level with the gate and the floor 160 px below, less than a tank lifts: no trap for a person, who can also place a platform or
