@@ -5,7 +5,7 @@ subprojects {
     apply(plugin = "java-library")
 
     group = "io.worxbend.lodeember"
-    version = "0.1.0"
+    version = "0.2.0"
 
     extensions.configure<JavaPluginExtension> {
         toolchain { languageVersion = JavaLanguageVersion.of(25) }

@@ -5,6 +5,8 @@ next version, and the release page on GitHub shows it. Put a line where it belon
 
 ## Unreleased
 
+## 0.2.0 (2026-12-27)
+
 Saves from 0.1.0 go on as they are.
 
 New things come one after the other: the second contract adds short ways and old works, the third conditions, vents, coats and new
