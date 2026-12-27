@@ -61,6 +61,7 @@ final class MissionSystem implements MissionView {
         if (!contract.complete()) {
             contract.markers(out);
         }
+        run.phases().weights().markers(out);
         return out;
     }
 
@@ -76,7 +77,9 @@ final class MissionSystem implements MissionView {
             return run.atBase() ? "Start the Ascender" : "Outrun the tide to the Ascender";
         }
         if (phase == RunPhase.SIEGE) {
-            return !run.atBase() ? "Back to the base" : run.siegeLeft() > 0 ? "Hold the base" : "Board the Ascender";
+            String jam = run.phases().weights().jam();
+            return !run.atBase() ? "Back to the base" : jam != null ? "Free the " + jam + " weight: stand by it"
+                    : run.siegeLeft() > 0 ? "Hold the base" : "Board the Ascender";
         }
         return contract.task();
     }

@@ -1,6 +1,7 @@
 package io.worxbend.lodeember.client.screen;
 
 import io.worxbend.lodeember.core.api.Bonus;
+import io.worxbend.lodeember.core.api.SiegeAct;
 import io.worxbend.lodeember.core.api.Stat;
 import io.worxbend.lodeember.core.enemy.EnemyTypes;
 import io.worxbend.lodeember.core.meta.Commissions;
@@ -32,6 +33,13 @@ final class Texts {
             Map.entry("msg.siege_right", "They come from the right"),
             Map.entry("msg.siege_heavy", "Something heavy is coming"),
             Map.entry("msg.siege_all", "All of them now"),
+            Map.entry("msg.siege_nests", "Nests are landing. Break or burn them"),
+            Map.entry("msg.siege_sappers", "Sappers: they run for walls and turrets"),
+            Map.entry("msg.siege_balloons", "Balloons over the roofs. Shoot them early"),
+            Map.entry("msg.siege_plan", "The swarm gathers at the base"),
+            Map.entry("msg.weight_left", "The left weight is stuck. Stand by it"),
+            Map.entry("msg.weight_right", "The right weight is stuck. Stand by it"),
+            Map.entry("msg.ice_above", "Ice above the ceiling: shoot it down on her"),
             Map.entry("msg.joy.shift", "Shift done: more pay at the Ascender"),
             Map.entry("msg.joy.shift_unpaid", "Shift done: the guild pays for no more"),
             Map.entry("msg.joy.crate", "The crate is safe in the Vault"),
@@ -109,7 +117,20 @@ final class Texts {
             case "crank" -> "Cranking";
             case "repair" -> "Repairing";
             case "leave" -> "Leaving early";
+            case "weight" -> "Freeing the weight";
             default -> id;
+        };
+    }
+
+    /** What an act of the siege is about, for a list. */
+    static String act(SiegeAct act) {
+        return switch (act) {
+            case ONE_SIDE -> "one side";
+            case HEAVY -> "heavy ones";
+            case ALL -> "all of them";
+            case NESTS -> "nests";
+            case SAPPERS -> "sappers";
+            case BALLOONS -> "balloons";
         };
     }
 

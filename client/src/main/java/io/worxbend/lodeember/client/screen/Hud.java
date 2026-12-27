@@ -22,6 +22,7 @@ import io.worxbend.lodeember.core.api.Marker;
 import io.worxbend.lodeember.core.api.MissionView;
 import io.worxbend.lodeember.core.api.PlayerView;
 import io.worxbend.lodeember.core.api.Prop;
+import io.worxbend.lodeember.core.api.SiegeAct;
 import io.worxbend.lodeember.core.api.Run;
 import io.worxbend.lodeember.core.api.RunPhase;
 import io.worxbend.lodeember.core.api.RunView;
@@ -171,7 +172,10 @@ final class Hud {
             fullAge = 0;
         }
         boolean recall = id.equals("msg.not_ready") && run.recallWait() > 0 && run.focus() == null;
-        notices.say(recall ? "Recall ready in " + Texts.clock(run.recallWait()) : Texts.message(id),
+        List<SiegeAct> plan = run.siegePlan();
+        boolean told = id.equals("msg.siege_plan") && plan.size() > 1;
+        notices.say(recall ? "Recall ready in " + Texts.clock(run.recallWait())
+                        : told ? "At the base: " + Texts.act(plan.get(0)) + ", then " + Texts.act(plan.get(1)) : Texts.message(id),
                 id.equals("msg.vein_found") ? Palette.BRASS[5] : Palette.EMBER[6], Notices.rank(id));
     }
 
@@ -427,8 +431,8 @@ final class Hud {
             share = siegeLength == 0 ? 1 : 1 - run.siegeLeft() / siegeLength;
             boolean here = run.layout().inBase(b.centerX(), b.footY());
             left = run.siegeLeft() == 0 ? run.spec().firstRun() ? "Board the Ascender" : "Board, or ring the bell"
-                    : (shift > 0 ? "Shift " + shift : "Ascender") + (here ? " " + Texts.clock(run.siegeLeft()) : " waits for you");
-            rgb = here ? Palette.EMBER[5] : Palette.FLESH[5];
+                    : (shift > 0 ? "Shift " + shift : slow() ? "Half speed" : "Ascender") + (here ? " " + Texts.clock(run.siegeLeft()) : " waits for you");
+            rgb = here && !slow() ? Palette.EMBER[5] : Palette.FLESH[5];
         } else if (run.phase() == RunPhase.SURGE) {
             left = run.tideY() == Integer.MAX_VALUE ? "The Deep is awake" : "Lava " + Math.max(0, Math.round(run.tideY() - b.footY())) + " m below";
             rgb = Palette.FLESH[5];
@@ -441,7 +445,7 @@ final class Hud {
         c.bar(x + 5, 21, w - 10, 2, share, Palette.EMBER);
         c.text(left, x + 5, 27, rgb);
         // What to do now comes first, then what may be done besides.
-        int y = step(c, x, 43, w);
+        int y = plan(c, x + w, step(c, x, 43, w), w);
         if (side != null && run.phase() != RunPhase.BRIEF) {
             int have = m.sideDone();
             boolean done = have >= side.units();
@@ -453,6 +457,27 @@ final class Hud {
             y += 12;
         }
         return tasks(c, x + w, y);
+    }
+
+    /** A counterweight is stuck, and the charge runs at half speed. */
+    private boolean slow() {
+        return run.markers().stream().anyMatch(m -> m.type().equals("weight"));
+    }
+
+    /** On the way up: what waits at the base, to prepare for it. The first expedition learns enough without it. Returns where it ends. */
+    private int plan(Canvas c, int right, int top, int w) {
+        List<SiegeAct> plan = run.siegePlan();
+        if (run.phase() != RunPhase.SURGE || run.spec().firstRun() || plan.size() < 2 || announcing()) {
+            return top;
+        }
+        int y = top;
+        for (String line : PixelFont.wrap("Siege: " + Texts.act(plan.get(0)) + ", " + Texts.act(plan.get(1)), w)) {
+            int wide = PixelFont.width(line);
+            c.fill(right - wide - 3, y - 2, wide + 6, 10, Palette.INK[0], 0.55f);
+            c.textRight(line, right, y, Palette.FLESH[5]);
+            y += 10;
+        }
+        return y + 2;
     }
 
     /** The step of the guide or of the contract, below the panel. Returns where it ends. */
@@ -852,9 +877,10 @@ final class Hud {
             shown++;
             boolean home = m.type().equals("home");
             boolean vein = m.type().equals("vein");
-            float y = m.y() - (home ? 20 : vein ? 0 : 10);
-            Glyph glyph = home ? Glyph.HOME : vein ? Glyph.VEIN : Glyph.TARGET;
-            int rgb = home ? Palette.FUNGUS[4] : vein ? Palette.BRASS[5] : Palette.EMBER[5];
+            boolean ice = m.type().equals("ice");
+            float y = m.y() - (home ? 20 : vein || ice ? 0 : 10);
+            Glyph glyph = home ? Glyph.HOME : vein ? Glyph.VEIN : ice ? Glyph.CHILLED : Glyph.TARGET;
+            int rgb = home ? Palette.FUNGUS[4] : vein ? Palette.BRASS[5] : ice ? Palette.RIME[5] : Palette.EMBER[5];
             if (shown == 1) {
                 point(c, m.x(), y, glyph, rgb, home, home ? null : remaining());
             } else {

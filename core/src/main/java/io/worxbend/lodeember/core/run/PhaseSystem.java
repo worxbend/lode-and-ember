@@ -8,11 +8,14 @@ import io.worxbend.lodeember.core.api.PlayerInput;
 import io.worxbend.lodeember.core.api.Prop;
 import io.worxbend.lodeember.core.api.RunContext;
 import io.worxbend.lodeember.core.api.RunPhase;
+import io.worxbend.lodeember.core.api.SiegeAct;
 import io.worxbend.lodeember.core.meta.ContractTypes;
 import io.worxbend.lodeember.core.meta.Resources;
 import io.worxbend.lodeember.core.meta.SideJob;
 import io.worxbend.lodeember.core.meta.UpgradeDef;
 import io.worxbend.lodeember.core.phys.Body;
+import io.worxbend.lodeember.core.util.Rng;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -34,6 +37,10 @@ final class PhaseSystem {
     /** The first expedition leaves the player alone until some ore is in the bag, but not for ever. */
     private static final float GRACE = 120;
     private static final int FIRST_POCKET = 15;
+    /** From this shift on a counterweight sticks after the siege too. */
+    private static final int HARD_SHIFT = 3;
+    /** Share of the enemies that come while the charge is held up: more in all than without the jam, but not twice as many. */
+    private static final float JAMMED = 0.75f;
 
     private final Expedition run;
     private final Tide tide;
@@ -47,6 +54,12 @@ final class PhaseSystem {
     private boolean overtime;
     /** Where the first act of the siege comes from. */
     private final int side;
+    /** What the three acts of the siege are about. */
+    private final List<SiegeAct> plan;
+    private final Counterweights weights;
+    /** Draws what the shifts are about, and what the last one was. */
+    private final Rng more;
+    private SiegeAct lastShift = SiegeAct.ALL;
     /** Seconds the first expedition stays quiet at most. */
     private float grace;
     private float leaving;
@@ -62,6 +75,27 @@ final class PhaseSystem {
         this.run = run;
         tide = new Tide(run);
         side = run.rng("siege").below(2) * 2 - 1;
+        plan = plan(run.rng("siege.acts"), run.spec().firstRun());
+        more = run.rng("siege.shifts");
+        weights = new Counterweights(run);
+    }
+
+    /** Two different ones and then everybody. The first expedition always meets the same three. */
+    static List<SiegeAct> plan(Rng rng, boolean first) {
+        if (first) {
+            return List.of(SiegeAct.ONE_SIDE, SiegeAct.HEAVY, SiegeAct.ALL);
+        }
+        List<SiegeAct> pool = new ArrayList<>(List.of(SiegeAct.values()));
+        pool.remove(SiegeAct.ALL);
+        return List.of(pool.remove(rng.below(pool.size())), pool.remove(rng.below(pool.size())), SiegeAct.ALL);
+    }
+
+    List<SiegeAct> plan() {
+        return plan;
+    }
+
+    Counterweights weights() {
+        return weights;
     }
 
     RunPhase phase() {
@@ -123,13 +157,16 @@ final class PhaseSystem {
             wakeTheDeep();
         }
         if (phase == RunPhase.SIEGE && charge > 0 && run.atBase()) {
-            charge = Math.max(0, charge - RunContext.DT);
+            float pull = weights.tick();
+            run.director().slack(weights.jammed() ? JAMMED : 1);
+            charge = Math.max(0, charge - pull - RunContext.DT * (weights.jammed() ? Counterweights.SLOW : 1));
             if (charge == 0) {
                 rest();
             } else if (!overtime) {
                 play();
             }
         }
+        weights.move();
         leaveEarly();
     }
 
@@ -162,6 +199,9 @@ final class PhaseSystem {
             besiege(run.spec().firstRun() ? FIRST_CHARGE : LONG_CHARGE);
         } else {
             enter(RunPhase.SURGE);
+            if (!run.spec().firstRun()) {
+                run.notice("msg.siege_plan");
+            }
             run.director().mode(Director.Mode.FLIGHT);
         }
     }
@@ -179,7 +219,13 @@ final class PhaseSystem {
         int now = charge > length * 2 / 3 ? 1 : charge > length / 3 ? 2 : 3;
         if (now != act) {
             act = now;
-            run.director().act(now, side);
+            run.director().act(plan.get(now - 1), side);
+            if (!run.spec().firstRun()) {
+                // First where they come from, then across from it, and at last where most of them are.
+                weights.act(now == 1 ? side : now == 2 ? -side : 0, side);
+            } else if (now == 2) {
+                weights.act(-side, side);
+            }
         }
     }
 
@@ -187,6 +233,7 @@ final class PhaseSystem {
     private void rest() {
         run.director().mode(Director.Mode.OFF);
         act = 0;
+        weights.rest();
         if (!overtime) {
             // The work is done: whoever stays for more risks the pay for it, not this.
             if (crateUnits > 0) {
@@ -215,11 +262,17 @@ final class PhaseSystem {
         overtime = true;
         charge = SHIFT;
         length = SHIFT;
-        act = 1 + shifts % 3;
         run.director().mode(Director.Mode.SIEGE);
         run.director().overtime(shifts + 1);
         // Left and right in turn, whenever they come from one side.
-        run.director().act(act, shifts / 3 % 2 == 0 ? -side : side);
+        List<SiegeAct> pool = new ArrayList<>(List.of(SiegeAct.values()));
+        pool.remove(lastShift);
+        lastShift = pool.get(more.below(pool.size()));
+        int from = shifts % 2 == 0 ? -side : side;
+        run.director().act(lastShift, from);
+        if (shifts + 1 >= HARD_SHIFT) {
+            weights.act(from, from);
+        }
         run.events().cue("sfx.bell_toll", run.layout().baseX() + Base.ASCENDER + BELL, run.layout().groundY() - 12);
     }
 
@@ -297,10 +350,11 @@ final class PhaseSystem {
     }
 
     Channel channel() {
-        return leaving > 0 && !phase.ended() ? new Channel("leave", leaving / LEAVE_HOLD) : null;
+        return leaving > 0 && !phase.ended() ? new Channel("leave", leaving / LEAVE_HOLD) : weights.channel();
     }
 
     void spots(List<Spot> out) {
+        weights.spots(out);
         int x = run.layout().baseX() + Base.ASCENDER;
         int y = run.layout().groundY();
         String prompt = switch (phase) {
@@ -337,6 +391,6 @@ final class PhaseSystem {
     int hiddenState() {
         int h = ((tide.hiddenState() * 31 + Float.floatToIntBits(grace)) * 31 + Float.floatToIntBits(leaving)) * 31 + crateUnits;
         return ((((h * 31 + Float.floatToIntBits(charge)) * 31 + Float.floatToIntBits(length)) * 31 + act) * 31 + visited) * 31
-                + shifts * 2 + (overtime ? 1 : 0);
+                + (shifts * 2 + (overtime ? 1 : 0)) * 31 + weights.hiddenState() * 7 + lastShift.ordinal();
     }
 }

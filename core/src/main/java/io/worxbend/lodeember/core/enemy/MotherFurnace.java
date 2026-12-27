@@ -387,12 +387,13 @@ final class MotherFurnace extends Enemy {
             if (Nav.hard(mat)) {
                 continue;
             }
-            // The cells really come loose, so ice from a reservoir falls as ice.
+            // The cells really come loose. Not the ice: a cracked block comes down whole, and that is for the player to do.
             int x0 = at.x;
             int y0 = at.y;
             for (int y = y0; y > y0 - 6; y--) {
                 for (int c = -3; c <= 3; c++) {
-                    if (Materials.KIND[ctx.world().mat(x0 + c, y)] == Kind.SOLID && !isOre(ctx.world().mat(x0 + c, y))) {
+                    int m = ctx.world().mat(x0 + c, y);
+                    if (Materials.KIND[m] == Kind.SOLID && m != Mat.ICE && !isOre(m)) {
                         debris.eject(x0 + c, y, swarm.rng.range(-12, 12), swarm.rng.range(0, 40));
                     }
                 }

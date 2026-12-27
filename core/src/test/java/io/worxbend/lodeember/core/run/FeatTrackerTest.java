@@ -119,9 +119,10 @@ class FeatTrackerTest {
                 run.player().heal(100);
                 run.player().shield(1);
                 run.command(new Command.SkipCards());
-                run.player().teleport(ascender.x(), ascender.y());
+                RunRules.guard(run);
                 RunRules.idle(run, 1);
             }
+            run.player().teleport(ascender.x(), ascender.y());
             run.command(new Command.SkipCards());
             RunRules.hold(run, PlayerInput.INTERACT, 1);
             assertEquals(RunPhase.EXTRACTED, run.phase());

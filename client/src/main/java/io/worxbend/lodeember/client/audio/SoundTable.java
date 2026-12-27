@@ -169,6 +169,11 @@ final class SoundTable {
         // Two low bells a little apart, which makes them beat.
         once("bell_toll", URGENT, 1, 0.6, s -> bell(s, 45, 1.2).add(bell(s, 45, 1.2).speed(1.008), 0.8).add(bell(s, 57, 0.7), 0.4)
                 .reverb(0.3, 0.7));
+        // A chain that will not run: iron on iron, slow, and it slips now and then.
+        once("chain_grind", URGENT, 2, 0.42, s -> s.osc(SAW, 0.9, wobble(74, 6, 7), swell(0.15, 0.5, 0.25)).low(700)
+                .shape(gate(flat(13))).drive(2).add(clank(s), 0.35, 0.3).add(clank(s).speed(0.8), 0.3, 0.62));
+        once("weight_drop", URGENT, 1, 0.7, s -> s.osc(SINE, 0.5, sweep(85, 32, 0.25), hit(0.002, 0.42)).add(bell(s, 38, 0.9), 0.45)
+                .add(clank(s).speed(0.6), 0.4, 0.01).reverb(0.25, 0.6));
         once("shift_done", URGENT, 1, 0.5, s -> bell(s, 69, 0.4).add(bell(s, 74, 0.5), 1, 0.14).add(bell(s, 78, 0.9), 1, 0.28)
                 .reverb(0.35, 0.7));
         once("icicle", REST, 1, 0.3, s -> shatter(s).speed(1.4));
@@ -190,6 +195,9 @@ final class SoundTable {
         once("burrow", REST, 2, 0.35, s -> s.noise(0.45, swell(0.05, 0.25, 0.15)).low(420).shape(gate(flat(24))).drive(1.5));
         once("tick_fuse", URGENT, 1, 0.42, s -> s.osc(SQUARE, 0.5, sweep(700, 1500, 0.5), swell(0.01, 0.47, 0.02))
                 .low(3500).shape(gate(t -> 12 + 36 * t)));
+        once("nest_land", URGENT, 1, 0.55, s -> plop(s).speed(0.6).add(squelch(s).speed(0.7), 0.9, 0.02).add(collapse(s), 0.4, 0.03));
+        once("nest_hatch", FIGHT, 3, 0.45, s -> shatter(s).speed(0.7).low(1800).add(squelch(s), 0.9, 0.05));
+        once("nest_break", FIGHT, 2, 0.55, s -> squelch(s).speed(0.6).add(shatter(s).speed(0.6), 0.6, 0.03));
         once("gasbag_leak", REST, 2, 0.25, s -> s.noise(0.6, hit(0.05, 0.5)).band(900, 2));
         once("gasbag_pop", FIGHT, 2, 0.5, s -> s.noise(0.2, hit(0.001, 0.15)).filter(Pass.LOW, sweep(2500, 200, 0.15), 0.8)
                 .add(s.sine(0.2, 90, hit(0.001, 0.15)), 0.8));

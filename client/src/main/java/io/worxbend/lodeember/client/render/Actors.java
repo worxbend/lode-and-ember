@@ -26,6 +26,9 @@ import java.util.Arrays;
 
 /** Draws everything that is not a cell, and says which lights it carries. */
 final class Actors {
+    /** Height of the post of a counterweight, and how high the weight hangs. */
+    private static final int POST = 78;
+    private static final int HANGS = 44;
     private static final int LINKS = 7;
     /** What enemies and loot shine by themselves: nobody should be bitten by something that cannot be seen. */
     private static final float LIFT = 0.6f;
@@ -183,6 +186,7 @@ final class Actors {
                     out.add(x, y, fuse ? 34 : 20, Palette.EMBER[4], fuse && bright ? 0.7f : 0.3f, fuse ? 0.8f : 0.45f);
                 }
             }
+            case "enm.nest" -> out.add(x, y, 34, Palette.EMBER[4], e.anim().equals("idle") ? 0.4f : 0.65f, 0.9f);
             // What it has eaten shows through its belly.
             case "enm.glutton" -> out.add(x, y, 22, Palette.BRASS[5], 0.3f, 0.6f);
             case "enm.magmaw" -> {
@@ -251,6 +255,12 @@ final class Actors {
                     out.add(p.x(), p.y() - 9, 60, Palette.EMBER[4], 0.5f * flicker, 1.1f);
                 }
             }
+            case "prop.counterweight" -> {
+                if ("jammed".equals(p.state())) {
+                    out.add(p.x(), p.y() - POST + 6, 60, Palette.EMBER[5], 0.6f * flicker, 1);
+                    out.add(p.x(), p.y() - 6, 40, Palette.EMBER[5], 0.35f, 0.7f);
+                }
+            }
             case "prop.vault_pad" -> out.add(p.x(), p.y() - 3, 26, Palette.EMBER[5], 0.3f, 0.5f);
             default -> { }
         }
@@ -271,6 +281,12 @@ final class Actors {
         }
         for (GateView g : run.gates()) {
             gate(run, g);
+        }
+        // In front of the ring of the base's gate, which hid the left one.
+        for (Prop p : run.props()) {
+            if (p.type().equals("prop.counterweight")) {
+                weight(run, p);
+            }
         }
         for (StructureView s : run.structures()) {
             structure(run, s);
@@ -368,6 +384,9 @@ final class Actors {
             standing(sprites.frame("prop.ascender", null, 0, false), p.x(), p.y());
             return;
         }
+        if (type.equals("prop.counterweight")) {
+            return;
+        }
         if (type.equals("prop.ascender")) {
             // The lift creeps up while it charges and leaves with the player.
             int rise = run.phase() == RunPhase.EXTRACTED ? 80 : Math.round(p.value01() * 14);
@@ -382,6 +401,45 @@ final class Actors {
             return;
         }
         standing(sprites.frame(type, p.state(), run.tick(), false), p.x(), p.y());
+    }
+
+    /**
+     * A weight on its post, with the cable that leads over the roofs to the Ascender. One that is stuck hangs askew and
+     * strikes sparks; the lamps on the ground say how far it is freed.
+     */
+    private void weight(RunView run, Prop p) {
+        int post = p.y() - POST;
+        int tower = run.layout().baseX() + 168;
+        boolean stuck = p.state().equals("jammed");
+        boolean left = "left".equals(p.ref());
+        boolean calm = settings.reduceMotion;
+        // Taut while it is stuck, slack otherwise.
+        int from = p.x();
+        int to = tower - 24;
+        for (int x = from; x < to; x += 2) {
+            float t = (x - from) / (float) (to - from);
+            float sag = stuck ? 0 : 4 * t * (1 - t) * (left ? 9 : 4);
+            fill(x, Math.round(post + 2 + (p.y() - 104 - post - 2) * t + sag), 2, 1, stuck ? Palette.EMBER[3] : Palette.STEEL[2], stuck ? 0.4f : 0);
+        }
+        standing(sprites.frame("prop.counterweight.post", null, 0, false), p.x(), p.y());
+        float high = stuck ? 1 : p.value01();
+        int swing = !stuck || calm ? 0 : Math.round((float) Math.sin(run.tick() * 0.35) * 1.4f);
+        int foot = p.y() - Math.round(high * HANGS);
+        fill(p.x() + swing / 2, post + 5, 1, foot - 18 - post - 4, Palette.STEEL[3], 0);
+        standing(sprites.frame("prop.counterweight", stuck ? "jammed" : "", run.tick(), false), p.x() + swing, foot);
+        if (!stuck) {
+            return;
+        }
+        if (run.tick() / 5 % 3 != 0) {
+            int k = (int) (run.tick() / 5 * 7 % 9) - 4;
+            fill(p.x() + k, post + 6 + Math.abs(k), 1, 1, Palette.EMBER[6], 0.9f);
+            fill(p.x() - k / 2, post + 8 + Math.abs(k) / 2, 1, 2, Palette.EMBER[5], 0.9f);
+        }
+        // As wide as the place to stand on.
+        for (int k = 0; k < 12; k++) {
+            boolean on = p.value01() * 12 > k;
+            fill(p.x() - 24 + k * 4, p.y() - 1, 3, 2, on ? Palette.EMBER[6] : Palette.EMBER[2], on ? 0.99f : 0.45f);
+        }
     }
 
     /** Five lamps on the ground in front, lit as it fills. */

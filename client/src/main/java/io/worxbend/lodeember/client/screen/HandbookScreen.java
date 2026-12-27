@@ -44,6 +44,8 @@ final class HandbookScreen extends UiScreen {
                         + "Finish when you are ready, not before."),
                 new Entry(Glyph.SEAL, "Get out", "Start the Ascender at the base, hold out while it charges, then board it. Only that pays the "
                         + "reward and the Seals that raise your Hearth."),
+                new Entry(Glyph.TARGET, "Stuck weights", "Two counterweights pull the Ascender up. While one is stuck it charges at half speed: "
+                        + "stand by it for three seconds in all. It comes down on whoever is below."),
                 new Entry(Glyph.CLOCK, "One more vein?", "Later contracts have a side job: a little of another ore for three quarters more pay. "
                         + "And once the Ascender is ready, the bell starts shifts for more pay. Your crate is safe by then, but death takes the bag and all pay."),
                 new Entry(Glyph.CACHE, "Caches and shrines", "A cache gives one of three things: ore, an upgrade or a rest. Opening it is loud. "
@@ -65,7 +67,8 @@ final class HandbookScreen extends UiScreen {
                 new Entry(Glyph.RIMEGLASS, "Rimeglass", "Shatters in fire. Blast it or drill it."),
                 new Entry(Glyph.EMBER, "Ember", "Too hot to touch. Pour water on it, then drill."))),
         CREATURES("Creatures", Stream.concat(Causes.CREATURES.stream().map(c -> new Entry(Glyph.SKULL, c.id(), c.title(), c.text())),
-                Stream.of(new Entry(Glyph.CACHE, "enm.glutton", "Glutton", "Harmless, and full of ore. It runs, stops for breath and digs "
+                Stream.of(new Entry(Glyph.SKULL, "enm.nest", "Slag Nest", "Lands in the base during some sieges and hatches skitterlings until it "
+                        + "is broken. Fire hurts it twice as much."), new Entry(Glyph.CACHE, "enm.glutton", "Glutton", "Harmless, and full of ore. It runs, stops for breath and digs "
                         + "itself in. Every hit shakes some out. Burnt, it gives less ore and more glimmer."))).toList()),
         CONTRACTS("Contracts", List.of(
                 new Entry(Glyph.TARGET, "msn.haul", "Ore Quota", "Bring together a quota of one ore. What you banked counts, and so does what is in your bag."),

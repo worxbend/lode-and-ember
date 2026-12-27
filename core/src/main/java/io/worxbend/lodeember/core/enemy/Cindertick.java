@@ -2,6 +2,7 @@ package io.worxbend.lodeember.core.enemy;
 
 import io.worxbend.lodeember.core.api.Damage;
 import io.worxbend.lodeember.core.api.Status;
+import io.worxbend.lodeember.core.api.StructureView;
 import io.worxbend.lodeember.core.cell.Mat;
 import io.worxbend.lodeember.core.phys.Blast;
 
@@ -13,6 +14,8 @@ final class Cindertick extends Walker {
     private static final float TRIGGER = 9;
 
     private float fuse;
+    /** Runs for the nearest wall or turret, and only then for the player. */
+    private boolean sapper;
 
     Cindertick(Swarm swarm, int id, EnemyDef def, float health, float power) {
         super(swarm, id, def, "run", health, power);
@@ -27,6 +30,35 @@ final class Cindertick extends Walker {
     @Override
     int immune() {
         return Status.BURNING;
+    }
+
+    void sap() {
+        sapper = true;
+    }
+
+    @Override
+    int hiddenState() {
+        return Float.floatToIntBits(fuse) * 31 + (sapper ? 1 : 0);
+    }
+
+    private StructureView nearest() {
+        StructureView best = null;
+        float least = Float.MAX_VALUE;
+        for (StructureView s : swarm.structures()) {
+            float d = Math.abs(s.x() + Swarm.width(s) / 2f - body.centerX());
+            if (swarm.blocksWay(s) && d < least && Math.abs(s.y() + Swarm.height(s) - body.footY()) < 60) {
+                least = d;
+                best = s;
+            }
+        }
+        return best;
+    }
+
+    /** Its fuse is lit already, for everybody to see. */
+    private void sparks() {
+        if (animTick() % 3 == 0) {
+            ctx.debris().spark(0xffb03aff, body.centerX(), body.y - 1, swarm.rng.range(-25, 25), swarm.rng.range(-70, -30), 16);
+        }
     }
 
     private boolean dud() {
@@ -54,7 +86,15 @@ final class Cindertick extends Walker {
             return;
         }
         show("run");
-        stalk(def.speed(), 36);
+        StructureView prey = sapper ? nearest() : null;
+        if (sapper) {
+            sparks();
+        }
+        if (prey == null) {
+            stalk(def.speed(), 36);
+        } else {
+            head(prey.x() + Swarm.width(prey) / 2f, body.centerY(), def.speed(), 36, false);
+        }
         boolean near = gap() < TRIGGER && !swarm.preySafe();
         if (near || atStructure(3)) {
             fuse = FUSE;

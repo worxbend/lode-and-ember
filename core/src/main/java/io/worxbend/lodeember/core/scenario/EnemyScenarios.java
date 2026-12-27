@@ -5,6 +5,7 @@ import io.worxbend.lodeember.core.api.EnemyView;
 import io.worxbend.lodeember.core.api.PlayerInput;
 import io.worxbend.lodeember.core.api.RunContext;
 import io.worxbend.lodeember.core.api.RunSpec;
+import io.worxbend.lodeember.core.api.SiegeAct;
 import io.worxbend.lodeember.core.api.RunView;
 import io.worxbend.lodeember.core.cell.CellWorld;
 import io.worxbend.lodeember.core.cell.Mat;
@@ -14,6 +15,7 @@ import io.worxbend.lodeember.core.gen.WorldGen;
 import io.worxbend.lodeember.core.phys.Body;
 import io.worxbend.lodeember.core.util.Registry;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.DoubleConsumer;
 
@@ -136,6 +138,13 @@ final class EnemyScenarios {
         all.add(Scenario.named("siege", "Enemies come at the base from both sides and out of the shaft")
                 .withSpec(new RunSpec(1, "msn.haul", 2, "res.gold", 45, 1, false))
                 .withSetup(run -> run.director().mode(Director.Mode.SIEGE)).withScript(EnemyScenarios::shootNearest));
+        for (SiegeAct act : List.of(SiegeAct.NESTS, SiegeAct.SAPPERS, SiegeAct.BALLOONS)) {
+            all.add(Scenario.named("siege_" + act.name().toLowerCase(Locale.ROOT), "The act of a siege with " + act.name().toLowerCase(Locale.ROOT))
+                    .withSpec(new RunSpec(1, "msn.haul", 2, "res.gold", 45, 1, false)).withSetup(run -> {
+                        run.director().mode(Director.Mode.SIEGE);
+                        run.director().act(act, 1);
+                    }).withScript(EnemyScenarios::shootNearest));
+        }
     }
 
     /** A scene of its own in solid rock, in the tier it needs. */

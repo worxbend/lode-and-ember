@@ -113,6 +113,11 @@ public interface RunView {
         return 0;
     }
 
+    /** What the acts of the siege will be about, in order. */
+    default List<SiegeAct> siegePlan() {
+        return List.of();
+    }
+
     /** What the sealed mission crate holds, by resource; empty while there is none. Safe at the base, lost by leaving from elsewhere. */
     default Map<String, Integer> crate() {
         return Map.of();

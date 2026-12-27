@@ -46,6 +46,9 @@ final class MachineArt {
         book.still("poi.shrine", "open", 8, 1, f -> shrine(f, false));
         book.still("prop.ascender", "", 60, 1, _ -> tower());
         book.still("prop.ascender.lift", "", 60, 1, _ -> lift());
+        book.still("prop.counterweight", "", 60, 1, _ -> weight(false));
+        book.still("prop.counterweight", "jammed", 60, 1, _ -> weight(true));
+        book.still("prop.counterweight.post", "", 60, 1, _ -> post());
         book.still("prop.bell", "", 60, 1, _ -> bell(0));
         book.still("prop.bell", "work", 6, 4, f -> bell(f == 1 ? 1 : f == 3 ? -1 : 0));
     }
@@ -300,6 +303,33 @@ final class MachineArt {
         }
         r.lit(5, 6, Palette.EMBER[4]);
         r.lit(13, 7, Palette.EMBER[4]);
+        r.outline();
+        return r;
+    }
+
+    /** Cast iron with a ring on top and a brass band; the band glows while it is stuck. */
+    private static Raster weight(boolean stuck) {
+        Raster r = new Raster(16, 18);
+        r.ring(8, 3, 1, 3, Palette.STEEL, 3.4f);
+        for (int y = 5; y < 17; y++) {
+            int half = 4 + Math.min(3, (y - 5) / 2);
+            for (int x = -half; x < half; x++) {
+                float v = 3.6f - (x + half) * 0.17f - (y - 5) * 0.08f;
+                r.px(8 + x, y, y == 11 || y == 12 ? Palette.at(stuck ? Palette.EMBER : Palette.BRASS, stuck ? 5 : v + 0.6f) : Palette.at(Palette.STEEL, v - 0.8f));
+            }
+        }
+        r.outline();
+        return r;
+    }
+
+    /** What it hangs from: a mast with an arm and a wheel. */
+    private static Raster post() {
+        Raster r = new Raster(26, 78);
+        r.rect(1, 4, 3, 72, Palette.STEEL, 3.2f, false);
+        r.rect(1, 4, 14, 3, Palette.STEEL, 3.8f, false);
+        r.line(4, 16, 11, 7, Palette.STEEL[2], false);
+        r.ring(13, 5, 1, 4, Palette.BRASS, 3.4f);
+        r.rect(0, 75, 6, 3, Palette.STEEL, 2.6f, false);
         r.outline();
         return r;
     }

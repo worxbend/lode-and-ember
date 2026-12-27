@@ -62,6 +62,11 @@ final class ProgressScenarios {
             pickFirstCard(run);
             run.loot().stow("res.iron", 60);
         }).withScript((_, run) -> stand(run)));
+        all.add(Scenario.named("weights", "A siege of a later expedition, with counterweights that stick")
+                .withSpec(new RunSpec(3, "msn.haul", 2, "res.iron", 60, 1, false)).withSetup(run -> {
+                    pickFirstCard(run);
+                    run.loot().stow("res.iron", 60);
+                }).withScript((_, run) -> stand(run)));
         all.add(Scenario.named("overtime", "After the siege the bell is rung, again and again")
                 .withSpec(new RunSpec(3, "msn.haul", 2, "res.iron", 60, 1, false))
                 .withProfile(Profile.fresh(1).withBuildings(Map.of("bld.hearth", 3, "bld.workshop", 2, "bld.medbay", 2, "bld.ramparts", 2)))

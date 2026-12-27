@@ -175,6 +175,9 @@ public final class RunAudio {
         String means = switch (id) {
             case "sfx.borer_rumble" -> "Something digs";
             case "sfx.tick_fuse" -> "A fuse burns";
+            case "sfx.chain_grind" -> "A chain grinds";
+            case "sfx.nest_land" -> "A nest lands";
+            case "sfx.nest_hatch" -> "A nest cracks open";
             case "sfx.glutton_chew" -> "Something chews";
             case "sfx.blastspar_fizz" -> "Blastspar fizzes";
             case "sfx.boss_inhale" -> "The Furnace breathes in";
@@ -238,6 +241,7 @@ public final class RunAudio {
             case "enm.lodeback" -> "sfx.lodeback_die";
             case "boss.mother_furnace" -> "sfx.boss_die";
             case "enm.glutton" -> "sfx.glutton_die";
+            case "enm.nest" -> "sfx.nest_break";
             default -> "sfx.skitter_die";
         };
     }
@@ -292,7 +296,7 @@ public final class RunAudio {
                 if (id.startsWith("msg.wave_")) {
                     // The rock stirs before the horn.
                     at("sfx.collapse", me.centerX(), me.footY() + 60, 0.6f, run);
-                } else if (!id.startsWith("msg.siege_") && !id.startsWith("msg.com.") && !id.startsWith("msg.joy.")) {
+                } else if (!id.startsWith("msg.siege_") && !id.startsWith("msg.weight_") && !id.equals("msg.ice_above") && !id.startsWith("msg.com.") && !id.startsWith("msg.joy.")) {
                     // The siege has its horn, a commission its bells and good news its own cue. All else says no.
                     out.play("sfx.ui_deny", 1, 0, 1);
                 }
