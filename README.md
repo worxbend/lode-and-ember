@@ -48,7 +48,7 @@ explains the job, staying alive, ores, creatures, contracts, tools and the keys.
 When a run ends, the summary counts what it brought, feat by feat, and sells you the next building right there.
 
 From the second contract on there is a **side job**: some of another ore for three quarters more pay, if you dare to stay.
-Short tasks come up during a run, chains of kills and veins cleared to the last bit bring glimmer, and 35 **feats** each
+Short tasks come up during a run, chains of kills and veins cleared to the last bit bring glimmer, and 41 **feats** each
 pay once and are kept for good. The guild adds **commissions**, small goals that each pay once. Caches in the caves offer ore, a card or a rest, and
 shrines a good card for whoever deals with the guardian.
 Four seconds without a scratch and your health comes back, up to one half.

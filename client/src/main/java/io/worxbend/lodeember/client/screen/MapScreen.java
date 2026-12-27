@@ -7,6 +7,7 @@ import io.worxbend.lodeember.client.app.Services;
 import io.worxbend.lodeember.client.gfx.Canvas;
 import io.worxbend.lodeember.client.gfx.Glyph;
 import io.worxbend.lodeember.client.gfx.Palette;
+import io.worxbend.lodeember.client.gfx.PixelFont;
 import io.worxbend.lodeember.client.input.Action;
 import io.worxbend.lodeember.client.input.InputState;
 import io.worxbend.lodeember.client.render.MaterialColors;
@@ -28,6 +29,7 @@ import io.worxbend.lodeember.core.phys.Body;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiPredicate;
+import java.util.stream.IntStream;
 
 /** What has been explored, one px for eight. Opened from a powered gate it is also where the journey goes. */
 final class MapScreen extends UiScreen {
@@ -35,7 +37,9 @@ final class MapScreen extends UiScreen {
     /** Map px within which the pointer means a thing. */
     private static final int SAME = 7;
     static final List<String> LEGEND = List.of("You", "Gate with power", "Gate asleep", "Contract", "New vein", "Home", "Cache", "Shrine",
-            "Your mark", "Short way");
+            "Your mark", "Short way", "Old works");
+    /** Height of a row of the legend where it stands below the map. */
+    private static final int ROW = 11;
 
     private final Run run;
     private final PlayScreen play;
@@ -52,6 +56,7 @@ final class MapScreen extends UiScreen {
     private float pointerX;
     private float pointerY;
     private boolean placed;
+    private List<List<Integer>> keys = List.of();
 
     /** @param travel to choose where the gate under the player leads, else only to look */
     MapScreen(Services services, PlayScreen play, boolean travel) {
@@ -77,6 +82,7 @@ final class MapScreen extends UiScreen {
         return switch (p.type()) {
             case "poi.cache" -> Glyph.CACHE;
             case "poi.shrine" -> Glyph.SHRINE;
+            case "prop.works" -> Glyph.WORKS;
             default -> null;
         };
     }
@@ -91,7 +97,7 @@ final class MapScreen extends UiScreen {
     }
 
     static boolean used(Prop p) {
-        return "open".equals(p.state());
+        return "open".equals(p.state()) || p.type().equals("prop.works") && p.value01() >= 1;
     }
 
     /** Everything that is shown, in the order it is painted. */
@@ -99,8 +105,8 @@ final class MapScreen extends UiScreen {
         List<Thing> all = new ArrayList<>();
         for (Prop p : run.props()) {
             if (sign(p) != null && explored.test(p.x(), p.y() - 4)) {
-                String name = p.type().equals("poi.cache") ? "Cache" : "Shrine";
-                all.add(new Thing(sign(p), used(p) ? name + ", used" : name, p.x(), p.y(), used(p)));
+                String name = p.type().equals("poi.cache") ? "Cache" : p.type().equals("prop.works") ? "Old works" : "Shrine";
+                all.add(new Thing(sign(p), used(p) ? name + (p.type().equals("prop.works") ? ", solved" : ", used") : name, p.x(), p.y(), used(p)));
             }
         }
         for (GateView g : run.gates()) {
@@ -198,7 +204,8 @@ final class MapScreen extends UiScreen {
     @Override
     void layout(int w, int h) {
         viewW = Math.min(mapW, 256);
-        viewH = Math.min(mapH, h - 40);
+        keys = w < 400 ? keys(w) : List.of();
+        viewH = Math.min(mapH, h - 40 - (keys.isEmpty() ? 0 : keys.size() * ROW + 2));
         viewX = (w - viewW) / 2 + (w < 400 ? 24 : 0);
         viewY = 20;
         if (!placed) {
@@ -217,6 +224,45 @@ final class MapScreen extends UiScreen {
                 buttons.add(g.id(), x - 7, y - 11, 14, 14, () -> travel(g.id())).plain();
             }
         }
+    }
+
+    /** Rows of what is on the map now, by its place in {@link #LEGEND}: with large text there is no margin for all of it. */
+    private List<List<Integer>> keys(int w) {
+        List<Integer> all = new ArrayList<>(List.of(0));
+        for (Thing t : things(run, play::explored)) {
+            int i = switch (t.glyph()) {
+                case GATE -> t.name().equals("Gate asleep") ? 2 : t.dim() ? -1 : 1;
+                case TARGET -> 3;
+                case VEIN -> 4;
+                case HOME -> 5;
+                case CACHE -> 6;
+                case SHRINE -> 7;
+                case WORKS -> 10;
+                default -> -1;
+            };
+            if (i > 0 && !all.contains(i)) {
+                all.add(i);
+            }
+        }
+        if (play.waypoint().isSet()) {
+            all.add(8);
+        }
+        if (run.layout().forks().stream().anyMatch(f -> IntStream.range(0, f.x().length).anyMatch(i -> play.explored(f.x()[i], f.y()[i])))) {
+            all.add(9);
+        }
+        all.sort(null);
+        List<List<Integer>> rows = new ArrayList<>();
+        int left = 0;
+        for (int i : all) {
+            int wide = 13 + PixelFont.width(LEGEND.get(i)) + 7;
+            if (wide > left) {
+                rows.add(new ArrayList<>());
+                left = w - 12;
+            }
+            rows.getLast().add(i);
+            left -= wide;
+        }
+        return rows;
     }
 
     private boolean inMap() {
@@ -313,7 +359,18 @@ final class MapScreen extends UiScreen {
             if (y > viewY) {
                 c.fill(viewX, y, viewW, 1, Palette.BONE[2], 0.35f);
             }
-            c.textRight(Variants.title(run.layout().variant(b.tier()), b.tier()), viewX - 7, Math.min(Math.max(y + 4, viewY + 2), end - 11), Palette.BONE[3]);
+            // Beside the narrow map of large text some names need two lines, or less of their name in a thin band.
+            String name = Variants.title(run.layout().variant(b.tier()), b.tier());
+            List<String> lines = PixelFont.wrap(name, viewX - 10);
+            int high = 10 * lines.size();
+            int at = Math.min(Math.max(y + 4, viewY + 2), end - 1 - high);
+            if (at < Math.max(y, viewY)) {
+                lines = List.of(PixelFont.fit(name, viewX - 10));
+                at = Math.min(Math.max(y + 4, viewY + 2), end - 11);
+            }
+            for (int i = 0; i < lines.size(); i++) {
+                c.textRight(lines.get(i), viewX - 7, at + 10 * i, Palette.BONE[3]);
+            }
         }
         c.clip(viewX, viewY, viewW, viewH);
         if (run.tideY() != Integer.MAX_VALUE) {
@@ -344,7 +401,16 @@ final class MapScreen extends UiScreen {
         c.fill(px - 1, py - 1, 3, 3, age / 16 % 2 == 0 ? Palette.EMBER[6] : Palette.EMBER[4], 1);
         c.unclip();
         if (c.w() - viewX - viewW > 80) {
-            legend(c, viewX + viewW + 9, viewY + 2);
+            for (int i = 0; i < LEGEND.size(); i++) {
+                key(c, i, viewX + viewW + 9, viewY + 2 + i * 13);
+            }
+        }
+        for (int row = 0; row < keys.size(); row++) {
+            int x = 8;
+            for (int i : keys.get(row)) {
+                key(c, i, x, viewY + viewH + 6 + row * ROW);
+                x += 13 + PixelFont.width(LEGEND.get(i)) + 7;
+            }
         }
     }
 
@@ -357,25 +423,36 @@ final class MapScreen extends UiScreen {
         }
     }
 
-    /** What the signs mean, in the free margin; with large text there is none, but the pointer names things. */
-    private void legend(Canvas c, int x, int y) {
-        c.fill(x + 2, y + 2, 3, 3, Palette.EMBER[6], 1);
-        ring(c, x + 3, y + 3, 4, Palette.EMBER[6]);
-        ring(c, x + 3, y + 16, 4, Palette.FUNGUS[4]);
-        c.fill(x + 2, y + 15, 3, 3, Palette.FUNGUS[5], 1);
-        ring(c, x + 3, y + 29, 4, Palette.STEEL[4]);
-        Glyph[] signs = {Glyph.TARGET, Glyph.VEIN, Glyph.HOME, Glyph.CACHE, Glyph.SHRINE, Glyph.MARK};
-        for (int i = 0; i < signs.length; i++) {
-            c.glyph(signs[i], x, y + 39 + i * 13);
+    /** One line of the legend, by its place in {@link #LEGEND}. */
+    private static void key(Canvas c, int i, int x, int y) {
+        switch (i) {
+            case 0 -> {
+                c.fill(x + 2, y + 2, 3, 3, Palette.EMBER[6], 1);
+                ring(c, x + 3, y + 3, 4, Palette.EMBER[6]);
+            }
+            case 1 -> {
+                ring(c, x + 3, y + 3, 4, Palette.FUNGUS[4]);
+                c.fill(x + 2, y + 2, 3, 3, Palette.FUNGUS[5], 1);
+            }
+            case 2 -> ring(c, x + 3, y + 3, 4, Palette.STEEL[4]);
+            case 9 -> {
+                // Dashed like the line itself, each dash in the colour of one danger.
+                String[] dangers = {"sand", "water", "lava"};
+                for (int k = 0; k < dangers.length; k++) {
+                    c.fill(x - 1 + k * 3, y + 3, 2, 1, Palette.danger(dangers[k])[4], 1);
+                }
+            }
+            default -> c.glyph(switch (i) {
+                case 3 -> Glyph.TARGET;
+                case 4 -> Glyph.VEIN;
+                case 5 -> Glyph.HOME;
+                case 6 -> Glyph.CACHE;
+                case 7 -> Glyph.SHRINE;
+                case 8 -> Glyph.MARK;
+                default -> Glyph.WORKS;
+            }, x, y);
         }
-        // Dashed like the line itself, each dash in the colour of one danger.
-        String[] dangers = {"sand", "water", "lava"};
-        for (int i = 0; i < dangers.length; i++) {
-            c.fill(x - 1 + i * 3, y + 120, 2, 1, Palette.danger(dangers[i])[4], 1);
-        }
-        for (int i = 0; i < LEGEND.size(); i++) {
-            c.label(LEGEND.get(i), x + 13, y + i * 13, Palette.BONE[4]);
-        }
+        c.label(LEGEND.get(i), x + 13, y, Palette.BONE[4]);
     }
 
     private void gate(Canvas c, GateView g, int x, int y) {

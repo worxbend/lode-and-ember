@@ -47,6 +47,7 @@ public enum Glyph {
     ARROW_UP_RIGHT("wwwwwww .wwwwww ..wwwww ...wwww ....www .....ww ......w"),
     CACHE("....... .bbbbb. bBBBBBb bbbNbbb bBBkBBb bBBBBBb bbbbbbb"),
     SHRINE("...y... ..eye.. ...e... .sssss. ..sSs.. ..sSs.. .sssss."),
+    WORKS("bbbbbbb b.....b b..y..b b.eye.b b..y..b b.....b b.....b"),
     MARK(".cCCCc. .cCCCCC .cCCCc. .c..... .c..... .c..... .c.....");
 
     private static final Map<Character, Integer> INKS = Map.ofEntries(

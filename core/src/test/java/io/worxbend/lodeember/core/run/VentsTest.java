@@ -1,6 +1,7 @@
 package io.worxbend.lodeember.core.run;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.worxbend.lodeember.core.api.Command;
@@ -105,6 +106,31 @@ class VentsTest {
                 }
             }
             assertTrue(below > 400, "it lies in the sump: " + below);
+        }
+    }
+
+    @Test
+    void threeVentsInThreeWaysAreAFeat() {
+        try (Expedition run = RunRules.scenario("vents")) {
+            beside(run, 0);
+            RunRules.idle(run, 2);
+            flood(run, 0, 900);
+            secondsUntilChoked(run, 0, 40);
+            beside(run, 1);
+            breakTheGrate(run, 1);
+            secondsUntilChoked(run, 1, 40);
+            assertFalse(run.feats().stream().anyMatch(f -> f.id().equals("feat.vents") && f.finished()));
+            beside(run, 2);
+            Prop v = vent(run, 2);
+            for (int t = 0; t < 60 * 30 && !vent(run, 2).state().equals("open"); t++) {
+                run.heat(new HeatZone(v.x() + t % 60 - 30, v.y() + 6, 20, 60, true));
+                if (t % 6 == 0) {
+                    run.events().emit(new GameEvent.Beam("vfx.cryo", v.x() - 60, v.y() - 10, v.x(), v.y() + 4));
+                }
+                wait(run, 1);
+            }
+            assertEquals(3, run.mission().done());
+            assertTrue(run.feats().stream().anyMatch(f -> f.id().equals("feat.vents") && f.finished()));
         }
     }
 
@@ -278,6 +304,36 @@ class VentsTest {
                 }
             }
             assertTrue(neck < 24, "crust hangs in the hole: " + neck);
+        }
+    }
+
+    /** What the hint advises: from the side of the sump, with a tunnel behind, and off as soon as the lava comes. */
+    @Test
+    void whoCutsTheGrateAndStandsClearIsHardlyHurt() {
+        try (Expedition run = RunRules.scenario("vents")) {
+            Prop v = vent(run, 0);
+            int grate = v.y() + v.h();
+            int floor = grate + VentBowl.UNDER + 26;
+            for (int d = 40; d < 140; d++) {
+                int foot = floor - Math.max(0, (d - 55) / 2);
+                for (int y = foot - 22; y < foot; y++) {
+                    run.world().put(v.x() - d, y, Mat.AIR);
+                }
+            }
+            run.player().teleport(v.x() - 26, floor);
+            boolean runs = false;
+            for (int t = 0; t < 60 * 20 && run.mission().done() == 0; t++) {
+                for (int x = -58; x < 58; x++) {
+                    runs |= run.world().mat(v.x() + x, grate + 11) == Mat.LAVA;
+                }
+                run.command(new Command.SkipCards());
+                run.enemies().stream().map(EnemyView::id).toList()
+                        .forEach(id -> run.swarm().damage(id, Damage.of(100_000, Damage.Kind.BULLET, 0)));
+                run.tick(runs ? new PlayerInput(PlayerInput.LEFT | (t % 60 < 30 ? PlayerInput.JUMP : 0), v.x() - 200, floor - 60)
+                        : new PlayerInput(PlayerInput.DRILL, v.x() - 9, grate + 1));
+            }
+            assertEquals(1, run.mission().done(), run.mission().task());
+            assertTrue(run.player().health() > 60, "health " + run.player().health());
         }
     }
 

@@ -166,6 +166,33 @@ class FeatTrackerTest {
     }
 
     @Test
+    void scoutsAndOldWorksAddUpOverACareer() {
+        Profile after;
+        try (Expedition run = start(Profile.fresh(1))) {
+            run.notice("msg.joy.scout");
+            run.notice("msg.scout_called");
+            run.notice("msg.joy.scout");
+            run.featTracker().solvedWork(1);
+            run.featTracker().solvedWork(1);
+            run.featTracker().solvedWork(3);
+            RunRules.idle(run, 1);
+            assertEquals(2, view(run, "feat.scouts").done());
+            assertEquals(2, view(run, "feat.works").done(), "of every layer one");
+            run.command(new Command.Abandon());
+            RunRules.idle(run, 1);
+            after = run.profile();
+        }
+        try (Expedition run = start(after)) {
+            run.notice("msg.joy.scout");
+            run.featTracker().solvedWork(2);
+            run.featTracker().solvedWork(4);
+            RunRules.idle(run, 1);
+            assertTrue(view(run, "feat.scouts").fresh());
+            assertTrue(view(run, "feat.works").fresh());
+        }
+    }
+
+    @Test
     void aShotIsAShot() {
         try (Expedition run = start(Profile.fresh(1))) {
             RunRules.stand(run, 260);

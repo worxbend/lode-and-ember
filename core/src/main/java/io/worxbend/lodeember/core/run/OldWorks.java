@@ -139,6 +139,7 @@ final class OldWorks {
 
     private void solve(Work w) {
         w.solved = true;
+        run.featTracker().solvedWork(w.sign.tier());
         Body b = run.player().body();
         run.loot().drop(LootSystem.GLIMMER, reward(w.sign.tier()), b.centerX(), b.y);
         run.notice("msg.joy.works");
@@ -148,7 +149,8 @@ final class OldWorks {
     void spots(int firstId, List<Spot> out) {
         for (int i = 0; i < all.size(); i++) {
             Place p = all.get(i).sign;
-            out.add(Spot.scenery(new Prop(firstId + i, "prop.works", p.ref(), p.x(), p.y(), p.w(), p.h(), p.ref().substring(6), 0, null)));
+            // The value tells the map whether there is anything left to do.
+            out.add(Spot.scenery(new Prop(firstId + i, "prop.works", p.ref(), p.x(), p.y(), p.w(), p.h(), p.ref().substring(6), all.get(i).solved ? 1 : 0, null)));
         }
     }
 

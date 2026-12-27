@@ -26,6 +26,8 @@ final class Guide {
             "hint.wake", "hint.siege");
     /** What the ores do: too much at once before the first ore is in the bag. */
     private static final Set<String> LATER = Set.of("hint.coal", "hint.gold", "hint.blastspar", "hint.rimeglass", "hint.ember");
+    /** px of flying, which begins where the jump ends: about a second on the key. */
+    private static final float FLOWN = 24;
     private static final int POCKET = 40;
     private static final int KILLS = 3;
     private static final int LOOK_EVERY = 6;
@@ -79,7 +81,7 @@ final class Guide {
             // Somebody who died with a full Vault: first the purchase, then the mountain.
             before("Spend it", this::offer, () -> bought || Goals.affordable(run.profile()) == null || depth() > 50, () -> bought, this::shop);
         }
-        add("Try your legs", "{LEFT} {RIGHT} walk. {JUMP} jumps: hold it to fly", () -> flown >= 40, () -> flown / 40, () -> null);
+        add("Try your legs", "{LEFT} {RIGHT} walk. {JUMP} jumps: hold it to fly", () -> flown >= FLOWN, () -> flown / FLOWN, () -> null);
         add("Into the mountain", "The shaft is beside the base. Drop in, and hold {JUMP} to brake", () -> depth() > 50, null,
                 () -> new Marker("guide", run.layout().shaftX(), run.layout().groundY()));
         add("Drill", "Hold {DRILL} and point at the rock. Almost everything gives way", () -> dug >= 150, () -> dug / 150f, () -> null);

@@ -14,15 +14,18 @@ final class Notices {
     private static final int LINES = 2;
     /** Praise that may wait for its turn. */
     private static final int WAITING = 2;
+    /** Ticks after which something that explains a place or a foe is no longer worth telling. */
+    private static final int STALE = 12 * 60;
 
     /** What goes first when there is not room for all. */
-    enum Rank { WARNING, NEWS, PRAISE }
+    enum Rank { WARNING, NEWS, LESSON, PRAISE }
 
     static final class Line {
         private final String text;
         private final int rgb;
         private final Rank rank;
         private int age;
+        private int waited;
 
         private Line(String text, int rgb, Rank rank) {
             this.text = text;
@@ -42,13 +45,18 @@ final class Notices {
 
     private final List<Line> shown = new ArrayList<>();
     private final Deque<Line> praise = new ArrayDeque<>();
+    /** What is new to somebody: one at a time, and never beside a warning. */
+    private final Deque<Line> lessons = new ArrayDeque<>();
 
     static Rank rank(String id) {
         if (id.startsWith("msg.siege_") || id.startsWith("msg.wave_") || id.startsWith("msg.with_") || id.startsWith("msg.scout") || id.startsWith("msg.weight_") || id.equals("msg.wake_warning")) {
             return Rank.WARNING;
         }
-        // What a layer or a glutton is about has to be known now; the rest of the good news can wait.
-        return id.startsWith("msg.joy.") && !id.startsWith("msg.joy.layer_") && !id.equals("msg.joy.glutton") ? Rank.PRAISE : Rank.NEWS;
+        if (id.startsWith("msg.joy.layer_") || id.startsWith("msg.works.") || id.startsWith("msg.coat_") || id.equals("msg.shards_open")) {
+            return Rank.LESSON;
+        }
+        // A glutton runs away; the rest of the good news can wait.
+        return id.startsWith("msg.joy.") && !id.equals("msg.joy.glutton") ? Rank.PRAISE : Rank.NEWS;
     }
 
     /** Warnings first, and they push praise out. Of praise one line at a time: the next waits, and what is too much is dropped. */
@@ -61,9 +69,21 @@ final class Notices {
             cheer();
             return;
         }
+        if (rank == Rank.LESSON) {
+            if (!has(lessons, text) && !has(shown, text)) {
+                lessons.add(line);
+            }
+            teach();
+            return;
+        }
         if (rank == Rank.WARNING) {
             praise.clear();
             shown.removeIf(l -> l.rank == Rank.PRAISE);
+            for (Line l : List.copyOf(shown)) {
+                if (l.rank == Rank.LESSON) {
+                    putOff(l);
+                }
+            }
         }
         shown.removeIf(l -> l.text.equals(text));
         int at = 0;
@@ -72,7 +92,31 @@ final class Notices {
         }
         shown.add(at, line);
         while (shown.size() > LINES) {
-            shown.removeLast();
+            Line last = shown.getLast();
+            if (last.rank == Rank.LESSON) {
+                putOff(last);
+            } else {
+                shown.removeLast();
+            }
+        }
+    }
+
+    /** Somebody who had no time to read it sees it again when the warning has gone. */
+    private void putOff(Line l) {
+        shown.remove(l);
+        if (l.age < STAY / 2) {
+            l.age = 0;
+            l.waited = 0;
+            lessons.addFirst(l);
+        }
+    }
+
+    private void teach() {
+        boolean free = shown.size() < LINES && shown.stream().noneMatch(l -> l.rank == Rank.WARNING || l.rank == Rank.LESSON);
+        if (free && !lessons.isEmpty()) {
+            Line next = lessons.remove();
+            int at = (int) shown.stream().filter(l -> l.rank == Rank.NEWS).count();
+            shown.add(at, next);
         }
     }
 
@@ -95,6 +139,9 @@ final class Notices {
     void tick() {
         shown.forEach(l -> l.age++);
         shown.removeIf(l -> l.age > STAY);
+        lessons.forEach(l -> l.waited++);
+        lessons.removeIf(l -> l.waited > STALE);
+        teach();
         cheer();
     }
 

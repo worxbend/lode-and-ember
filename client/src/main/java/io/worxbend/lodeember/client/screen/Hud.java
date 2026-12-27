@@ -62,6 +62,8 @@ final class Hud {
     private static final int FOLD = 360;
     private static final float FULL_BAG = 0.6f;
     private static final int TASK_ARROWS = 2;
+    /** Lines below the contract at the right, in all; with large text fewer once the Deep is awake. */
+    private static final int LINES = 3;
     /** How far away a cache or shrine that has been seen still gets an arrow. */
     private static final int FIND = 300;
     /** Ticks the line and arrow to the shop stay after coming home. */
@@ -84,6 +86,8 @@ final class Hud {
     private final Notices notices = new Notices();
     /** Where the panels at the left end. */
     private int vitalsEnd;
+    /** Lines at the right that may still be written in this frame. What comes first there matters most. */
+    private int rows;
     /** What the player stands at, and for how many ticks. */
     private String lookedAt;
     private int looked;
@@ -453,19 +457,32 @@ final class Hud {
         }
         c.bar(x + 5, 21, w - 10, 2, share, Palette.EMBER);
         c.text(left, x + 5, 27, rgb);
-        // What to do now comes first, then what may be done besides.
-        int y = shards(c, x + w, plan(c, x + w, step(c, x, 43, w), w), w);
-        if (side != null && run.phase() != RunPhase.BRIEF && !(announcing() && c.w() < 400)) {
+        // What to do now comes first, then what may be done besides; what finds no room is left out.
+        boolean late = run.phase() == RunPhase.SURGE || run.phase() == RunPhase.SIEGE;
+        rows = guiding() ? 1 : late && c.w() < 400 ? LINES - 1 : LINES;
+        int y = plan(c, x + w, shards(c, x + w, step(c, x, 43, w), w), w);
+        if (run.phase() == RunPhase.SIEGE) {
+            // Nobody digs now, but everybody fights.
+            return sideJob(c, x + w, tasks(c, x + w, y));
+        }
+        return tasks(c, x + w, sideJob(c, x + w, y));
+    }
+
+    /** What the guild would like besides. Returns where it ends. */
+    private int sideJob(Canvas c, int right, int y) {
+        MissionView m = run.mission();
+        if (rows > 0 && side != null && run.phase() != RunPhase.BRIEF && !(announcing() && c.w() < 400)) {
             int have = m.sideDone();
             boolean done = have >= side.units();
             String text = done ? "Side job done" : "Side job: " + Resources.ALL.get(side.resourceId()).name().toLowerCase(Locale.ROOT) + " " + have + "/" + side.units();
             int wide = PixelFont.width(text) + 11;
-            c.fill(x + w - wide - 3, y - 2, wide + 6, 11, Palette.INK[0], 0.55f);
-            c.glyph(done ? Glyph.CHECK : Glyph.ofResource(side.resourceId()), x + w - wide, y);
-            c.textRight(text, x + w, y, done ? Palette.FUNGUS[4] : Palette.BRASS[4]);
-            y += 12;
+            c.fill(right - wide - 3, y - 2, wide + 6, 11, Palette.INK[0], 0.55f);
+            c.glyph(done ? Glyph.CHECK : Glyph.ofResource(side.resourceId()), right - wide, y);
+            c.textRight(text, right, y, done ? Palette.FUNGUS[4] : Palette.BRASS[4]);
+            rows--;
+            return y + 12;
         }
-        return tasks(c, x + w, y);
+        return y;
     }
 
     /** A counterweight is stuck, and the charge runs at half speed. */
@@ -476,39 +493,31 @@ final class Hud {
     /** On the way up: what waits at the base, to prepare for it. The first expedition learns enough without it. Returns where it ends. */
     private int plan(Canvas c, int right, int top, int w) {
         List<SiegeAct> plan = run.siegePlan();
-        if (run.phase() != RunPhase.SURGE || run.spec().firstRun() || plan.size() < 2 || announcing()) {
+        if (run.phase() != RunPhase.SURGE || run.spec().firstRun() || plan.size() < 2 || announcing() || rows <= 0) {
             return top;
         }
-        int y = top;
-        for (String line : PixelFont.wrap("Siege: " + Texts.act(plan.get(0)) + ", " + Texts.act(plan.get(1)), w)) {
-            int wide = PixelFont.width(line);
-            c.fill(right - wide - 3, y - 2, wide + 6, 10, Palette.INK[0], 0.55f);
-            c.textRight(line, right, y, Palette.FLESH[5]);
-            y += 10;
-        }
-        return y + 2;
+        String line = PixelFont.fit("Siege: " + Texts.act(plan.get(0)) + ", " + Texts.act(plan.get(1)), w);
+        int wide = PixelFont.width(line);
+        c.fill(right - wide - 3, top - 2, wide + 6, 10, Palette.INK[0], 0.55f);
+        c.textRight(line, right, top, Palette.FLESH[5]);
+        rows--;
+        return top + 12;
     }
 
     /** What the escape has to offer, and then what is on the back and pays if the siege is won. Returns where it ends. */
     private int shards(Canvas c, int right, int top, int w) {
         ShardsView s = run.shards();
         boolean on = run.phase() == RunPhase.SURGE && s.carried() + s.left() > 0 || run.phase() == RunPhase.SIEGE && s.carried() > 0;
-        if (!on || announcing()) {
+        if (!on || announcing() || rows <= 0) {
             return top;
         }
-        int y = top;
-        String text = s.carried() == 0 ? "Embershards: " + s.left() + " on the way up" : Texts.shards(s);
-        List<String> lines = PixelFont.wrap(text, w - 12);
-        for (int i = 0; i < lines.size(); i++) {
-            int wide = PixelFont.width(lines.get(i)) + (i == 0 ? 11 : 0);
-            c.fill(right - wide - 3, y - 2, wide + 6, 10, Palette.INK[0], 0.55f);
-            if (i == 0) {
-                c.glyph(Glyph.EMBER, right - wide, y);
-            }
-            c.textRight(lines.get(i), right, y, Palette.EMBER[5]);
-            y += 10;
-        }
-        return y + 2;
+        String text = PixelFont.fit(s.carried() == 0 ? "Embershards: " + s.left() + " on the way up" : Texts.shards(s), w - 12);
+        int wide = PixelFont.width(text) + 11;
+        c.fill(right - wide - 3, top - 2, wide + 6, 10, Palette.INK[0], 0.55f);
+        c.glyph(Glyph.EMBER, right - wide, top);
+        c.textRight(text, right, top, Palette.EMBER[5]);
+        rows--;
+        return top + 12;
     }
 
     /** The step of the guide or of the contract, below the panel. Returns where it ends. */
@@ -517,13 +526,14 @@ final class Hud {
         if (guiding() && !announcing()) {
             return steps(c, x, y, w);
         }
-        if (!announcing() && (taskAge < 600 || LONG_TASKS.contains(run.spec().contractId()) || run.phase() == RunPhase.SURGE && c.w() >= 400
+        if (!announcing() && (taskAge < 600 || LONG_TASKS.contains(run.spec().contractId()) && run.phase() != RunPhase.SURGE
                 || run.phase() == RunPhase.SIEGE)) {
             for (String line : PixelFont.wrap(task, w)) {
                 int wide = PixelFont.width(line);
                 c.fill(x + w - wide - 3, y - 2, wide + 6, 10, Palette.INK[0], 0.55f);
                 c.textRight(line, x + w, y, Palette.BONE[5]);
                 y += 10;
+                rows--;
             }
             y += 2;
         }
@@ -541,7 +551,7 @@ final class Hud {
         // On the run and in the siege their news has the room.
         boolean one = narrow || guiding() || LONG_TASKS.contains(run.spec().contractId()) || run.phase() == RunPhase.SURGE || run.phase() == RunPhase.SIEGE;
         int y = top;
-        for (CommissionView t : all.subList(0, Math.min(all.size(), one ? 1 : 2))) {
+        for (CommissionView t : all.subList(0, Math.min(all.size(), Math.clamp(rows, 0, one ? 1 : 2)))) {
             String count = t.finished() || t.target() == 1 ? "" : "  " + t.done() + "/" + t.target();
             int wide = PixelFont.width(t.name() + count) + 11;
             c.fill(right - wide - 3, y - 2, wide + 6, 12, Palette.INK[0], 0.55f);
@@ -909,6 +919,10 @@ final class Hud {
             point(c, lead.x(), lead.y() - 6, Glyph.TARGET, Palette.EMBER[6], true);
             return;
         }
+        if (guiding() && run.phase() != RunPhase.SURGE && run.phase() != RunPhase.SIEGE && b.footY() < run.layout().groundY() + 30) {
+            // Up here an arrow would point at ore through solid ground, while the guide speaks of walking.
+            return;
+        }
         boolean fleeing = run.phase() == RunPhase.SURGE;
         Marker shard = fleeing ? shard(run) : null;
         GateView way = fleeing ? gate(b, true) : null;
@@ -1142,6 +1156,10 @@ final class Hud {
         boolean inside = x > 8 && x < c.w() - 8 && y > 8 && y < c.h() - 8;
         for (float[] p : panels) {
             inside &= Math.abs(p[0] - x) > p[2] || Math.abs(p[1] - y + 10) > p[3];
+        }
+        // News and hints are written over it, as they stood a frame ago.
+        for (float[] p : texts) {
+            inside &= Math.abs(p[0] - x) > p[2] + 4 || Math.abs(p[1] - y + 10) > p[3] + 4;
         }
         return inside;
     }

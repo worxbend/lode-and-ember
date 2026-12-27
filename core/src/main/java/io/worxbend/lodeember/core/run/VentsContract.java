@@ -2,6 +2,7 @@ package io.worxbend.lodeember.core.run;
 
 import io.worxbend.lodeember.core.api.Enemies;
 import io.worxbend.lodeember.core.api.EnemyView;
+import io.worxbend.lodeember.core.api.GameEvent;
 import io.worxbend.lodeember.core.api.Marker;
 import io.worxbend.lodeember.core.api.Prop;
 import io.worxbend.lodeember.core.api.RunContext;
@@ -52,6 +53,12 @@ final class VentsContract implements Contract {
     private static final int CHOKED_HEAL = 20;
     private static final int CHOKED_GLIMMER = 10;
 
+    /** What a vent went out by, for the feat. */
+    private enum Way { WATER, COLD, DRAINED }
+
+    /** Ticks of the cryo lance, ten a second, from which the cold did it. */
+    private static final int COLD_WORK = 20;
+
     private static final class Vent {
         final Place at;
         final int depth;
@@ -66,6 +73,9 @@ final class VentsContract implements Contract {
         boolean dry;
         float spit;
         boolean done;
+        /** Ticks in which the cryo lance hit the bowl, and what put it out in the end. */
+        int cold;
+        Way way;
 
         Vent(Place at) {
             this.at = at;
@@ -108,6 +118,11 @@ final class VentsContract implements Contract {
         if (!started) {
             started = true;
             run.base().lendSiphon();
+            run.events().on(GameEvent.Beam.class, b -> {
+                if (b.id().equals("vfx.cryo")) {
+                    chill(b);
+                }
+            });
         }
         for (Vent v : vents) {
             if (!v.done && run.near(v.at.x(), v.at.y())) {
@@ -246,6 +261,7 @@ final class VentsContract implements Contract {
 
     private void choke(Vent v) {
         v.done = true;
+        v.way = open(v) ? Way.DRAINED : v.cold >= COLD_WORK ? Way.COLD : Way.WATER;
         CellWorld world = run.world();
         for (int y = v.at.y(); y < v.at.y() + v.depth; y++) {
             for (int x = v.at.x() - VentBowl.HALF; x < v.at.x() + VentBowl.HALF; x++) {
@@ -254,11 +270,32 @@ final class VentsContract implements Contract {
                 }
             }
         }
+        if (complete() && vents.stream().map(o -> o.way).distinct().count() == Way.values().length) {
+            run.featTracker().ventsAllWays();
+        }
         run.events().cue("sfx.vent_choked", v.at.x(), v.at.y());
         run.events().cue("vfx.vent_choked", v.at.x(), v.at.y());
         run.player().heal(CHOKED_HEAL);
         run.events().cue("vfx.heal", run.player().body().centerX(), run.player().body().centerY());
         run.loot().drop(LootSystem.GLIMMER, CHOKED_GLIMMER, v.at.x() + side(v) * SPIT_ASIDE, v.at.y() - 8);
+    }
+
+    /** Is there a hole in the grate? */
+    private boolean open(Vent v) {
+        int holes = 0;
+        for (int x = v.at.x() - VentBowl.NECK_HALF; x < v.at.x() + VentBowl.NECK_HALF; x++) {
+            holes += run.world().mat(x, v.at.y() + v.depth + 1) == Mat.BUILT_METAL ? 0 : 1;
+        }
+        return holes > 2;
+    }
+
+    private void chill(GameEvent.Beam b) {
+        for (Vent v : vents) {
+            // The beam ends below the surface or in it; what matters is that it was pointed at the bowl.
+            if (!v.done && Math.abs(b.x1() - v.at.x()) < VentBowl.HALF + 20 && b.y1() > v.at.y() - 20 && b.y1() < v.at.y() + 90) {
+                v.cold++;
+            }
+        }
     }
 
     /** The side of the bowl where the player is. */
@@ -376,6 +413,7 @@ final class VentsContract implements Contract {
         for (Vent v : vents) {
             h = h * 31 + v.lava;
             h = h * 31 + v.least;
+            h = h * 31 + v.cold * 4 + (v.way == null ? 3 : v.way.ordinal());
             h = h * 31 + (v.done ? 1 : 0) + (v.dry ? 2 : 0);
             h = h * 31 + Float.floatToIntBits(v.low);
             h = h * 31 + Float.floatToIntBits(v.condensed);

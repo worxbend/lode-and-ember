@@ -1,5 +1,6 @@
 package io.worxbend.lodeember.core.api;
 
+import io.worxbend.lodeember.core.meta.Novelty;
 import io.worxbend.lodeember.core.cell.HeatZone;
 import io.worxbend.lodeember.core.phys.Blast;
 import io.worxbend.lodeember.core.phys.Terrain;
@@ -20,6 +21,11 @@ public interface RunContext extends RunView {
     PlayerInput input();
 
     EventBus events();
+
+    /** False while this is held back from a newcomer. */
+    default boolean shows(Novelty n) {
+        return true;
+    }
 
     Terrain terrain();
 

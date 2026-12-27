@@ -5,6 +5,16 @@ next version, and the release page on GitHub shows it.
 
 ## Unreleased
 
+- New things come one after the other: the second contract adds short ways and old works, the third conditions, vents, coats and new acts of the
+  siege and of overtime, the fourth embershards and scouts. Whoever has brought home more contracts finds everything at once, as before.
+- Six new feats: a crowd under a counterweight, scouts silenced, the old works of all four layers, three embershards brought home, and two
+  secret ones.
+- Below the contract stand at most three lines, the most urgent first. The pay of the embershards fits into theirs.
+- What explains something new comes one line at a time and waits until warnings of enemies have gone.
+- The map shows old works, and with large text it has a legend and whole names of the layers.
+- Arrows and signs no longer vanish behind the news with large text.
+- At the start the guide no longer shows an arrow to ore through solid ground while it speaks of walking, and a short flight is enough for it.
+- The tip at a vent says to stand clear before you cut the grate.
 - A new contract from tier 2 on, Choke the Vents: three bowls of lava to put out. Break the water above them, spray, freeze, or cut
   the grate and let the lava run into the sump below. Basalt sinks in the melt, and a vent that is out stays out. The melt itself is too
   thick for the siphon.

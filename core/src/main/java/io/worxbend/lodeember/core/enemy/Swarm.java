@@ -17,6 +17,7 @@ import io.worxbend.lodeember.core.cell.SimWindow;
 import io.worxbend.lodeember.core.combat.Foes;
 import io.worxbend.lodeember.core.combat.Sweep;
 import io.worxbend.lodeember.core.gen.Place;
+import io.worxbend.lodeember.core.meta.Novelty;
 import io.worxbend.lodeember.core.phys.Blast;
 import io.worxbend.lodeember.core.phys.Body;
 import io.worxbend.lodeember.core.phys.Debris;
@@ -386,7 +387,7 @@ public final class Swarm implements Enemies {
 
     /** Drawn for every skitterling that comes by itself. In the siege they wear what the layer of the contract has. */
     private Coat coat(String type, int x, int footY) {
-        if (!type.equals("enm.skitterling") || ctx.spec().firstRun()) {
+        if (!type.equals("enm.skitterling") || ctx.spec().firstRun() || !ctx.shows(Novelty.COATS)) {
             return Coat.NONE;
         }
         int tier = besieged ? ctx.spec().tier() : ctx.layout().tierAt(x, footY);

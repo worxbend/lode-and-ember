@@ -40,7 +40,7 @@ class ContentTest {
         assertEquals(5, ContractTypes.ALL.size());
         assertEquals(5, Biomes.ALL.size());
         assertEquals(7, Resources.ALL.size());
-        assertEquals(35, Feats.ALL.size());
+        assertEquals(41, Feats.ALL.size());
     }
 
     @Test

@@ -146,7 +146,7 @@ final class Hints {
         add("hint.boiler_hold", "Stay close until it holds. Drill it if it stalls", () -> wants(boiler) == Want.COMPANY, () -> heldOut);
         add("hint.pour", "Molten gold pays more here than thrown nuggets", () -> crucible != null && !crucible.state().equals("open"),
                 () -> goldPoured);
-        add("hint.vent", "Put the lava out: water, cold, or a hole from below", () -> unfinished(vent), () -> choked);
+        add("hint.vent", "Water or cold puts it out. Or cut the grate and stand clear", () -> unfinished(vent), () -> choked);
         add("hint.satchel", "{UTILITY} throws a charge, once more sets it off",
                 () -> "tool.satchel".equals(run.player().utility()) && run.player().utilityAmount() > 0 && !home(), () -> blown);
         add("hint.fork", "Two ways: the one with the sign is shorter, and dangerous", () -> sign != null, () -> signPassed);

@@ -144,13 +144,16 @@ final class Counterweights {
         int ground = run.layout().groundY();
         run.events().cue("sfx.weight_drop", x, ground);
         run.events().cue("vfx.dust", x, ground);
+        int below = 0;
         for (EnemyView e : List.copyOf(run.swarm().living())) {
             Body b = e.body();
             if (Math.abs(b.centerX() - x) < UNDER + b.w / 2f && b.footY() > ground - 50 && b.y < ground + 4) {
+                below++;
                 run.swarm().damage(e.id(), new Damage(DAMAGE, Damage.Kind.CRUSH, TargetGroup.PLAYER,
                         b.centerX() < x ? -PUSH : PUSH, -60, 0, 0));
             }
         }
+        run.featTracker().crushed(below);
     }
 
     private int x(int side) {

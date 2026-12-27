@@ -16,6 +16,8 @@ import io.worxbend.lodeember.core.api.RunPhase;
 import io.worxbend.lodeember.core.api.RunSpec;
 import io.worxbend.lodeember.core.api.TargetGroup;
 import io.worxbend.lodeember.core.meta.ContractTypes;
+import io.worxbend.lodeember.core.meta.Profile;
+import io.worxbend.lodeember.core.meta.SaveStores;
 import io.worxbend.lodeember.core.scenario.Arena;
 import io.worxbend.lodeember.core.scenario.Scenario;
 import java.util.ArrayList;
@@ -34,12 +36,16 @@ class OvertimeTest {
     /** A run whose siege has been held. */
     private Expedition held(RunSpec spec) {
         Expedition run = Scenario.named("test", "").withWorld(new Arena()).withSpec(spec).start(1);
-        run.loot().stow("res.iron", spec.target());
+        hold(run);
+        return run;
+    }
+
+    private void hold(Expedition run) {
+        run.loot().stow("res.iron", run.spec().target());
         RunRules.idle(run, 2);
         assertEquals(RunPhase.SIEGE, run.phase());
         fight(run, 101);
         assertEquals(0, run.siegeLeft());
-        return run;
     }
 
     /** Stands by the Ascender, kills whatever comes and takes every card. */
@@ -78,6 +84,18 @@ class OvertimeTest {
             assertTrue(run.shift() > 0 && run.siegeLeft() > 29, "shift " + run.shift());
             fight(run, PhaseSystem.SHIFT + 0.5f);
             assertEquals(0, run.shift());
+        }
+    }
+
+    @Test
+    void whoIsNewMeetsOnlyTheActsOfTheFirstSiegeInOvertimeToo() {
+        Profile p = Profile.fresh(1);
+        try (Expedition run = Expedition.start(new RunSetup(SPEC, p, SaveStores.memory(p), new Arena(), 1, 1), _ -> { })) {
+            hold(run);
+            shifts(run, 6);
+            for (String act : List.of("nests", "sappers", "balloons")) {
+                assertFalse(events.contains(new GameEvent.Notice("msg.siege_" + act)), act);
+            }
         }
     }
 

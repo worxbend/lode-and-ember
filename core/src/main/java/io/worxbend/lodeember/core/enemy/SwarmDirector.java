@@ -7,6 +7,7 @@ import io.worxbend.lodeember.core.api.RunContext;
 import io.worxbend.lodeember.core.api.ScoutView;
 import io.worxbend.lodeember.core.api.SiegeAct;
 import io.worxbend.lodeember.core.meta.Conditions;
+import io.worxbend.lodeember.core.meta.Novelty;
 import io.worxbend.lodeember.core.phys.Body;
 import io.worxbend.lodeember.core.util.Rng;
 import java.util.ArrayList;
@@ -278,7 +279,7 @@ public final class SwarmDirector implements Director {
         }
         Body p = ctx.player().body();
         boolean out = !swarm.closed(p.centerX(), p.footY()) && !ctx.player().dead();
-        if (ctx.spec().tier() > 1 && !ctx.spec().firstRun() && beat() == Beat.LULL && out) {
+        if (ctx.spec().tier() > 1 && !ctx.spec().firstRun() && ctx.shows(Novelty.SCOUTS) && beat() == Beat.LULL && out) {
             scout.lull((int) (cycle / whole), cycle % whole, layer());
         }
         if (scout.calls(out)) {
