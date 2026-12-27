@@ -15,7 +15,8 @@ import java.util.TreeMap;
 
 /**
  * Plays contracts with {@link Miner} and prints how it went. Arguments: contract, tier, first seed, seeds, health per second given, then
- * words in any order: {@code cond.*} sets a condition, {@code fit.*} puts that part on its weapon, {@code packed} loads packed magazines
+ * words in any order: {@code cond.*} sets a condition, {@code wpn.*} is carried beside the Rivet Gun, {@code fit.*} puts that
+ * part on its weapon, {@code packed} loads packed magazines
  * when many are in view and {@code unpacked} takes none along; any other word makes the run talk.
  */
 final class MinerBench {
@@ -64,7 +65,7 @@ final class MinerBench {
             long start = System.nanoTime();
             List<String> words = List.of(args).subList(5, args.length);
             String condition = words.stream().filter(w -> w.startsWith("cond.")).findFirst().orElse(null);
-            boolean talk = words.stream().anyMatch(w -> !w.startsWith("cond.") && !w.startsWith("fit.") && !w.endsWith("packed"));
+            boolean talk = words.stream().anyMatch(w -> !w.startsWith("cond.") && !w.startsWith("fit.") && !w.startsWith("wpn.") && !w.endsWith("packed"));
             Result r = play(args[0], tier, condition, seed, Float.parseFloat(args[4]), talk, words);
             System.out.printf("%s T%d seed %d: %s after %.1f min, hurt %.0f, kills %d, level %d, %s, %s, killed %s, %s %s (%.0f s)%n", condition == null ? args[0] : args[0] + "+" + condition.substring(5),
                     tier, seed, r.end,
@@ -85,6 +86,10 @@ final class MinerBench {
             Miner miner = new Miner();
             miner.unpacked = words.contains("unpacked");
             for (String word : words) {
+                if (word.startsWith("wpn.")) {
+                    run.player().equip(1, "wpn.rivet_gun");
+                    run.player().equip(0, word);
+                }
                 if (word.startsWith("fit.")) {
                     run.player().fit(Fittings.ALL.get(word).weapon(), word);
                 }

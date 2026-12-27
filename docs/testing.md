@@ -55,6 +55,31 @@ Files are in `captures/play/NAME`: `shots/`, `orders.jsonl` (what replay repeats
 
 ### Reference
 
+December 2026, ore loads, fittings and packed magazines merged, no aid, seeds 701 to 703, never used before; version 0.2.0 on the same worlds in brackets.
+The bot packs magazines, loads ore into crowds and changes guns; it carries no fitting here.
+
+| Contract | Won of 3 | Minutes | Damage taken, all three |
+|---|---|---|---|
+| first contract | 3 | 2.5 to 2.8 | 24 |
+| tier 1 boilers, haul | 3, 3 | 4.1 to 6.6 | 211, 244 |
+| tier 2 boilers | 3 (3) | 5.3 to 6.8 (5.3 to 9.9) | 761 (770) |
+| tier 2 crucible | 3 (3) | 5.1 to 6.8 (4.4 to 6.3) | 764 (585) |
+| tier 2 haul | 3 (2) | 5.8 to 7.2 (3.8 to 13.2) | 520 (1305) |
+| tier 3 boilers | 2 (3) | 5.2 to 9.0 (5.4 to 9.2) | 741 (626) |
+| tier 3 haul | 3 (3) | 4.4 to 5.2 (4.8 to 5.5) | 507 (650) |
+| tier 4 haul | 3 (3) | 9.9 to 12.2 (8.5 to 12.2) | 2201 (1981) |
+| queen | 2 (2) | 8.1 to 12.8 (4.6 to 18.8) | 2302 (2073) |
+
+- So the new things do not make the bot stronger or weaker that three seeds could show. Tiers 2 and 3 are above the goal of 60 to 90%, as before.
+- Tier 3 haul, seeds 704 to 706, each weapon beside the Rivet Gun, plain and fitted (`MinerBench msn.haul 3 704 1 0 wpn.mortar fit.air_fuse`), 24 runs, all won but one
+  with the Raw Nozzle (seed 704). Damage taken by the three, plain / fitted: Scattergun 948 / 770, mortar 1505 / 976, Cinder Sprayer 1038 / 1013 (one of them
+  lost early), Arc Coil 900 / 1035. Through Bolts on the Rivet Gun, with the Cryo Lance on the back: plain 844, fitted 734.
+- Frame work with `live 6`, 0.2.0 against this one in turn, two runs each: `tier2` median 6.6 and 6.9 against 6.7 and 6.7 ms, p95 8.9 and 9.1 against 9.3 and 8.5;
+  `swarm` 7.1 and 7.4 against 7.3 and 7.4, p95 9.7 and 9.5 against 10.1 and 9.7. With real shots, `swarm_loads` plain 7.6 and 8.0, with blastspar 7.5 and 7.0, p95
+  10.4 to 11.1; four fittings and the fed sprayer in their scenes 6.4 to 6.9, p95 9.4 to 10.3. Single frames of 14 to 27 ms come in all of them.
+
+The round before:
+
 December 2026, everything of the fifth round merged (slower lava at the heels, vents without a siphon trick, a queen who only cracks when hurt), no
 aid, seeds 231 to 234, never used before. Compare with this one.
 

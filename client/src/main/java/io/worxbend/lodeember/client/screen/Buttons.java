@@ -351,7 +351,9 @@ final class Buttons {
             // Columns are often as wide as a hand: what overlaps counts as straight ahead.
             float ahead = side != 0 ? dx * side : dy * down;
             float aside = side != 0 ? gap(top(b), b.h, top(from), from.h) : gap(b.x, b.w, from.x, from.w);
-            float cost = Math.abs(ahead) + aside * 4 + (side != 0 ? Math.abs(dy) : Math.abs(dx)) * 0.1f;
+            // In a list no row is skipped because its buttons stand at the other end.
+            boolean rows = down != 0 && from.scrolls && b.scrolls;
+            float cost = Math.abs(ahead) + aside * (rows ? 0.1f : 4) + (side != 0 ? Math.abs(dy) : Math.abs(dx)) * (rows ? 0.02f : 0.1f);
             // What scrolls is walked to its end before the focus leaves it.
             cost += down != 0 && from.scrolls && !b.scrolls ? 5000 : 0;
             // Sideways stays in its row while there is something in it: the middle of a wide row below can be nearer.

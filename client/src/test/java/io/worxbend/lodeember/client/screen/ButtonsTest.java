@@ -171,6 +171,28 @@ class ButtonsTest {
         assertEquals(0, buttons.offset());
     }
 
+    /** As in the Forge: a wide button, a small one on the left, a small one on the right. */
+    @Test
+    void noRowOfAListIsSkippedOnTheWayUp() {
+        layout = () -> {
+            buttons.scroll(0, 0, 220, 200, 0);
+            buttons.add("wide", 0, 0, 200, 16, () -> { });
+            buttons.add("left", 0, 40, 64, 18, () -> { });
+            buttons.add("right", 180, 75, 16, 11, () -> { });
+            buttons.add("under", 60, 97, 130, 18, () -> { });
+        };
+        tick();
+        buttons.focus("under");
+        for (String next : List.of("right", "left", "wide")) {
+            press(Keys.UP);
+            assertEquals(next, buttons.focus());
+        }
+        press(Keys.DOWN);
+        assertEquals("left", buttons.focus());
+        press(Keys.DOWN);
+        assertEquals("right", buttons.focus());
+    }
+
     @Test
     void theFocusMovesToANeighbourWhenItsButtonIsGone() {
         boolean[] gone = {false};

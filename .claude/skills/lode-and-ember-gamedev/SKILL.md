@@ -64,7 +64,7 @@ those in bold go unnoticed.
 |---|---|---|---|
 | Weapon | `Weapons` | `Firing.shoot` switch | sprite grid and icon, sound, **bot use** |
 | Ore load | `Loads` | `Charge` for shots, `Firing` for mortar, streams and coil | `GunBench`, sound `sfx.load_`, `ContentTest`, `game-design.md` 11.1 |
-| Fitting | `Fittings` | `Fitted` | `GunBench` at Forge 2 and 5, icon, `game-design.md` 11.2 |
+| Fitting | `Fittings` | `Fitted` | **what each ore adds to it that it does not do alone** (`GunBench` prints fitted and loaded), Forge 2 and 5, icon, **bot reach in `Miner.reach`**, `GunSigns` and `Hints` if it fires another way, `game-design.md` 11.2 |
 | Tool | `Tools` | `Prospector`, `Satchel`, `Siphon` | icon, HUD slot, `Base` for crafting |
 | Structure | `StructureTypes` | `Machines` switch | `MachineArt`, icon |
 | Level-up card | `Upgrades` | `Bonus` on a `Stat`, or `stats().rank(id)` | icon, **`Miner.CARDS`** |
