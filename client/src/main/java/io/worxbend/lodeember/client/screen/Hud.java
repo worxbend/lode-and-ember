@@ -899,6 +899,11 @@ final class Hud {
         Prop find = fleeing ? null : find(run, view::explored);
         if (find != null && !inView(c, screenX(c, find.x()), screenY(c, find.y() - 6))) {
             small(c, find.x(), find.y() - 6, MapScreen.sign(find), Palette.BONE[4]);
+        } else if (find == null && !fleeing) {
+            // One at a time, and only while nothing else is worth an arrow.
+            run.known().stream().min(Comparator.comparingDouble(m -> Math.hypot(m.x() - b.centerX(), m.y() - b.centerY())))
+                    .filter(m -> !inView(c, screenX(c, m.x()), screenY(c, m.y() - 6)))
+                    .ifPresent(m -> small(c, m.x(), m.y() - 6, MapScreen.told(m), Palette.BONE[4]));
         }
     }
 

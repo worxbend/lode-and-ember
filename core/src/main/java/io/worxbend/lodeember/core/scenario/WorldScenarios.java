@@ -44,6 +44,16 @@ final class WorldScenarios {
             int t = tier;
             all.add(fork("fork" + tier, "In front of the short way of layer " + tier, t, new RunSpec(1, "msn.haul", tier, "res.gold", 40, 1, false)));
         }
+        for (int tier = 1; tier <= 4; tier++) {
+            int t = tier;
+            RunSpec spec = new RunSpec(1, "msn.haul", tier, "res.gold", 40, 1, false);
+            all.add(at("works" + tier, "Inside the door of the old works of layer " + tier, p -> p.type() == Place.Type.WORKS && p.tier() == t, 0, 0)
+                    .withSpec(spec));
+            if (tier > 1) {
+                all.add(at("landing" + tier, "At the lectern of layer " + tier, p -> p.type() == Place.Type.LANDING && p.tier() == t, 6, 0)
+                        .withSpec(spec));
+            }
+        }
         all.add(fork("fork_flooded", "The short way of a flooded layer 2", 2,
                 new RunSpec(1, "msn.haul", 2, "res.gold", 40, 1, false, Conditions.FLOODED)));
         all.add(at("ember_lake", "Between a closed lake and the ember below it",

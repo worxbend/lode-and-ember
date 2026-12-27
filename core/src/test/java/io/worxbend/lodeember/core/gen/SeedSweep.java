@@ -37,6 +37,11 @@ final class SeedSweep {
                 LayeredWorldGen.Attempt a = new LayeredWorldGen.Attempt(spec, seed, repairs, _ -> {});
                 List<String> found = new ArrayList<>(a.problems);
                 found.addAll(ForkChecks.problems(spec, a.world, a.plan, a.places));
+                try {
+                    WorldChecks.all(spec, a.world, a.places);
+                } catch (AssertionError e) {
+                    found.add(e.getMessage());
+                }
                 problems = found.toString();
                 CellWorld w = a.world;
                 for (int t = 1; t <= 4; t++) {

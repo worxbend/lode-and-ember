@@ -238,6 +238,11 @@ Rough cost: carving all 12.6 million cells with 4-octave noise plus one extra to
 
 A `Branch` is planned with the route, so that rooms keep clear of it. `Builder.fork` draws its hall cell by cell, at rest, and closes it for everything that comes later (`ROOM`, `SEALED`, `WALL`). `WalkGrid.without` shuts the halls for every search that must find a safe way. `Layout.forks()` tells the rest of the game where they are.
 
+Old Works: `Works.at` says for every spot of a room which material it holds; `Builder.works` puts a lining between that and the rock and shuts all but the door and the ledge. `Plan.works` places them right after the
+gates and the contract's rooms, because they must lie beside the route. `Plan.landing` bends the route through a hall, `Builder.landing` draws it. `OldWorks` and `Survey` hold what has been solved and told, and both are hashed.
+
+`WalkGrid` is made anew for every repair round. It remembers the last 22 rows of each column as bits; asking cell by cell took a third of the time of a world. `Finish.settle` looks only at rows near a change after its first pass.
+
 ### Guarantees
 
 Validation runs on the finished grid. A "walkable" test uses an 8 px grid: a node is open if a 10 x 18 px box fits. Movement allows any direction, because the jetpack always recharges; long climbs need a ledge at least every 150 px.

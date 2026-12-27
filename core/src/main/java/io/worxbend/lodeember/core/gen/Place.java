@@ -15,6 +15,10 @@ package io.worxbend.lodeember.core.gen;
  * <li>{@code ARENA_DOOR}: the only opening of the arena, {@code w} long and {@code h} high, on a sill above the lava.
  * <li>{@code VEIN}: {@code w} and {@code h} are the extent of the ore, {@code y} its lowest row + 1.
  * <li>{@code FORK}: a sign at one end of a {@link Fork}. {@code ref} tells what waits there, as {@link Fork.Hazard#ref}.
+ * <li>{@code WORKS}: the sign inside the door of an old work, {@code ref} is {@code works.t1} to {@code works.t4}.
+ * <li>{@code STORE}: the prize of the old work before it in the list: a chest if {@code ref} is {@code poi.cache}, else the
+ *     box that holds the ore.
+ * <li>{@code LANDING}: the lectern in the hall where the route enters a layer.
  * </ul>
  *
  * @param ref contract id for mission places, else a design id, or the material id of a vein ({@code mat.iron})
@@ -27,5 +31,5 @@ public record Place(Type type, String ref, int tier, int x, int y, int w, int h)
     /** Thickness of its sides and bottom: 44 x 34 = 1496 cells fit inside. */
     public static final int CRUCIBLE_WALL = 2;
 
-    public enum Type { GATE, CACHE, SHRINE, CRUCIBLE, BOILER, BOSS_ARENA, WATER_POCKET, GLOWCAP, VEIN, ARENA_DOOR, FORK }
+    public enum Type { GATE, CACHE, SHRINE, CRUCIBLE, BOILER, BOSS_ARENA, WATER_POCKET, GLOWCAP, VEIN, ARENA_DOOR, FORK, WORKS, STORE, LANDING }
 }

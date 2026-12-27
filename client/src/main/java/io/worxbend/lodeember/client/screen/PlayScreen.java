@@ -192,6 +192,10 @@ public final class PlayScreen implements Screen {
             open(new CacheScreen(services, this, focus));
             return true;
         }
+        if (focus.type().equals("poi.lectern") && focus.prompt() != null) {
+            open(CacheScreen.survey(services, this, focus));
+            return true;
+        }
         if (!focus.type().equals("prop.gate")) {
             return false;
         }

@@ -166,7 +166,7 @@ These also interlock across depths: T2 blastspar opens T3 quartz, T3 rimeglass a
 |---|---|---|---|---|
 | T1 | Dust Galleries | sandstone and stone, about 17% loose sand and gravel behind a 3 px crust, 40 px off the route and away from rooms; no roots | as usual | pale ochre |
 | T2 | Blackdamp Works | mostly stone | 11 oil and 11 gas pools (7 and 5), water in place of acid, up to 7 more coal veins | grey-green |
-| T3 | Drowned Halls | stone with more quartz, no ice, no falling icicles | 28 scattered waters (14) | deep teal |
+| T3 | Drowned Halls | stone with more quartz, no ice but in the landing and the foundry, no falling icicles | 28 scattered waters (14) | deep teal |
 | T4 | Glass Deep | obsidian from noise 0.35 (0.52): nearly twice as much | 11 scattered lavas (22), 10 small waters | violet black |
 
 The first step into a changed layer says what it is.
@@ -187,6 +187,32 @@ shorter (on average about a third), through a hall of 200 x 100 px with the dang
 - A post with a picture (falling grains, flame, drop, bubbling waves) stands at both ends, and what has been seen of the way is a dashed line on the map in the same colour.
 - On the first expedition T1 has no short way.
 - None of the guarantees below may use a short way: the checks see its hall as solid rock. Enemies use both; what cannot cross takes the main route.
+
+**Old Works.** One puzzle room of 200 x 114 px in each layer holds both halves of an ore puzzle. Its door is 32 px or more beside the main route
+(farther only where the rock is full), on a straight level way, with a lamp and a picture inside the door and a ledge to look from. At rest until somebody touches it, the same in
+changed layers. Not in T1 of the first expedition.
+
+| Layer | Room | Safe answer | Greedy answer |
+|---|---|---|---|
+| T1 | Sunken Store: a chest under 28 px of water over a clay floor, an empty sump below that holds it all | cut the clay, the store runs dry | dive for the chest |
+| T2 | Powder Magazine: about 330 gold in 700 blastspar at the bottom of a pit, a clay tank of 1000 water over it | cut the tank from the edge of the pit, then drill the wet spar | light it from the ledge: the blast tears the gold out, at half its yield |
+| T3 | Frozen Foundry: about 450 gold on 640 coal, 500 water behind a wall of ice | drill the gold, 100% | light the coal where the seam comes up in front: it melts more than half of the gold for a siphon (200%); once the ice gives way the water sets the rest |
+| T4 | The Dam: a chest on an island in 1500 lava, a closed pocket of 1500 water in the ceiling | cut the ceiling over the ledge: a crust of basalt to walk on | fly across |
+
+- The chests offer the same three things as a cache. The first solve pays 6 + 2 x tier glimmer, once per room. Solved is an opened chest, or gold in and around the pit down to 30%
+  while the player is within 220 px, whatever did it.
+- The gold and blastspar are extra veins on top of the usual count and count as supply for a contract.
+
+**Landings.** The main route enters T2, T3 and T4 through a hall of 260 x 110 px whose floor is 124 px below the border: in through the ceiling at one end, out through
+the broken floor at the other. A great wheel on chains, a bell of ice between quartz needles, or a face with lava in its eyes hangs over it. A lectern stands in the middle. E opens it, nothing opens by itself, and
+leaving without a choice keeps it. It tells one of three things about its layer, once:
+
+- *Old finds*: the nearest shut cache and the shrine.
+- *Rich veins*: the three largest veins of the contract's ore, or of the layer's cache ore if the contract's is not found there.
+- *Second gate*: it counts as found and is half cranked.
+
+What it told stands on the map until the player comes within 60 px; the nearest has a small arrow while there is no other find to point at. Reading makes 8 points of noise.
+A page with nothing new (every cache and shrine used, the veins gone, the gate cranked, awake or drowned) says so and leaves the choice open.
 
 Generation guarantees (checked by tests over many seeds):
 
@@ -538,6 +564,7 @@ Measured with `PayoffBench`, bot, no aid. First contract, seeds 201 and 301 to 3
 
 - **Placement**: 2 gates per biome, 8 in all. `gate.t1_a` to `gate.t4_a` stand on the main route in the upper third of each biome; `gate.t1_b` to `gate.t4_b` lie off the route in the lower third, at least 500 px away horizontally. `gate.base` at the Gatehouse is always powered. Each has a bedrock plinth and a cleared 64 x 64 room (the ring is 58 px) that liquids are kept out of.
 - **Finding**: gates hum and cast a teal light 160 px beyond their room; a compass arrow points to the nearest undiscovered gate once the player is in its biome.
+- **Told by a lectern** (section 5): `gate.tN_b` counts as found and starts half cranked.
 - **Powering**, either way: feed fuel (20 units, any ore, coal counts double) for instant power, or **crank** it by staying within 40 px for 20 s, which makes noise.
 - **A relay gate** (`str.relay_gate`) has power as soon as it stands. The Deep puts it out like the others, and one built in the surge or the siege starts dark. It is the player's own and turns easily: cranking takes half the time. Building one before the contract is done, near the last vein, is the fast way out, if the player can hold the place.
 - **The first one is free.** On the first expedition the guild pays for the first gate the player wakes: E powers it at once, with an empty bag too, and neither bag nor quota change. Cranking a gate uses the gift up, and in the surge nobody pays. For every later gate the panel shows what an ore takes from a haul: "Quota 122 > 102".

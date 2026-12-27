@@ -14,6 +14,11 @@ next version, and the release page on GitHub shows it.
   block is marked when the fight begins and after she vents.
 - Two ways down: in every layer a short way leaves the long dry one and joins it again. A sign at both ends shows what waits
   there: a loose roof, oil under gas, a dive, or a pit of lava. Good ore lies beside it, and the map remembers it.
+- Old Works: every layer has a puzzle room beside the main way, with a lamp in its door. A sunken store, a powder magazine, a foundry
+  behind ice and a dam over lava: each can be solved the careful way or the bold way, and the first solve pays glimmer.
+- Landings: layers 2 to 4 begin with a great hall. The lectern there tells one of three things about the layer: the nearest cache and
+  the shrine, the richest veins, or the second gate, half cranked. It waits until you choose, and a page
+  with nothing new does not use it up.
 - "Flooded" contracts keep their word: the short way of their layer is under water.
 - Ore quotas of tier 4 may also ask for gold.
 - *How to play* tells of the short ways.

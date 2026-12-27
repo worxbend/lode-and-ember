@@ -14,6 +14,7 @@ import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Supplier;
 
 /** The promises of game-design.md 5, 7 and 14, checked on cells and places only, without trusting the generator. */
 final class WorldChecks {
@@ -23,6 +24,8 @@ final class WorldChecks {
         gates(spec, w, places);
         content(spec, w, places);
         supply(spec, w, places);
+        works(spec, w, places);
+        landings(w, places);
         openShare(w);
         nothingReacts(w);
         nothingIsAboutToMove(w);
@@ -127,6 +130,49 @@ final class WorldChecks {
         return water;
     }
 
+    /** One old work in each layer, with its prize and both halves of its puzzle. */
+    private static void works(RunSpec spec, CellWorld w, List<Place> places) {
+        List<Place> signs = of(places, Place.Type.WORKS);
+        List<Place> prizes = of(places, Place.Type.STORE);
+        assertEquals(spec.firstRun() ? List.of(2, 3, 4) : List.of(1, 2, 3, 4), signs.stream().map(Place::tier).toList());
+        assertEquals(signs.size(), prizes.size());
+        // What each needs at least: a material and its cells, twice.
+        int[][] needs = {{}, {Mat.WATER, 1400, Mat.CLAY, 300}, {Mat.WATER, 900, Mat.BLASTSPAR, 450}, {Mat.WATER, 450, Mat.COAL, 500}, {Mat.WATER, 1200, Mat.LAVA, 1500}};
+        for (int i = 0; i < signs.size(); i++) {
+            Place p = prizes.get(i);
+            Place sign = signs.get(i);
+            assertEquals(p.tier(), sign.tier());
+            assertTrue(Materials.KIND[w.mat(sign.x(), sign.y() + 1)] == Kind.SOLID && w.mat(sign.x(), sign.y() - 6) == Mat.AIR, "floor at " + sign);
+            int[] cells = new int[Mat.MAX];
+            for (int y = sign.y() - 80; y < sign.y() + 70; y++) {
+                for (int x = Math.min(p.x(), sign.x()) - 90; x < Math.max(p.x(), sign.x()) + 90; x++) {
+                    cells[w.mat(x, y)]++;
+                }
+            }
+            int[] need = needs[p.tier()];
+            for (int k = 0; k < need.length; k += 2) {
+                assertTrue(cells[need[k]] >= need[k + 1], Materials.id(need[k]) + " in " + sign + ": " + cells[need[k]]);
+            }
+            if (p.ref().equals("mat.gold")) {
+                assertTrue(cells[Mat.GOLD] > 250, "gold in " + sign);
+            } else {
+                assertTrue(Materials.KIND[w.mat(p.x(), p.y() + 1)] == Kind.SOLID, "the chest stands on something: " + p);
+            }
+        }
+    }
+
+    /** A hall with a lectern at the top of layers 2 to 4. */
+    private static void landings(CellWorld w, List<Place> places) {
+        List<Place> all = of(places, Place.Type.LANDING);
+        assertEquals(List.of(2, 3, 4), all.stream().map(Place::tier).toList());
+        for (Place p : all) {
+            assertTrue(p.y() - Biomes.BY_TIER.get(p.tier()).y0() < 200, "near the border: " + p);
+            for (int x = p.x() - 30; x < p.x() + 30; x++) {
+                assertTrue(Materials.KIND[w.mat(x, p.y())] == Kind.SOLID && w.mat(x, p.y() - 20) == Mat.AIR, "floor of " + p + " at " + x);
+            }
+        }
+    }
+
     private static void supply(RunSpec spec, CellWorld w, List<Place> places) {
         for (String ore : List.of("mat.iron", "mat.coal")) {
             assertTrue(of(places, Place.Type.VEIN).stream().anyMatch(p -> p.ref().equals(ore)
@@ -162,8 +208,11 @@ final class WorldChecks {
             for (int x = 1; x < w.w - 1; x++) {
                 int mat = w.mat(x, y);
                 if (mat == Mat.LAVA || mat == Mat.WATER || mat == Mat.ACID || mat == Mat.EMBER || mat == Mat.OIL) {
+                    int px = x;
+                    int py = y;
                     for (int other : new int[] {w.mat(x + 1, y), w.mat(x - 1, y), w.mat(x, y + 1), w.mat(x, y - 1)}) {
-                        assertTrue(!Finish.reacts(mat, other), Materials.id(mat) + " touches " + Materials.id(other) + " at " + x + ", " + y);
+                        // The words cost far more than the question.
+                        assertTrue(!Finish.reacts(mat, other), () -> Materials.id(mat) + " touches " + Materials.id(other) + " at " + px + ", " + py);
                     }
                 }
             }
@@ -189,11 +238,13 @@ final class WorldChecks {
                     continue;
                 }
                 int density = Materials.DENSITY[mat];
-                String at = Materials.id(mat) + " at " + x + ", " + y;
-                assertTrue(!gives(w.mat(x, y + 1), density), at + " falls");
+                int px = x;
+                int py = y;
+                Supplier<String> at = () -> Materials.id(mat) + " at " + px + ", " + py;
+                assertTrue(!gives(w.mat(x, y + 1), density), () -> at.get() + " falls");
                 for (int side = -1; side <= 1; side += 2) {
                     boolean open = gives(w.mat(x + side, y), density);
-                    assertTrue(!open || kind == Kind.POWDER && !gives(w.mat(x + side, y + 1), density), at + " runs off");
+                    assertTrue(!open || kind == Kind.POWDER && !gives(w.mat(x + side, y + 1), density), () -> at.get() + " runs off");
                 }
             }
         }

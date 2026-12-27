@@ -81,6 +81,15 @@ final class MapScreen extends UiScreen {
         };
     }
 
+    /** The sign of something a lectern has told. */
+    static Glyph told(Marker m) {
+        return switch (m.type()) {
+            case "cache" -> Glyph.CACHE;
+            case "shrine" -> Glyph.SHRINE;
+            default -> Glyph.VEIN;
+        };
+    }
+
     static boolean used(Prop p) {
         return "open".equals(p.state());
     }
@@ -98,6 +107,15 @@ final class MapScreen extends UiScreen {
             if (visible(g, run)) {
                 String name = g.id().equals("gate.base") ? "Gate at the base" : g.dead() ? "Gate, dead" : g.powered() ? "Gate with power" : "Gate asleep";
                 all.add(new Thing(Glyph.GATE, name, g.x(), g.y(), g.dead()));
+            }
+        }
+        for (Marker m : run.known()) {
+            if (m.type().equals("lode") || !explored.test(m.x(), m.y() - 4)) {
+                all.add(new Thing(told(m), switch (m.type()) {
+                    case "cache" -> "Cache, from the survey";
+                    case "shrine" -> "Shrine, from the survey";
+                    default -> "Rich vein, from the survey";
+                }, m.x(), m.y(), false));
             }
         }
         for (Marker m : run.markers()) {

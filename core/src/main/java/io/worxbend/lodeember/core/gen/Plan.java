@@ -30,6 +30,13 @@ final class Plan {
     private static final float FORK_DEPTH = 0.38f;
     private static final float FORK_DEPTH_LAST = 0.3f;
 
+    /** Where the route comes down in a landing, and where it leaves through the floor, from the side it comes in. */
+    static final int LANDING_W = 260;
+    static final int LANDING_H = 110;
+    static final int LANDING_IN = 35;
+    static final int LANDING_OUT = LANDING_IN + 166;
+    private static final int LANDING_DEPTH = 124;
+
     /** px between the first gate and the first chest at most. */
     static final int CHEST_NEAR = 330;
 
@@ -45,9 +52,12 @@ final class Plan {
     final List<Room> rooms = new ArrayList<>();
     private final Rng rng;
     private final List<Room> firstGates = new ArrayList<>();
+    private final List<Room> landings = new ArrayList<>();
     private boolean arenaLeft;
     /** The short ways, from the top down. */
     final List<Branch> branches = new ArrayList<>();
+    /** From the route into the old works. */
+    final List<Tube> ways = new ArrayList<>();
     private final List<Start> starts = new ArrayList<>();
 
     /** Where a short way leaves the route. @param dir where the route swings to */
@@ -66,6 +76,7 @@ final class Plan {
                 throw new Failed(gate.ref());
             }
         }
+        rooms.addAll(landings);
         for (Branch b : branches) {
             if (clearance(route, b.hall()) < Branch.SHELL + 24) {
                 throw new Failed("the short way of layer " + b.hall().tier());
@@ -82,6 +93,11 @@ final class Plan {
             secondGate(b);
             if (spec.tier() == tier) {
                 mission(b);
+            }
+        }
+        for (int tier = 1; tier <= 4; tier++) {
+            if (tier > 1 || !spec.firstRun()) {
+                works(Biomes.BY_TIER.get(tier));
             }
         }
         for (int tier = 1; tier <= 4; tier++) {
@@ -121,7 +137,10 @@ final class Plan {
         for (int tier = 1; tier <= 4; tier++) {
             BiomeDef b = Biomes.BY_TIER.get(tier);
             int height = b.y1() - b.y0();
-            int gateY = tier > 1 ? b.y0() + rng.between(height / 10, height * 3 / 10)
+            if (tier > 1) {
+                dir = landing(points, b, dir);
+            }
+            int gateY = tier > 1 ? b.y0() + rng.between(LANDING_DEPTH + 200, height * 3 / 10)
                     : spec.firstRun() ? rng.between(612, 636) : rng.between(650, 820);
             dir = wander(points, gateY - 98, dir);
             float[] last = points.getLast();
@@ -147,6 +166,26 @@ final class Plan {
             py[i] = points.get(i)[1];
         }
         return Tube.through(px, py, 3);
+    }
+
+    /** A hall right below the border of a layer: the route comes in through the ceiling at one end and leaves through the floor at the other. */
+    private int landing(List<float[]> points, BiomeDef b, int dir) {
+        int floor = b.y0() + LANDING_DEPTH;
+        dir = wander(points, floor - LANDING_H - 34, dir);
+        float last = points.getLast()[0];
+        int across = LANDING_OUT - LANDING_IN;
+        if (last + dir * (across + 40) < MARGIN || last + dir * (across + 40) > CellWorld.DEFAULT_W - MARGIN) {
+            dir = -dir;
+        }
+        float x = clampX(last + dir * rng.range(0, 30), floor);
+        float out = x + dir * (across + 22);
+        for (float[] p : new float[][] {{x, floor - LANDING_H - 10}, {x, floor - 48}, {x + dir * 24, floor - 18}, {out - dir * 24, floor - 17},
+            {out, floor - 14}, {out + dir * 2, floor + 14}, {out + dir * 6, floor + 56}}) {
+            points.add(p);
+        }
+        landings.add(new Room(Room.Kind.LANDING, "poi.lectern", b.tier(), Math.round(x) + dir * (LANDING_W / 2 - LANDING_IN), floor, LANDING_W,
+                LANDING_H, 14, dir, 0));
+        return dir;
     }
 
     /** The route swings far out and back, so that a way straight on is much shorter. Returns where it is heading then. */
@@ -198,6 +237,28 @@ final class Plan {
         float lo = boss && arenaLeft ? 800 : MARGIN;
         float hi = CellWorld.DEFAULT_W - (boss && !arenaLeft ? 800 : MARGIN);
         return Math.clamp(x, lo, hi);
+    }
+
+    /** Right beside the route, with a straight and level way in, so that it is seen in passing. */
+    private void works(BiomeDef b) {
+        int height = b.y1() - b.y0();
+        int from = routeIndex(b.y0() + height * 0.26f);
+        int to = routeIndex(b.y0() + height * 0.92f);
+        for (int tries = 0; tries < 900; tries++) {
+            int i = rng.between(from, to);
+            int side = rng.chance(0.5f) ? 1 : -1;
+            // Wider when nothing else is left.
+            int way = rng.between(32, 60 + tries / 15);
+            int floor = Math.round(route.y()[i]) + 14;
+            Room r = Works.room(b.tier(), Math.round(route.x()[i]) + side * (way + Works.W / 2), floor, side);
+            if (inside(b, r) && free(r)) {
+                rooms.add(r);
+                float door = r.x() - side * (Works.W / 2f - 4);
+                ways.add(Tube.through(new float[] {route.x()[i], door}, new float[] {floor - 14, floor - 15}, 0));
+                return;
+            }
+        }
+        throw new Failed("the old works of " + b.id());
     }
 
     /** Off the route, at least 500 px to the side of it. */

@@ -108,6 +108,9 @@ public final class LayeredWorldGen implements WorldGen {
                 builder.carve(b.in(), 13, Brush.TUNNEL);
                 builder.carve(b.out(), 13, Brush.TUNNEL);
             }
+            for (Tube t : plan.ways) {
+                builder.carve(t, 13, Brush.TUNNEL);
+            }
             for (Room r : plan.rooms) {
                 builder.build(r);
             }
@@ -257,7 +260,7 @@ public final class LayeredWorldGen implements WorldGen {
             java.util.Arrays.fill(from, -2);
             int[] queue = new int[from.length];
             int n = 0;
-            int start = grid.node(r.kind() == Room.Kind.ARENA ? Builder.door(r).x() : r.x(),
+            int start = r.kind() == Room.Kind.WORKS ? grid.entry(r) : grid.node(r.kind() == Room.Kind.ARENA ? Builder.door(r).x() : r.x(),
                     r.kind() == Room.Kind.ARENA ? Builder.door(r).y() - 14 : r.y() - 20);
             queue[n++] = start;
             from[start] = -1;
@@ -278,7 +281,7 @@ public final class LayeredWorldGen implements WorldGen {
                 }
                 for (int side = 0; side < 4; side++) {
                     int to = grid.neighbour(at, side);
-                    boolean own = to >= 0 && r.contains(grid.x(to), grid.y(to), r.shell() + 8);
+                    boolean own = to >= 0 && r.kind() != Room.Kind.WORKS && r.contains(grid.x(to), grid.y(to), r.shell() + 8);
                     // Out through a side or the ceiling, not through the floor.
                     boolean floor = to >= 0 && Math.abs(grid.x(to) - r.x()) <= r.w() / 2 + Builder.FLOOR_MARGIN && grid.y(to) > r.y() - 12
                             && grid.y(to) < r.y() + 24;
@@ -346,7 +349,8 @@ public final class LayeredWorldGen implements WorldGen {
                     case BOILER -> Place.Type.BOILER;
                     case ARENA -> Place.Type.BOSS_ARENA;
                     case POCKET -> Place.Type.WATER_POCKET;
-                    case LAKE, DOME, FORK -> null;
+                    case LANDING -> Place.Type.LANDING;
+                    case LAKE, DOME, FORK, WORKS -> null;
                 };
                 if (type != null) {
                     places.add(new Place(type, r.ref(), r.tier(), r.x(), r.y(), r.w(), r.h()));
@@ -362,6 +366,10 @@ public final class LayeredWorldGen implements WorldGen {
             }
             for (int tier = 1; tier <= 4; tier++) {
                 caps(found.grid, found.reached, tier, caps);
+            }
+            for (Room r : plan.rooms(Room.Kind.WORKS)) {
+                places.add(Works.sign(r));
+                places.add(Works.prize(r));
             }
         }
 

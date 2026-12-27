@@ -101,23 +101,36 @@ final class Finish {
     /** Lets powder fall and roll until none can. What would end up in a reserved way is left out. */
     static void settle(Brush brush) {
         CellWorld world = brush.world;
+        // After the first pass only what lies on or beside a changed cell can move.
+        int top = 0;
+        int bottom = world.h - 1;
         for (int pass = 0; pass < 200; pass++) {
             int moved = 0;
-            for (int y = world.h - 1; y >= 0; y--) {
+            int first = world.h;
+            int last = 0;
+            for (int y = bottom; y >= top; y--) {
                 int row = world.idx(0, y);
                 for (int i = row; i < row + world.w; i++) {
-                    if (Materials.KIND[world.cells[i] & Cell.MAT_MASK] == Kind.POWDER && drop(brush, i)) {
-                        moved++;
+                    if (Materials.KIND[world.cells[i] & Cell.MAT_MASK] == Kind.POWDER) {
+                        int to = drop(brush, i);
+                        if (to != i) {
+                            moved++;
+                            first = Math.min(first, y);
+                            last = Math.max(last, to / world.stride - CellWorld.PAD);
+                        }
                     }
                 }
             }
             if (moved == 0) {
                 return;
             }
+            top = Math.max(0, first - 1);
+            bottom = Math.min(world.h - 1, last);
         }
     }
 
-    private static boolean drop(Brush brush, int from) {
+    /** @return the index where the grain went, or {@code from} */
+    private static int drop(Brush brush, int from) {
         int[] cells = brush.world.cells;
         int s = brush.world.stride;
         int at = from;
@@ -133,7 +146,7 @@ final class Finish {
             }
         }
         if (at == from) {
-            return false;
+            return from;
         }
         int c = cells[from];
         int x = at % s - CellWorld.PAD;
@@ -143,7 +156,7 @@ final class Finish {
             cells[at] = c;
         }
         cells[from] = 0;
-        return true;
+        return at;
     }
 
     /** Turns the solid side of every contact that would react into rock that does not. */
