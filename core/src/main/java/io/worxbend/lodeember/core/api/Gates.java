@@ -6,7 +6,7 @@ import java.util.List;
 public interface Gates {
     void tick();
 
-    /** Registers a finished {@code str.relay_gate}. */
+    /** Registers a finished {@code str.relay_gate}. It has power at once, unless the Deep is awake. */
     void addRelay(int x, int y);
 
     List<GateView> all();

@@ -40,6 +40,8 @@ final class FileSaveStore implements SaveStore, Closeable {
     private boolean refused;
     /** The main file as it was when the profile was last handed out or written. */
     private String seen;
+    /** Damaged files were found and set aside, and nothing was saved since: whoever asks again has to hear it too. */
+    private boolean lost;
 
     FileSaveStore(Path dir, LongSupplier newSeed) {
         this(dir, newSeed, _ -> {});
@@ -74,7 +76,8 @@ final class FileSaveStore implements SaveStore, Closeable {
             return new Loaded(backup.profile, Source.BACKUP);
         }
         boolean nothing = main.state == State.MISSING && backup.state == State.MISSING;
-        return new Loaded(fresh(), nothing ? Source.NEW : Source.NEW_AFTER_DAMAGE);
+        lost |= !nothing;
+        return new Loaded(fresh(), !lost ? Source.NEW : Source.NEW_AFTER_DAMAGE);
     }
 
     private Profile fresh() {

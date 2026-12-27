@@ -2,6 +2,7 @@ package io.worxbend.lodeember.core.api;
 
 import io.worxbend.lodeember.core.phys.Yield;
 import java.util.List;
+import java.util.Map;
 
 /** From broken ore cells to nuggets, bag and bank. */
 public interface Loot {
@@ -22,7 +23,18 @@ public interface Loot {
     int stow(String resourceId, int units);
 
     /** Takes a cost from the bag, and at the base also from the bank. False, and nothing taken, if it cannot be paid. */
-    boolean pay(Cost cost);
+    default boolean pay(Cost cost) {
+        return charge(cost) != null;
+    }
+
+    /** As {@link #pay}, but returns the part that came from the bank, or null if it cannot be paid. */
+    Cost charge(Cost cost);
+
+    /** Gives back what the bank had paid, straight to the bank and not as something brought home. */
+    void refund(Map<String, Integer> units);
+
+    /** All that {@link #pay} may take right now: the bag, and at the base the bank too. */
+    Map<String, Integer> payable();
 
     boolean canPay(Cost cost);
 

@@ -32,6 +32,8 @@ final class GateSystem implements Gates {
     private static final int CRANK_REACH = 40;
     /** Walking past is not cranking. */
     private static final float CRANK_DELAY = 0.75f;
+    /** The player's own gate is new and turns easily. */
+    private static final float RELAY_CRANK = 0.5f;
     private static final float NOISE_EVERY = 5;
     private static final int NOISE = 8;
     private static final float TRAVEL_TIME = 1.5f;
@@ -142,7 +144,7 @@ final class GateSystem implements Gates {
             return;
         }
         cranking = g;
-        g.progress += RunContext.DT / run.stats().get(Stat.GATE_CRANK);
+        g.progress += RunContext.DT / (run.stats().get(Stat.GATE_CRANK) * (g.id.equals(RELAY) ? RELAY_CRANK : 1));
         g.noise -= RunContext.DT;
         if (g.noise <= 0) {
             g.noise = NOISE_EVERY;
@@ -401,7 +403,13 @@ final class GateSystem implements Gates {
         gates.removeIf(g -> g.id.equals(RELAY));
         Gate g = new Gate(RELAY, x, y);
         gates.add(g);
-        power(g);
+        if (awake()) {
+            // The Deep holds the network: a gate built now is as dark as the others.
+            g.found = true;
+            run.notice("msg.relay_dark");
+        } else {
+            power(g);
+        }
     }
 
     @Override

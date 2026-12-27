@@ -12,8 +12,11 @@ public interface Structures extends TargetGroup {
     /** Places what {@link #plan} says and pays. Returns the refusal, or null when built. */
     String build(String type, int x, int y, int rotation);
 
-    /** Removes it and refunds half. */
+    /** Removes it. Half of the price goes back to where it was paid from: the bag's share lies about, the Vault's is back in the Vault. */
     void dismantle(int id);
 
     List<StructureView> all();
+
+    /** Part of the hash of the run: what {@link #all} does not show. */
+    int hiddenState();
 }

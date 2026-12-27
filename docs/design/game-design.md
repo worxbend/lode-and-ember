@@ -128,7 +128,7 @@ Each entry is behaviour the simulation must provide. The technical design owns r
 
 ## 4. Ores: the core puzzle
 
-Yield is the share of the vein's units recovered as nuggets. Nuggets are entities: they fall, float on liquids, are immune to fire, and never despawn.
+Yield is the share of the vein's units recovered as nuggets. Nuggets are entities: they fall, float on liquids, are immune to fire, and never despawn. With 400 lumps lying about, new loot joins a lump of its kind within 60 px, or else the two closest of a kind become one.
 
 | Ore | Safe method | Greedy method | Careless result |
 |---|---|---|---|
@@ -195,7 +195,7 @@ Generation guarantees (checked by tests over many seeds):
 | `res.seal` | Guild Seal | completed contracts | **threshold, never spent**: gates Hearth levels |
 | `res.glimmer` | Glimmer | kills, mining | in-run XP only |
 
-**Carried or banked.** Mined loot goes to the bag. Stepping on the Vault pad banks the whole bag instantly and writes the save. Banked loot is safe whatever happens next. Base costs are paid from the bank; in-run structures and gate fuel are paid from the bag, then from the bank only while at the base. A full bag leaves nuggets on the ground.
+**Carried or banked.** Mined loot goes to the bag. Stepping on the Vault pad banks the whole bag instantly and writes the save. Banked loot is safe whatever happens next. Base costs are paid from the bank; in-run structures and gate fuel are paid from the bag, then from the bank only while at the base; build mode counts both. A full bag leaves nuggets on the ground.
 
 **Expected net income of a typical completed expedition**, contract reward included, structures already deducted:
 
@@ -397,7 +397,7 @@ Self-damage from the player's own explosions is 40%; from materials it is 100%.
 | Id | Name | Stats | Unlock |
 |---|---|---|---|
 | `tool.drill` | Drill | reach 28, disc radius 9 swept from the body towards the aim point, so near rock goes first, 1100 E/s, 25 damage/s; no fuel. A 16 px tunnel advances about 69 px/s in loam, 23 in stone, 14 in basalt | start |
-| `tool.fabricator` | Fabricator | places structures within 64 px; shows a pixel ghost; dismantling refunds 50% | start |
+| `tool.fabricator` | Fabricator | places structures within 64 px; shows a pixel ghost; dismantling refunds 50% to where it was paid from: the bag's share drops as nuggets, the Vault's goes straight back to the Vault and never counts as brought home | start |
 | `tool.satchel` | Satchel Charge | sticks; press again to detonate; 100 damage, radius 26, 40 E per cell; 3 charges, one returns every 20 s | Workshop 1: 50 Fe, 30 Co |
 | `tool.siphon` | Siphon | sucks any liquid at 500 cells/s from 48 px, tank 400 cells of one liquid, sprays at 600 cells/s; molten gold can be stored straight into the bag at 4 units per 32 cells (the 200% yield) | Workshop 2: 80 Fe, 40 Co, 20 Au |
 
@@ -416,7 +416,7 @@ Paid from the bag. They persist until the expedition ends. A bore rig drops what
 | `str.turret` | Rivet Turret | 12 Fe, 4 Co | 12 x 12 | 7 damage, 4/s, reach 130, needs line of sight | 100 | 4 | 1 |
 | `str.smelter` | Smelter | 10 Fe, 6 Co | 16 x 12 | heats radius 40 for 90 s: melts gold and ice, lights coal | 100 | 3 | 2 |
 | `str.bore_rig` | Bore Rig | 20 Fe, 8 Co | 16 x 16 | mines ore within 30 px at 40 cells/s, 100% yield, holds 40 units; soaks blastspar itself; draws the swarm | 150 | 2 | 3 |
-| `str.relay_gate` | Relay Gate | 30 Fe, 10 Au, 10 Rg | 24 x 24 | a player-placed teleporter, powered at once | 200 | 1 | 4 |
+| `str.relay_gate` | Relay Gate | 30 Fe, 10 Au, 10 Rg | 24 x 24 | a player-placed teleporter, powered at once, except while the Deep is awake (section 14) | 200 | 1 | 4 |
 
 ## 13. In-run level-ups
 
@@ -490,6 +490,7 @@ Measured with `PayoffBench`, bot, no aid. First contract, seeds 201 and 301 to 3
 - **Placement**: 2 gates per biome, 8 in all. `gate.t1_a` to `gate.t4_a` stand on the main route in the upper third of each biome; `gate.t1_b` to `gate.t4_b` lie off the route in the lower third, at least 500 px away horizontally. `gate.base` at the Gatehouse is always powered. Each has a bedrock plinth and a cleared 64 x 64 room (the ring is 58 px) that liquids are kept out of.
 - **Finding**: gates hum and cast a teal light 160 px beyond their room; a compass arrow points to the nearest undiscovered gate once the player is in its biome.
 - **Powering**, either way: feed fuel (20 units, any ore, coal counts double) for instant power, or **crank** it by staying within 40 px for 20 s, which makes noise.
+- **A relay gate** (`str.relay_gate`) has power as soon as it stands. The Deep puts it out like the others, and one built in the surge or the siege starts dark. It is the player's own and turns easily: cranking takes half the time. Building one before the contract is done, near the last vein, is the fast way out, if the player can hold the place.
 - **The first one is free.** On the first expedition the guild pays for the first gate the player wakes: E powers it at once, with an empty bag too, and neither bag nor quota change. Cranking a gate uses the gift up, and in the surge nobody pays. For every later gate the panel shows what an ore takes from a haul: "Quota 122 > 102".
 - **Use**: stand on it, press E, choose any powered gate on the map; 1.5 s channel, broken by damage except on the first expedition; 8 s cooldown. Enemies cannot use gates. Arrival pushes enemies within 40 px away and gives 1 s of invulnerability.
 - **Broken network** (`cond.broken_gates`): no gate takes fuel, it has to be cranked. Once the Deep is awake a cranked gate leads only to the nearest living gate of the layer above (a layer without one is skipped), and from the first layer to the base; that gate is dark and has to be cranked in turn. The base gate and the recall stay as they are, and walking is always possible, so nobody is trapped.
@@ -500,7 +501,7 @@ Measured with `PayoffBench`, bot, no aid. First contract, seeds 201 and 301 to 3
 Run states: `BRIEF -> DEPLOY -> OBJECTIVE -> SURGE -> SIEGE -> EXTRACTED`, with `FAILED` and `ABANDONED` as the other ends. If the player is already in the safe zone when the objective completes, SURGE is skipped and the siege needs 100 s instead of 75.
 
 1. **Warning.** At 80% of the objective the ground rumbles and the HUD says "Finishing this will wake the Deep". The player decides when to finish.
-2. **Surge** (`evt.surge`). All gates lose power. They can be restarted only by cranking, with the Gatehouse crank time. The director switches to permanent Build at x1.1.
+2. **Surge** (`evt.surge`). All gates lose power. They can be restarted only by cranking, with the Gatehouse crank time (half of it for a relay gate, also one built now). The director switches to permanent Build at x1.1.
 3. **Ember tide** (`evt.ember_tide`). A lava front starts at y = min(6000, player y + 700). It waits max(10, 40 - gap / 22) seconds, where gap is its distance to the player, so the player always has at least 40 s where they stand. Then it rises 22 px/s, slowing down to 10 px/s as it gets from 600 to 150 px behind the player (a climb under attack makes about 13), and stops at y = 640. Submerged gates are dead. The front is drawn as a glow with falling ash well before it arrives. Contact counts as lava. Climbing by jetpack beats it on an open route; stopping to drill basalt does not.
 4. **Siege** (`evt.siege`). At the base, start the Ascender with E. It charges for 75 s (60 s on the first expedition; otherwise 100 s for whoever was at home already and had no climb) while the safe zone is down. Director budget: 1.1x the current rate, at least 100 points in 75 s, using the tier factors of the contract's tier. It has **three acts**, a third of the charge each, with 5% fewer points in total than one even siege: first everything comes from one side, drawn from the seed (rate x1.0, "They come from the left"); then the heavy ones of the contract's layer with a few skitterlings (x0.85, "Something heavy is coming": T1 borers and one lodeback, T2 spitters, T3 rimebacks, T4 magmaws; no lodeback on the first expedition; they come however early it is); then the normal mix from both sides of the surface and from below (x1.0, "All of them now"; x1.15 would keep the sum exactly, but the bot lost more sieges in tier 3). Before the second and third act the horn sounds and nobody new comes for 4 s; the points earned meanwhile are kept. The player has to survive and stay, not clear the field. Ramparts and the player's own structures matter here; the bank may pay for structures. Leaving the 420 px base pauses the charge, and with it the acts.
 5. **Overtime.** When the charge is up, nobody new comes any more (the director is off), and the player may board or stay as long as they like. Not on the first expedition, a bell stands 34 px left of the Ascender: E starts a shift of 30 s, whose clock runs only while somebody is at the base. During a shift nobody can board. Shift n plays act 1 + (n - 1) mod 3 of the siege at a rate x (1 + 0.18 n). Every finished shift adds to the pay at boarding (no Seals): 15% for the first, 20% for the second and 25% for each later one of 2.5 x the reward table of the tier, times Hazard and condition, the same for every contract and rounded once. The bell names the amounts. (It was 15% of the contract's own reward: 6 iron on a tier 2 haul, against 15 now.) The guild pays for six shifts, 3.4 tables in all (ten paid 5.9 in five minutes, more than most contracts); the bell can be rung after that, but says that there is no more pay. (Measured without healing after the siege, seeds 171 to 174 in each tier: 14 of 16 bases fell in shift 2 to 18, but 2 still stood after 25, which would have paid 15 tables in 13 minutes.) Every second one brings a free card, rare or better from the sixth on. Death loses the bag and all pay, the extra included; the mission crate is in the Vault since the end of the siege. (Measured with full healing, 3 worlds a tier: shift 1 brings about 50 enemies in 30 s against about 100 in the 100 s of the siege, shift 2, the heavy one, about 20, shift 4 about 60. The base of tier 4 holds puddles of lava by then, which do nearly all the damage there. Without healing after the siege a bot that never dodges fell in shift 4 to 10 in tier 1, 2 to 6 in tier 2 and 1 to 6 in tier 4, 4 worlds each, so nobody rings for ever.)

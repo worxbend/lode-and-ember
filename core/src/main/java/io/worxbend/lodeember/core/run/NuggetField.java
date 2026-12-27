@@ -15,8 +15,9 @@ import java.util.List;
 
 /** Loot lying about. It falls, floats on liquids, burns never and stays for ever, and flies to a player with room for it. */
 final class NuggetField {
-    /** More than this and new loot joins what already lies nearest. */
+    /** More than this and new loot joins a lump close by, or else two that lie together become one. */
     private static final int CAP = 400;
+    private static final float JOIN = 60;
     private static final int LARGEST = 5;
     private static final float GRAVITY = 520;
     private static final float MAX_FALL = 220;
@@ -71,6 +72,9 @@ final class NuggetField {
                 near.units += units;
                 return;
             }
+            if (lumps.size() >= CAP) {
+                mergeTwo();
+            }
             int n = Math.min(units, LARGEST);
             Lump l = new Lump(resourceId, n, px, py);
             l.vx = rng.range(-50, 50);
@@ -80,12 +84,40 @@ final class NuggetField {
         }
     }
 
+    /** The two closest lumps of one kind become one, so that nothing moves far. */
+    private void mergeTwo() {
+        Lump keep = null;
+        Lump gone = null;
+        float least = Float.MAX_VALUE;
+        // Heaps are the usual case: two lumps in the same place are as close as it gets.
+        for (int i = 0; i < lumps.size() && least > 4; i++) {
+            Lump a = lumps.get(i);
+            if (a.units == 0) {
+                continue;
+            }
+            for (int j = i + 1; j < lumps.size() && least > 4; j++) {
+                Lump b = lumps.get(j);
+                float d = square(a.x - b.x) + square(a.y - b.y);
+                if (d < least && b.units > 0 && a.resourceId.equals(b.resourceId)) {
+                    least = d;
+                    keep = a;
+                    gone = b;
+                }
+            }
+        }
+        if (gone != null) {
+            keep.units += gone.units;
+            // Loot can drop while the field walks over its lumps, so an empty one stays until the end of the tick.
+            gone.units = 0;
+        }
+    }
+
     private Lump nearest(String resourceId, float x, float y) {
         Lump best = null;
-        float least = Float.MAX_VALUE;
+        float least = JOIN * JOIN;
         for (Lump l : lumps) {
             float d = square(l.x - x) + square(l.y - y);
-            if (l.resourceId.equals(resourceId) && d < least) {
+            if (l.units > 0 && l.resourceId.equals(resourceId) && d < least) {
                 least = d;
                 best = l;
             }
@@ -194,7 +226,9 @@ final class NuggetField {
     List<Nugget> all() {
         List<Nugget> list = new ArrayList<>(lumps.size());
         for (Lump l : lumps) {
-            list.add(new Nugget(l.resourceId, l.units, l.x, l.y));
+            if (l.units > 0) {
+                list.add(new Nugget(l.resourceId, l.units, l.x, l.y));
+            }
         }
         return list;
     }

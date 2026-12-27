@@ -71,6 +71,9 @@ public interface RunView {
 
     BagView bag();
 
+    /** What a price can be paid from right now: the bag, and at the base the Vault too. */
+    Map<String, Integer> payable();
+
     Stats stats();
 
     /** In-run level, from 1. */

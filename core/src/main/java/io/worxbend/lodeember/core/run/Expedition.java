@@ -371,7 +371,7 @@ public final class Expedition implements Run, RunContext {
     private long hiddenState() {
         long h = loot.hiddenState();
         h = Rng.mix(h * 31 + chain.hiddenState()) * 31 + veins.hiddenState();
-        for (int part : new int[] {levels.offer().hashCode(), levels.rerollsLeft(), levels.hiddenState(), gates.hiddenState(), pois.hiddenState(),
+        for (int part : new int[] {structures.hiddenState(), levels.offer().hashCode(), levels.rerollsLeft(), levels.hiddenState(), gates.hiddenState(), pois.hiddenState(),
                 contract().hiddenState(), phases.hiddenState(), director.hiddenState(), mission.done(), profile().hashCode()}) {
             h = Rng.mix(h * 31 + part);
         }
@@ -593,6 +593,11 @@ public final class Expedition implements Run, RunContext {
     @Override
     public MissionView mission() {
         return mission;
+    }
+
+    @Override
+    public Map<String, Integer> payable() {
+        return loot.payable();
     }
 
     @Override

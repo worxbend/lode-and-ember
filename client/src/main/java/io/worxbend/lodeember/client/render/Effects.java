@@ -218,7 +218,7 @@ final class Effects {
                 }
             }
             case GameEvent.GateFound g -> found(g.gateId());
-            case GameEvent.Notice _ -> { }
+            case GameEvent.Notice _, GameEvent.Refunded _ -> { }
         }
     }
 

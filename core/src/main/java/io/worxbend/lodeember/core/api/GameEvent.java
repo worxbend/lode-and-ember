@@ -1,6 +1,7 @@
 package io.worxbend.lodeember.core.api;
 
 import io.worxbend.lodeember.core.cell.CellEvents;
+import java.util.Map;
 
 /**
  * Something that happened in a tick. Core systems subscribe through {@link EventBus#on}; the client drains the same
@@ -50,6 +51,9 @@ public sealed interface GameEvent {
 
     /** Carried loot reached the Vault. */
     record Banked(int units) implements GameEvent {}
+
+    /** Half the price of a structure taken back, as far as the Vault had paid it. It never counts as brought home. */
+    record Refunded(Map<String, Integer> units) implements GameEvent {}
 
     record LevelUp(int level) implements GameEvent {}
 

@@ -5,6 +5,17 @@ next version, and the release page on GitHub shows it.
 
 ## Unreleased
 
+- A Relay Gate built after the Deep has woken starts dark, like every other gate, and has to be cranked. Cranking your own
+  takes half as long as an old one, so place it early or hold the spot.
+- Taking a structure back returns half to where it was paid from. The Vault's share goes straight back to the Vault and no
+  longer counts towards a quota.
+- Build mode at the base counts the ore in the Vault, and says when the Vault pays.
+- A new feat no longer covers the keys of build mode.
+- With very much loot lying about, new loot stays where it fell instead of joining a pile far away.
+- The title shows the version. When the game stops with an error, the note it leaves names version, package, graphics driver
+  and contract, but not you, and says where to report it.
+- A save that was damaged and set aside is now mentioned on the title, as it always should have been.
+
 ## 0.1.0 (2026-12-26)
 
 The first release of Lode & Ember, a pixel-art mining game for Linux on amd64 and arm64.

@@ -142,6 +142,7 @@ final class Hud {
                     notices.say("+" + b.units() + " in the Vault", Palette.FUNGUS[4], Notices.Rank.NEWS);
                 }
             }
+            case GameEvent.Refunded r -> notices.say(Texts.refund(r.units()), Palette.FUNGUS[4], Notices.Rank.NEWS);
             case GameEvent.GateFound _ -> notices.say("Gate found", Palette.FUNGUS[4], Notices.Rank.PRAISE);
             case GameEvent.GatePowered _ -> notices.say("The gate has power", Palette.FUNGUS[4], Notices.Rank.PRAISE);
             case GameEvent.PhaseChanged p -> phase(p.to());
@@ -287,6 +288,7 @@ final class Hud {
         int below = messages(c);
         if (build.on()) {
             above = build.draw(c, view, h - 5);
+            texts.add(build.lines());
         } else {
             channel(c);
             above = prompt(c, below, above, tasks);

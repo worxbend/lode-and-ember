@@ -181,6 +181,76 @@ class LootTest {
     }
 
     @Test
+    void aRefundGoesBackToWhoPaidAndIsNotBroughtHome() {
+        Profile rich = Profile.fresh(1).withBank(Map.of("res.iron", 500, "res.coal", 100, "res.gold", 100))
+                .withBuildings(Map.of("bld.hearth", 5, "bld.drafting", 5));
+        try (Expedition run = RunRules.arena(rich)) {
+            RunRules.idle(run, 2);
+            assertTrue(run.atBase());
+            assertEquals(run.profile().bank(), run.payable());
+            int iron = run.profile().banked("res.iron");
+            int x = Math.round(run.player().body().centerX()) + 20;
+            int y = Math.round(run.player().body().footY()) - 12;
+            int half = 0;
+            for (int i = 0; i < 10; i++) {
+                var plan = run.plan("str.turret", x, y, 0);
+                assertEquals(null, plan.refusal());
+                int price = plan.cost().units().get("res.iron");
+                long before = run.hash();
+                run.command(new Command.Build("str.turret", x, y, 0));
+                RunRules.idle(run, 10);
+                assertTrue(before != run.hash());
+                assertEquals(iron - price, run.profile().banked("res.iron"));
+                run.command(new Command.Dismantle(run.structures().getFirst().id()));
+                RunRules.idle(run, 10);
+                half = price / 2;
+                iron += half - price;
+                assertEquals(iron, run.profile().banked("res.iron"));
+                assertEquals(0, units(run, "res.iron"));
+            }
+            assertTrue(half > 0);
+            RunRules.idle(run, 120);
+            assertEquals(0, run.bank().broughtHome());
+            assertEquals(0, run.mission().done());
+            assertTrue(RunRules.events(run).stream().anyMatch(e -> e instanceof GameEvent.Refunded r && r.units().containsKey("res.iron")));
+        }
+    }
+
+    @Test
+    void aPriceTheBagAndTheVaultShareIsReturnedInShares() {
+        try (Expedition run = RunRules.arena(Profile.fresh(1).withBank(Map.of("res.iron", 30)))) {
+            RunRules.idle(run, 2);
+            run.loot().stow("res.iron", 5);
+            assertEquals(35, run.payable().get("res.iron"));
+            assertEquals(Map.of("res.iron", 7), run.loot().charge(Cost.of("12 Fe")).units());
+            assertEquals(Map.of(), run.loot().charge(Cost.FREE).units());
+            assertEquals(null, run.loot().charge(Cost.of("99 Fe")));
+            RunRules.stand(run, 300);
+            assertEquals(null, run.payable().get("res.iron"), "out here only the bag pays");
+        }
+    }
+
+    @Test
+    void lootThatFindsTheWorldFullStaysWhereItFell() {
+        try (Expedition run = RunRules.arena(Profile.fresh(1))) {
+            RunRules.stand(run, 300);
+            RunRules.idle(run, 2);
+            float x = run.player().body().centerX();
+            for (int i = 0; i < 399; i++) {
+                run.loot().drop("res.iron", 1, x - 200, 310);
+            }
+            run.loot().drop("res.glimmer", 1, x - 200, 310);
+            run.loot().drop("res.glimmer", 50, x + 40, 310);
+            assertEquals(50, run.nuggets().stream().filter(n -> n.resourceId().equals("res.glimmer") && n.x() > x)
+                    .mapToInt(Nugget::units).sum());
+            assertEquals(399, units(run, "res.iron"), "nothing is lost");
+            RunRules.idle(run, 1);
+            assertTrue(run.nuggets().size() <= 400, "and there are no more lumps than before: " + run.nuggets().size());
+            assertEquals(399, units(run, "res.iron"));
+        }
+    }
+
+    @Test
     void glimmerLevelsUpAndTheGameWaitsForTheCard() {
         try (Expedition run = RunRules.scenario("cards")) {
             RunRules.idle(run, 60);

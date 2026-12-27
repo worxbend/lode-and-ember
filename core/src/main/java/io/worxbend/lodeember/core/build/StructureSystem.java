@@ -19,6 +19,8 @@ import io.worxbend.lodeember.core.phys.Terrain;
 import io.worxbend.lodeember.core.util.Rng;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 /**
  * Builds structures into the cells and keeps them there. A structure's health is the truth; its cells follow. Cells that
@@ -116,12 +118,16 @@ public final class StructureSystem implements Structures {
             return p.refusal();
         }
         StructureDef def = StructureTypes.ALL.get(type);
+        Cost banked = Cost.FREE;
         if (p.cost().units().isEmpty()) {
             freePlatformIn = FREE_PLATFORM_SECONDS;
-        } else if (!ctx.loot().pay(p.cost())) {
-            return "msg.cannot_pay";
+        } else {
+            banked = ctx.loot().charge(p.cost());
+            if (banked == null) {
+                return "msg.cannot_pay";
+            }
         }
-        Built b = add(def, p.x(), p.y(), p.w(), p.h(), rotation, p.cost());
+        Built b = add(def, p.x(), p.y(), p.w(), p.h(), rotation, p.cost(), banked);
         if (type.equals("str.relay_gate")) {
             ctx.gateNetwork().addRelay(b.x() + p.w() / 2, b.y() + p.h() - Built.PLINTH);
         }
@@ -130,7 +136,7 @@ public final class StructureSystem implements Structures {
 
     /** For the ramparts: no price, no limit, no reach. */
     void raise(StructureDef def, int x, int y) {
-        add(def, x, y, def.w(), def.h(), 0, Cost.FREE);
+        add(def, x, y, def.w(), def.h(), 0, Cost.FREE, Cost.FREE);
     }
 
     boolean clearOfStructures(int x, int y, int w, int h) {
@@ -147,8 +153,8 @@ public final class StructureSystem implements Structures {
         return null;
     }
 
-    private Built add(StructureDef def, int x, int y, int w, int h, int rotation, Cost paid) {
-        Built b = new Built(nextId++, def, rotation, x, y, w, h, paid);
+    private Built add(StructureDef def, int x, int y, int w, int h, int rotation, Cost paid, Cost banked) {
+        Built b = new Built(nextId++, def, rotation, x, y, w, h, paid, banked);
         standing.add(b);
         fill(b);
         ctx.events().emit(new GameEvent.StructureBuilt(b.id, def.id(), x, y));
@@ -282,11 +288,29 @@ public final class StructureSystem implements Structures {
         }
         standing.remove(b);
         remove(b);
+        Map<String, Integer> home = new TreeMap<>();
         b.paid.units().forEach((resource, n) -> {
-            if (n / 2 > 0) {
-                ctx.loot().drop(resource, n / 2, b.box.centerX(), b.box.centerY());
+            int back = n / 2;
+            // Half goes back to where it was paid from. What does not divide goes home, or the Vault could be emptied into the bag.
+            int banked = Math.min(back, (b.banked.units().getOrDefault(resource, 0) + 1) / 2);
+            if (banked > 0) {
+                home.put(resource, banked);
+            }
+            if (back > banked) {
+                ctx.loot().drop(resource, back - banked, b.box.centerX(), b.box.centerY());
             }
         });
+        ctx.loot().refund(home);
+    }
+
+    /** What the view does not show but decides the future: who paid. */
+    @Override
+    public int hiddenState() {
+        int h = Float.floatToIntBits(freePlatformIn);
+        for (Built b : standing) {
+            h = h * 31 + b.banked.units().hashCode();
+        }
+        return h;
     }
 
     private Built find(int id) {

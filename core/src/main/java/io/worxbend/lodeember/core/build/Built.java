@@ -20,6 +20,8 @@ final class Built {
     final Body box;
     /** What was paid, for the refund. */
     final Cost paid;
+    /** The part of it that the Vault paid. */
+    final Cost banked;
     /** Cells of the box it has filled, row by row. */
     final BitSet cells = new BitSet();
     /** Damage taken. Kept instead of health, so that a level-up helps structures that already stand. */
@@ -37,11 +39,12 @@ final class Built {
     final Yield store;
     int stored;
 
-    Built(int id, StructureDef def, int rotation, int x, int y, int w, int h, Cost paid) {
+    Built(int id, StructureDef def, int rotation, int x, int y, int w, int h, Cost paid, Cost banked) {
         this.id = id;
         this.def = def;
         this.rotation = rotation;
         this.paid = paid;
+        this.banked = banked;
         box = new Body(w, h);
         box.x = x;
         box.y = y;

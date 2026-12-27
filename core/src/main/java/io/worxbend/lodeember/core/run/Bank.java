@@ -43,6 +43,11 @@ final class Bank {
         commit(plus(units));
     }
 
+    /** What the Vault had paid comes back to it. Nothing was brought home. */
+    void giveBack(Map<String, Integer> units) {
+        commit(plus(units));
+    }
+
     /** The guild pays. */
     void reward(Cost pay, int seals) {
         commit(plus(pay.units()).withSeals(profile.seals() + seals));
