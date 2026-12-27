@@ -87,6 +87,10 @@ After the fair escape (lava 4 px/s close by and 2 at the heels, fast only from 4
 - Queen with the last rules, seeds 181, 602 and the fresh 904 and 905: 3 of 4, she was dead 9.7, 12.2 and 14.0 minutes after the start of the run,
   most of which is gathering ore: the fights that were looked at took 3 (602) and 5 minutes (181). Seed 904 was lost after 4.6 minutes, before the
   surge. Seeds 901 to 903, shortly before: 3 of 3.
+- `SurgeBench` on seeds 951 to 953, never used before (boilers T3, haul T3, vents T4): 7 of 9 flights reached the siege, 18 to 65 s under 300 px, 42 s in the
+  median. Boilers 951 died of the swarm with the lava never nearer than 122 px. Haul 951 was caught: the bot paced for 50 s in a hall whose way up,
+  100 px higher to the right, is open. On queen T4 seed 951 the bot had not reached the queen after 22 minutes: it stood in layers 2 and 3
+  with a half full bag. Why is not known.
 - A vent in the test yard: with the siphon 8 s before, now 67 s, no quicker than standing beside it.
 - Haul T3 seed 714, a bot lost for 21 minutes: it stood 200 px from a gate that had power, on ground that had been blown away around the gate's
   plinth. The rim beside it is level with the gate and the floor 160 px below, less than a tank lifts: no trap for a person, who can also place a platform or
