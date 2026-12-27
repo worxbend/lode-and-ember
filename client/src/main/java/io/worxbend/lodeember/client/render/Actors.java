@@ -282,6 +282,12 @@ final class Actors {
         for (GateView g : run.gates()) {
             gate(run, g);
         }
+        // In front of the ring of the base's gate, which hid the left one.
+        for (Prop p : run.props()) {
+            if (p.type().equals("prop.counterweight")) {
+                weight(run, p);
+            }
+        }
         for (StructureView s : run.structures()) {
             structure(run, s);
         }
@@ -379,7 +385,6 @@ final class Actors {
             return;
         }
         if (type.equals("prop.counterweight")) {
-            weight(run, p);
             return;
         }
         if (type.equals("prop.ascender")) {
