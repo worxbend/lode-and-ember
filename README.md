@@ -28,17 +28,20 @@ explains the job, staying alive, ores, creatures, contracts, tools and the keys.
 
 1. **Pick a contract**: bring together a quota of ore, fill a crucible with molten gold, restart three boilers, choke
    three vents of lava, or quench the Mother Furnace at the bottom. Later ones may have a
-   **condition**: more gas, richer veins, a broken gate network.
+   **condition**: more gas, richer veins, a broken gate network, rock that breaks twice as wide, waves without a lull.
 2. **Dig.** The mountain is new every time: four layers, each more reactive than the last, and each with a second face
    that turns up now and then: loose sandstone, gas-filled works, drowned halls, glass. Drill the ore, or blast, burn,
    flood or freeze your way to it. A post with a picture marks a **short way** past the long dry one: quicker, with good
-   ore, and through a loose roof, oil under gas, water or lava.
+   ore, and through a loose roof, oil under gas, water or lava. Every layer hides an **old work**, a room with a prize and
+   two ways to get it, and the lectern in the hall where a layer begins tells one thing about it.
 3. **Fight.** A swarm comes in waves and grows by the minute. From the second tier on nearly every wave has a theme and
    says so, and deeper layers dress their creatures in tar, rime or slag. Every level gives a choice of three cards, or a
-   rest; the best ones change how a weapon works, and two that belong together bring a third.
+   rest; the best ones change how a weapon works, and two that belong together bring a third. In the quiet between waves a
+   **scout** may come: kill it, or it calls the next wave early.
 4. **Go home.** Power the old gates with ore, or crank them by hand, and jump to the base on the surface. The guild pays
    for your very first gate. Loot in the Vault is yours for good and pays for upgrades, weapons and tools on the spot.
-5. **Get out.** Fulfilling the contract wakes the Deep. Lava climbs after you. Reach the base, start the Ascender and
+5. **Get out.** Fulfilling the contract wakes the Deep. Lava climbs after you. **Embershards** beside the way up pay extra
+   and make the lava faster. Reach the base, start the Ascender and
    hold on through three waves until it is ready, freeing the counterweights that stick. Then board, or ring the bell for **overtime**: every further shift pays
    more ore, and dying loses all of that pay. A quota of ore is safe in the Vault by then.
 

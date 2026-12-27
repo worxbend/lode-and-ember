@@ -40,10 +40,10 @@ final class CacheScreen extends UiScreen {
     static CacheScreen survey(Services services, PlayScreen play, Prop lectern) {
         CacheScreen s = new CacheScreen(services, play, lectern, true);
         String ore = Resources.ALL.get(lectern.ref()).name().toLowerCase(java.util.Locale.ROOT);
-        s.offers.add(new Offer("Old finds", List.of("Marks the nearest cache and the shrine"), "poi.shrine", Palette.EMBER[5], Palette.EMBER[0]));
+        s.offers.add(new Offer("Old finds", List.of("The nearest cache and shrine"), "poi.shrine", Palette.EMBER[5], Palette.EMBER[0]));
         s.offers.add(new Offer("Rich veins", List.of("Marks the " + Surveys.VEINS + " largest veins of " + ore), lectern.ref(), Palette.BRASS[4],
                 Palette.BRASS[0]));
-        s.offers.add(new Offer("Second gate", List.of("Marks it, half cranked already"), "str.relay_gate", Palette.FUNGUS[4], Palette.FUNGUS[0]));
+        s.offers.add(new Offer("Second gate", List.of("Marks it, half cranked"), "str.relay_gate", Palette.FUNGUS[4], Palette.FUNGUS[0]));
         return s;
     }
 

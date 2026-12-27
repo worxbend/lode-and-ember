@@ -37,6 +37,10 @@ final class HandbookScreen extends UiScreen {
                 new Entry(Glyph.VEIN, "Dig", "{DRILL} drills through everything but bedrock. Ore glints: drill it and walk over the nuggets."),
                 new Entry(Glyph.ARROW_DOWN, "Two ways down", "A post with a picture marks a short way. It is quicker, has good ore beside it, and "
                         + "the picture shows its danger. The map keeps it as a dashed line."),
+                new Entry(Glyph.VEIN, "Old works", "A lamp in a door beside the way: one old room with a prize in it, in each layer. Look first. "
+                        + "Every one has a careful answer and a bold one, and the first time pays glimmer."),
+                new Entry(Glyph.MARK, "Landings", "Layers two to four begin with a great hall. {INTERACT} at its lectern reads one page of three: "
+                        + "old finds, rich veins or the second gate. It goes on your map."),
                 new Entry(Glyph.GATE, "Wake a gate", "Feed it 20 ore with {INTERACT}, or stay close and it cranks by itself, loudly. Then it takes "
                         + "you to the base and back."),
                 new Entry(Glyph.HOME, "Bank it", "Step on the Vault pad. What is in the Vault is yours for good. What is in the bag is gone "
@@ -61,6 +65,8 @@ final class HandbookScreen extends UiScreen {
                         + "how much you have."),
                 new Entry(Glyph.CLOCK, "Listen for the horn", "The swarm comes in waves. Top right shows when. Be in a tunnel, not in the "
                         + "middle of a cave: they can only come from two sides."),
+                new Entry(Glyph.SKULL, "Hunt the scout", "From tier two on, one with a skull over its head comes between two waves. Kill it for glimmer "
+                        + "before its bar is full, or leave it far behind. Else it calls the next wave early."),
                 new Entry(Glyph.FUEL, "Fly less", "Fuel returns quickly on the ground and slowly in the air."),
                 new Entry(Glyph.ARROW_UP, "Stuck?", "Hold {RECALL} to be pulled home. It costs " + RECALL + " the bag.")), Causes.HAZARDS),
         ORES("Ores", List.of(

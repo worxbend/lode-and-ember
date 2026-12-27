@@ -54,7 +54,7 @@ final class Texts {
             Map.entry("msg.siege_plan", "The swarm gathers at the base"),
             Map.entry("msg.weight_left", "Left weight stuck. Stand by it"),
             Map.entry("msg.weight_right", "Right weight stuck. Stand by it"),
-            Map.entry("msg.shards_open", "Embershards open above. The lava wants them"),
+            Map.entry("msg.shards_open", "Embershards above: the lava wants them"),
             Map.entry("msg.shard_taken", "Embershard: the lava climbs faster now"),
             Map.entry("msg.shard_lost", "The lava took an embershard"),
             Map.entry("msg.heavy_share", "Heavy ore: the Vault adds a quarter"),

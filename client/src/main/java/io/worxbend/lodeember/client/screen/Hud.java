@@ -213,7 +213,8 @@ final class Hud {
             // Behind a banner nobody can read them, so their time does not run.
             notices.tick();
         }
-        plate.tick(tick, announcing());
+        // With large text it hangs where the news does, so it waits for them.
+        plate.tick(tick, announcing() || services.settings().largeText && !notices.shown().isEmpty());
         Prop at = run.focus();
         looked = at != null && at.type().equals(lookedAt) ? looked + 1 : 0;
         lookedAt = at == null ? null : at.type();
@@ -454,7 +455,7 @@ final class Hud {
         c.text(left, x + 5, 27, rgb);
         // What to do now comes first, then what may be done besides.
         int y = shards(c, x + w, plan(c, x + w, step(c, x, 43, w), w), w);
-        if (side != null && run.phase() != RunPhase.BRIEF) {
+        if (side != null && run.phase() != RunPhase.BRIEF && !(announcing() && c.w() < 400)) {
             int have = m.sideDone();
             boolean done = have >= side.units();
             String text = done ? "Side job done" : "Side job: " + Resources.ALL.get(side.resourceId()).name().toLowerCase(Locale.ROOT) + " " + have + "/" + side.units();
@@ -516,7 +517,8 @@ final class Hud {
         if (guiding() && !announcing()) {
             return steps(c, x, y, w);
         }
-        if (!announcing() && (taskAge < 600 || LONG_TASKS.contains(run.spec().contractId()) || run.phase() == RunPhase.SURGE || run.phase() == RunPhase.SIEGE)) {
+        if (!announcing() && (taskAge < 600 || LONG_TASKS.contains(run.spec().contractId()) || run.phase() == RunPhase.SURGE && c.w() >= 400
+                || run.phase() == RunPhase.SIEGE)) {
             for (String line : PixelFont.wrap(task, w)) {
                 int wide = PixelFont.width(line);
                 c.fill(x + w - wide - 3, y - 2, wide + 6, 10, Palette.INK[0], 0.55f);
@@ -532,10 +534,12 @@ final class Hud {
     private int tasks(Canvas c, int right, int top) {
         List<CommissionView> all = run.tasks();
         boolean narrow = c.w() < 400;
-        if (narrow && announcing()) {
+        if (narrow && (announcing() || run.phase() == RunPhase.SURGE)) {
+            // With large text the way out needs the room.
             return top;
         }
-        boolean one = narrow || guiding() || LONG_TASKS.contains(run.spec().contractId());
+        // On the run and in the siege their news has the room.
+        boolean one = narrow || guiding() || LONG_TASKS.contains(run.spec().contractId()) || run.phase() == RunPhase.SURGE || run.phase() == RunPhase.SIEGE;
         int y = top;
         for (CommissionView t : all.subList(0, Math.min(all.size(), one ? 1 : 2))) {
             String count = t.finished() || t.target() == 1 ? "" : "  " + t.done() + "/" + t.target();

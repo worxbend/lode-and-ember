@@ -51,21 +51,36 @@ Files are in `captures/play/NAME`: `shots/`, `orders.jsonl` (what replay repeats
 
 ### Reference
 
-December 2026, everything of the third round merged (counterweights and siege acts, short ways, coats, pair cards), no aid,
-seeds 181 to 184, never used before. Compare with this one.
+December 2026, everything of the fourth round merged (old works, landings, Choke the Vents, embershards, new conditions, scouts, mixed
+waves), no aid, seeds 211 to 214, never used before. Compare with this one.
 
 | Contract | Won | Minutes | Level at the end | Largest causes of damage |
 |---|---|---|---|---|
-| first contract | 4 of 4 | 2.5 to 3.7 | 8 to 9 | melee; never below 84% health |
-| tier 1 boilers | 4 of 4 | 4.1 to 4.6 | 11 | melee |
-| tier 1 haul | 4 of 4 | 4.5 to 8.5 | 12 to 15 | melee |
-| tier 2 boilers | 3 of 4 | 4.7 to 6.2 | 10 to 12 | acid, melee |
-| tier 2 crucible | 4 of 4 | 4.0 to 7.5 | 10 to 13 | fire, acid |
-| tier 2 haul | 4 of 4 | 4.3 to 6.2 | 11 to 13 | melee, fire, acid |
-| tier 3 boilers | 4 of 4 | 5.7 to 7.5 | 12 to 14 | melee, acid |
-| tier 3 haul | 4 of 4 | 4.7 to 6.7 | 11 to 13 | melee, acid |
-| tier 4 haul | 4 of 4 | 8.4 to 12.6 | 13 to 18 | fire, melee |
-| queen | 2 of 4 | 9.6 to 24.5 | 17 to 33 | fire, melee |
+| first contract | 4 of 4 | 2.1 to 3.0 | 8 | melee; never below 80% health |
+| tier 1 boilers | 4 of 4 | 4.2 to 4.8 | 10 to 11 | melee |
+| tier 1 haul | 4 of 4 | 4.9 to 6.9 | 12 to 14 | melee |
+| tier 2 boilers | 4 of 4 | 5.9 to 6.4 | 12 | melee, acid |
+| tier 2 crucible | 3 of 4 | 6.4 to 8.0 | 13 to 14 | melee, fire |
+| tier 2 haul | 4 of 4 | 4.3 to 9.0 | 12 to 15 | acid, melee |
+| tier 3 boilers | 2 of 4 | 8.9 to 10.1 | 16 to 17 | melee, fire, acid |
+| tier 3 haul | 4 of 4 | 5.6 to 9.5 | 13 to 17 | melee, acid |
+| tier 4 haul | 3 of 4 | 5.6 to 11.0 | 12 to 17 | fire, melee |
+| queen | 3 of 4 | 9.2 to 16.7 | 17 to 24 | fire, melee |
+
+- More seeds of the same code: tier 3 boilers 215 to 220 6 of 6, tier 3 haul 215 to 218 3 of 4, tier 4 haul 215 to 217 2 of 3. All in all
+  tier 2 11 of 12 and tier 3 15 of 18.
+- Choke the Vents: tier 2 seeds 221 and 222 2 of 2, tier 3 seeds 221 to 226 5 of 6, tier 4 seeds 221 and 222 1 of 2; 4.3 to 9 minutes.
+- Conditions, seeds 221 and 222: brittle rock 2 of 2 and lights out 1 of 2 (tier 2 haul), restless 4 of 4 (tier 3 haul and vents).
+- Heavy ore, seeds 221 and 222: tier 2 haul 1 of 2, tier 3 haul 2 of 2.
+- Two bot runs were lost on the way up with the lava at their heels for minutes (boilers of tier 3 on seed 214 with three shards
+  on the back, vents of tier 4 on seed 221): the bot digs its way out at less than the 10 px a second at which the lava always climbs.
+
+Frame work with `live 6`, version 0.1.0 against this one in turn on the same four cores, three runs each: `tier2` median 6.2 to 6.6 ms
+against 6.3 to 7.4, p95 7.8 to 11.3 against 7.9 to 11.5; `swarm` 7.0 to 7.7 against 6.8 to 8.0, p95 8.0 to 11.1 against 8.8 to 13.7. The new places
+(`works2`, `works4`, `landing4`): median 6.8 to 7.2, p95 9.5 to 11.3.
+
+The round before, seeds 181 to 184 (counterweights, siege acts, short ways, coats, pair cards), wins of 4: first contract 4; tier 1 boilers 4,
+haul 4; tier 2 boilers 3, crucible 4, haul 4; tier 3 boilers 4, haul 4; tier 4 haul 4, queen 2. About those seeds:
 
 - These worlds are mild: version 0.1.0 on the same seeds won 20 of 20 in tiers 2 and 3, tier 4 haul 4 of 4, queen 2 of 4. Every
   seed is another mountain since the short ways, so the same number is not the same world.

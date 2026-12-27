@@ -44,6 +44,8 @@ next version, and the release page on GitHub shows it.
 - Scouts: from tier 2 on, one of the locals comes looking for you in the quiet between two waves, with a skull and a bar over its
   head. Kill it before the bar is full, or it calls the next wave early.
 - Later waves of tier 2 and up bring a second kind along, and say so.
+- *How to play* tells of old works, landings and scouts.
+- On the way out the corner of the screen keeps to what helps you out, and with large text a feat waits until the news is read.
 - Every vent and every quenching leaves cracks in the plates of the Mother Furnace, so long fights against her come to an end.
 - The mark for the ice over her stands right below the block, at the upper edge, not somewhere along the edge.
 - Coal is only asked for where there is plenty of it.

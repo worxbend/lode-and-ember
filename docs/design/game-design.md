@@ -647,7 +647,7 @@ A hint has 15 s of screen time per run, then makes room for the next.
 
 Hints about ore, drill, bag, building and satchel show only before the Deep wakes. Those about a single ore take at most 5 s at a time and come twice a run, at least 20 s apart, and never while an enemy is near.
 
-News at the top stands on a dark strip between the panels, with large text below those at the left, two lines at most (`Notices`). Warnings of waves, siege and the waking come first and push praise out; of praise one line shows at a time and two may wait. Under the contract panel comes the current step, then the side job, then one or two short tasks.
+News at the top stands on a dark strip between the panels, with large text below those at the left, two lines at most (`Notices`). Warnings of waves, siege and the waking come first and push praise out; of praise one line shows at a time and two may wait. Under the contract panel comes the current step, then the side job, then one or two short tasks. On the way out and in the siege at most one short task is shown, and with large text none on the way out; there a feat waits until no news is on the screen.
 
 One line at a time, bottom centre, never pausing. Each is shown until done, then never again. They can be turned off.
 

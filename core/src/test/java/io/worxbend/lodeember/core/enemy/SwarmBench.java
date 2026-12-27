@@ -125,13 +125,24 @@ final class SwarmBench {
 
     private static void place(Expedition run, int depth) {
         for (int i = 0; i < 43 * 700; i++) {
-            int x = 200 + (i * 37) % 1600;
-            int y = depth + i / 43;
-            if (run.terrain().isFree(x - 30, y - 40, 60, 40) && !run.terrain().isFree(x, y, 1, 2)) {
-                run.player().teleport(x, y);
+            if (stands(run, 200 + (i * 37) % 1600, depth + i / 43)) {
+                return;
+            }
+        }
+        // The first look skips columns. Flat floors of this size are rare in some mountains, so now every one.
+        for (int i = 0; i < 1600 * 700; i++) {
+            if (stands(run, 200 + i % 1600, depth + i / 1600)) {
                 return;
             }
         }
         throw new IllegalStateException("no cave there");
+    }
+
+    private static boolean stands(Expedition run, int x, int y) {
+        boolean cave = run.terrain().isFree(x - 30, y - 40, 60, 40) && !run.terrain().isFree(x, y, 1, 2);
+        if (cave) {
+            run.player().teleport(x, y);
+        }
+        return cave;
     }
 }

@@ -111,6 +111,11 @@ final class FeatPlate {
                 y = Math.min(y, (int) (t[1] - t[3]) - HEIGHT - 2);
             }
         }
+        float top = y;
+        if (taken.stream().anyMatch(t -> t[0] - t[2] < LEFT + w && Math.abs(t[1] - top - HEIGHT / 2f) < t[3] + HEIGHT / 2f)) {
+            // Pushed up into the news, with large text: those are about now, a feat is not.
+            return;
+        }
         float in = services.settings().reduceMotion ? 1 : Math.min(1, (tick - since + 1) / (float) SLIDE);
         // Fast at first, soft at the end.
         float x = LEFT - Math.round((1 - in) * (1 - in) * (w + LEFT + 2));
