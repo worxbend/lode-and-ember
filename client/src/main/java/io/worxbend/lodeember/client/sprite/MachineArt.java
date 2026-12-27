@@ -48,6 +48,13 @@ final class MachineArt {
         for (String danger : new String[] {"sand", "oil", "water", "lava"}) {
             book.still("prop.fork", danger, 60, 1, _ -> sign(danger));
         }
+        String[] shown = {"water", "oil", "ice", "lava"};
+        for (int tier = 1; tier <= 4; tier++) {
+            String what = shown[tier - 1];
+            book.still("prop.works", "t" + tier, 60, 1, _ -> plaque(what));
+        }
+        book.still("poi.lectern", "", 60, 1, _ -> lectern(true));
+        book.still("poi.lectern", "open", 60, 1, _ -> lectern(false));
         book.still("prop.ascender", "", 60, 1, _ -> tower());
         book.still("prop.ascender.lift", "", 60, 1, _ -> lift());
         book.still("prop.counterweight", "", 60, 1, _ -> weight(false));
@@ -461,6 +468,50 @@ final class MachineArt {
             }
         }
         r.outline();
+        return r;
+    }
+
+    /** The faded picture of an old work, in a rusted frame. */
+    private static Raster plaque(String what) {
+        if (!what.equals("ice")) {
+            return sign(what);
+        }
+        Raster r = new Raster(20, 30);
+        r.rect(8, 16, 4, 14, Palette.TIMBER, 3, true);
+        r.rect(1, 1, 18, 17, Palette.TIMBER, 4, true);
+        r.rect(3, 3, 14, 13, Palette.INK, 1, false);
+        // A flake of six arms.
+        for (int k = -4; k <= 4; k++) {
+            r.lit(10, 9 + k, Palette.RIME[5]);
+            r.lit(10 + k, 9 + k / 2, Palette.RIME[4]);
+            r.lit(10 + k, 9 - k / 2, Palette.RIME[4]);
+        }
+        r.outline();
+        return r;
+    }
+
+    /** A slanted desk with an open book, and a lamp over it that goes dim once it has been read. */
+    private static Raster lectern(boolean fresh) {
+        Raster r = new Raster(26, 34);
+        r.rect(5, 30, 16, 4, Palette.STEEL, 3, true);
+        r.rect(11, 16, 4, 15, Palette.TIMBER, 3, true);
+        r.rect(3, 13, 20, 4, Palette.TIMBER, 4, true);
+        if (fresh) {
+            r.rect(5, 9, 7, 4, Palette.BONE, 5, false);
+            r.rect(14, 9, 7, 4, Palette.BONE, 5, false);
+            for (int k = 0; k < 4; k++) {
+                r.px(6 + k, 11, Palette.INK[2]);
+                r.px(15 + k, 11, Palette.INK[2]);
+            }
+        } else {
+            r.rect(7, 11, 12, 2, Palette.BONE, 2, false);
+        }
+        r.rect(22, 3, 2, 11, Palette.STEEL, 3, true);
+        r.rect(17, 2, 7, 2, Palette.STEEL, 3, true);
+        r.outline();
+        for (int k = 0; k < 4; k++) {
+            r.lit(16 + k % 2, 4 + k / 2, fresh ? Palette.EMBER[6] : Palette.EMBER[2]);
+        }
         return r;
     }
 

@@ -35,6 +35,9 @@ public sealed interface Command {
     /** Takes one of the three things in a cache the player stands at: 0 ore, 1 a card, 2 health and glimmer. */
     record OpenCache(int poiId, int choice) implements Command {}
 
+    /** Asks a lectern the player stands at: 0 finds, 1 ore, 2 the second gate. */
+    record ReadSurvey(int poiId, int choice) implements Command {}
+
     record Teleport(String gateId) implements Command {}
 
     /** Remembers a finished hint in the profile. */

@@ -55,6 +55,11 @@ public interface RunView {
         return List.of();
     }
 
+    /** What a lectern has told, until it is reached: {@code cache}, {@code shrine} or {@code lode} (a vein). Not the contract's. */
+    default List<Marker> known() {
+        return List.of();
+    }
+
     /** What the player is holding or waiting for right now, or null. */
     default Channel channel() {
         return null;

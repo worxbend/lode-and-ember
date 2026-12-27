@@ -1,16 +1,18 @@
 package io.worxbend.lodeember.core.run;
 
 import io.worxbend.lodeember.core.api.EnemyView;
+import io.worxbend.lodeember.core.api.Marker;
 import io.worxbend.lodeember.core.api.Prop;
 import io.worxbend.lodeember.core.gen.Place;
 import io.worxbend.lodeember.core.meta.Caches;
 import io.worxbend.lodeember.core.meta.ContractTypes;
+import io.worxbend.lodeember.core.meta.Surveys;
 import io.worxbend.lodeember.core.meta.UpgradeDef;
 import io.worxbend.lodeember.core.phys.Body;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Chests, shrines, glow caps, and the signs at the short ways. */
+/** Chests, shrines, glow caps, the signs at the short ways, the old works and the lecterns. */
 final class Pois {
     private static final int GLOWCAP_HEAL = 20;
     private static final int REACH = 14;
@@ -34,23 +36,32 @@ final class Pois {
 
     private final Expedition run;
     private final List<Poi> all = new ArrayList<>();
+    private final OldWorks works;
+    private final Survey survey;
 
     Pois(Expedition run) {
         this.run = run;
+        works = new OldWorks(run);
+        survey = new Survey(run);
         int id = 1000;
         for (Place p : run.layout().places()) {
             switch (p.type()) {
-                case CACHE -> {
+                case CACHE, STORE -> {
+                    if (!p.ref().equals("poi.cache")) {
+                        continue;
+                    }
                     ContractTypes.Quota ore = Caches.ore(p.tier());
                     all.add(new Poi(id++, p, ore.resourceId(), ore.units()));
                 }
-                case SHRINE, GLOWCAP, FORK -> all.add(new Poi(id++, p, null, 0));
+                case SHRINE, GLOWCAP, FORK, LANDING -> all.add(new Poi(id++, p, null, 0));
                 default -> { }
             }
         }
     }
 
     void tick() {
+        works.tick();
+        survey.tick();
         if (run.player().dead() || run.player().health() >= run.player().maxHealth()) {
             return;
         }
@@ -67,14 +78,17 @@ final class Pois {
     }
 
     void spots(List<Spot> out) {
+        works.spots(900, out);
         for (Poi p : all) {
             Place at = p.place;
             String state = p.spent ? "open" : "idle";
             switch (at.type()) {
-                case CACHE -> out.add(new Spot(new Prop(p.id, "poi.cache", p.resourceId, at.x(), at.y(), 20, 14, state, 0,
+                case CACHE, STORE -> out.add(new Spot(new Prop(p.id, "poi.cache", p.resourceId, at.x(), at.y(), 20, 14, state, 0,
                         p.spent ? null : "Open"), REACH, () -> open(p, Caches.ORE)));
                 case SHRINE -> out.add(new Spot(new Prop(p.id, "poi.shrine", null, at.x(), at.y(), 24, 32, state, 0,
                         p.spent ? null : warded(p) ? "The guardian wards it" : "Touch the shrine"), 16, () -> pray(p)));
+                case LANDING -> out.add(new Spot(new Prop(p.id, "poi.lectern", Survey.wanted(run.spec().resourceId(), at.tier()), at.x(), at.y(), 20, 24,
+                        state, 0, p.spent ? null : "Read the old survey"), REACH, null));
                 // The part after "fork." tells the picture.
                 case FORK -> out.add(Spot.scenery(new Prop(p.id, "prop.fork", at.ref(), at.x(), at.y(), at.w(), 26,
                         at.ref().substring(at.ref().indexOf('.') + 1), 0, null)));
@@ -87,7 +101,7 @@ final class Pois {
     void open(int id, int choice) {
         Body b = run.player().body();
         for (Poi p : all) {
-            if (p.id == id && p.place.type() == Place.Type.CACHE && !p.spent && !run.player().dead() && !run.phase().ended()
+            if (p.id == id && p.resourceId != null && !p.spent && !run.player().dead() && !run.phase().ended()
                     && choice >= 0 && choice < Caches.CHOICES && Math.abs(b.centerX() - p.place.x()) <= REACH + 4
                     && Math.abs(b.footY() - p.place.y()) <= 24) {
                 open(p, choice);
@@ -97,8 +111,31 @@ final class Pois {
         run.notice("msg.not_ready");
     }
 
+    /** The one thing a lectern tells. */
+    void read(int id, int choice) {
+        Body b = run.player().body();
+        for (Poi p : all) {
+            if (p.id == id && p.place.type() == Place.Type.LANDING && !p.spent && !run.player().dead() && !run.phase().ended()
+                    && choice >= 0 && choice < Surveys.CHOICES && Math.abs(b.centerX() - p.place.x()) <= REACH + 4
+                    && Math.abs(b.footY() - p.place.y()) <= 24) {
+                p.spent = true;
+                survey.tell(p.place, choice, all.stream().filter(o -> !o.spent).map(o -> o.place).toList());
+                run.director().noise(Surveys.NOISE);
+                run.events().cue("sfx.cache_open", p.place.x(), p.place.y() - 12);
+                run.notice("msg.joy.survey");
+                return;
+            }
+        }
+        run.notice("msg.not_ready");
+    }
+
+    List<Marker> known() {
+        return survey.known();
+    }
+
     private void open(Poi p, int choice) {
         p.spent = true;
+        works.opened(p.place);
         int x = p.place.x();
         int y = p.place.y() - 10;
         switch (choice) {
@@ -146,6 +183,6 @@ final class Pois {
         for (Poi p : all) {
             h = h * 31 + (p.spent ? 1 : 0);
         }
-        return h;
+        return (h * 31 + works.hiddenState()) * 31 + survey.hiddenState();
     }
 }

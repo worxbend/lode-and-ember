@@ -18,6 +18,18 @@ final class WalkGrid {
     static final int CLIMB = 150;
 
     private static final int[] NUDGE = {0, -2, 2};
+    /** Rows of nodes done in one go. */
+    private static final int BAND = 32;
+    private static final boolean[] ROCK = new boolean[Mat.MAX];
+    /** What the player cannot or must not be in. */
+    private static final boolean[] SHUT = new boolean[Mat.MAX];
+
+    static {
+        for (int m = 0; m < Materials.count(); m++) {
+            ROCK[m] = Materials.blocks(m);
+            SHUT[m] = ROCK[m] || m == Mat.LAVA || m == Mat.ACID;
+        }
+    }
 
     final int w;
     final int h;
@@ -32,12 +44,7 @@ final class WalkGrid {
         h = world.h / STEP;
         open = new boolean[w * h];
         stand = new boolean[w * h];
-        IntStream.range(0, h).parallel().forEach(j -> {
-            for (int i = 0; i < w; i++) {
-                open[j * w + i] = fits(i * STEP - 1, j * STEP - 10);
-                stand[j * w + i] = open[j * w + i] && !dry(i * STEP - 1, j * STEP + 8, 10, 8);
-            }
-        });
+        IntStream.range(0, (h + BAND - 1) / BAND).parallel().forEach(this::band);
     }
 
     /**
@@ -94,44 +101,62 @@ final class WalkGrid {
     /** Where one stands on entering a room. */
     int entry(Room r) {
         // Beside the vessel, on the plinth, or in the middle.
-        return openNode(r.kind() == Room.Kind.CRUCIBLE ? r.x() + 44 : r.x(), r.y() - 9);
+        return r.kind() == Room.Kind.WORKS ? openNode(Works.door(r), Works.floor(r) - 9)
+                : openNode(r.kind() == Room.Kind.CRUCIBLE ? r.x() + 44 : r.x(), r.y() - 9);
     }
 
-    private boolean fits(int x, int y) {
-        for (int k = 0; k < 9; k++) {
-            if (free(x + NUDGE[k % 3], y + NUDGE[k / 3], 10, 18)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private boolean free(int x, int y, int bw, int bh) {
-        if (x < 0 || y < 0 || x + bw > world.w || y + bh > world.h) {
-            return false;
-        }
-        for (int yy = y; yy < y + bh; yy++) {
-            int row = world.idx(x, yy);
-            for (int i = row; i < row + bw; i++) {
-                int mat = world.cells[i] & Cell.MAT_MASK;
-                if (Materials.blocks(mat) || mat == Mat.LAVA || mat == Mat.ACID) {
-                    return false;
+    /**
+     * Some rows of nodes. For every column of cells one int remembers which of the last rows are taken, so that a box is
+     * free if ten ints have no common bit: asking each cell of each box took a third of the time a world needs.
+     */
+    private void band(int band) {
+        int[] shut = new int[world.w];
+        int[] rock = new int[world.w];
+        int j0 = band * BAND;
+        int j1 = Math.min(h, j0 + BAND);
+        int next = Math.max(0, j0 * STEP - 12);
+        for (int j = j0; j < j1; j++) {
+            // The lowest row of the box nudged down is j * STEP + 9.
+            next = roll(shut, SHUT, next, Math.min(world.h, j * STEP + 10));
+            for (int i = 0; i < w; i++) {
+                boolean fits = false;
+                for (int k = 0; k < 9 && !fits; k++) {
+                    int x = i * STEP - 1 + NUDGE[k % 3];
+                    int y = j * STEP - 10 + NUDGE[k / 3];
+                    fits = x >= 0 && y >= 0 && x + 10 <= world.w && y + 18 <= world.h
+                            && (any(shut, x) >>> next - y - 18 & 0x3FFFF) == 0;
                 }
+                open[j * w + i] = fits;
             }
         }
-        return true;
+        next = j0 * STEP + 8;
+        for (int j = j0; j < j1; j++) {
+            next = roll(rock, ROCK, next, j * STEP + 16);
+            for (int i = 0; i < w; i++) {
+                stand[j * w + i] = open[j * w + i] && (any(rock, i * STEP - 1) & 0xFF) != 0;
+            }
+        }
     }
 
-    /** No rock or powder here. */
-    private boolean dry(int x, int y, int bw, int bh) {
-        for (int yy = y; yy < y + bh; yy++) {
-            for (int xx = x; xx < x + bw; xx++) {
-                if (Materials.blocks(world.mat(xx, yy))) {
-                    return false;
-                }
+    /** Takes in the rows from {@code y} to before {@code end} and returns {@code end}. */
+    private int roll(int[] columns, boolean[] what, int y, int end) {
+        for (; y < end; y++) {
+            boolean inside = y < world.h;
+            int row = inside ? world.idx(0, y) : 0;
+            for (int x = 0; x < columns.length; x++) {
+                columns[x] = columns[x] << 1 | (!inside || what[world.cells[row + x] & Cell.MAT_MASK] ? 1 : 0);
             }
         }
-        return true;
+        return end;
+    }
+
+    /** What is taken in the ten columns from {@code x}. */
+    private static int any(int[] columns, int x) {
+        int all = 0;
+        for (int k = Math.max(0, x); k < Math.min(columns.length, x + 10); k++) {
+            all |= columns[k];
+        }
+        return all;
     }
 
     /** Every node one can get to from here, falling and flying without limit. */

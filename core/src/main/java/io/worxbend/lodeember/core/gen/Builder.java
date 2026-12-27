@@ -46,7 +46,13 @@ final class Builder {
             case POCKET -> pocket(r);
             case ARENA -> arena(r);
             case FORK -> fork(r);
+            case WORKS -> works(r);
+            case LANDING -> landing(r);
             case LAKE, DOME -> { }
+        }
+        if (r.kind() == Room.Kind.WORKS) {
+            shut(r);
+            return;
         }
         if (r.kind() == Room.Kind.LAKE) {
             // No tunnel through the bottom of a lake.
@@ -65,6 +71,137 @@ final class Builder {
             int m = r.shell();
             brush.flag(r.left() - m, r.top() - m, r.w() + 2 * m, r.h() + 2 * m, Brush.WALL | Brush.ROOM);
             brush.flag(r.left() - m - 8, r.top() - m - 8, r.w() + 2 * m + 16, r.h() + 2 * m + 16, Brush.SEALED);
+        }
+    }
+
+    /** Everything but the door and the ledge behind it. */
+    private void shut(Room r) {
+        int m = r.shell();
+        int left = r.left() - (r.side() > 0 ? -Works.LEDGE : m);
+        int w = r.w() - Works.LEDGE + m;
+        brush.flag(left, r.top() - m, w, r.h() + 2 * m, Brush.WALL | Brush.ROOM);
+        brush.flag(left - (r.side() > 0 ? 0 : 8), r.top() - m - 8, w + 8, r.h() + 2 * m + 16, Brush.SEALED);
+        int door = r.side() > 0 ? r.left() - m : r.right() - Works.LEDGE;
+        brush.flag(door, Works.floor(r) - Works.DOOR, Works.LEDGE + m, Works.DOOR, Brush.ROOM);
+        brush.flag(door, Works.floor(r), Works.LEDGE + m, 18, Brush.SEALED);
+    }
+
+    private void works(Room r) {
+        int floor = Works.floor(r);
+        int m = r.shell();
+        int lining = Works.lining(r.tier());
+        for (int x = r.left() - m; x < r.right() + m; x++) {
+            int u = (x - r.x()) * r.side() + r.w() / 2;
+            float bump = 1.5f + 1.5f * rough.at(x / 9f, r.tier() * 7);
+            for (int y = r.top() - m; y < r.y() + m; y++) {
+                int v = y - floor;
+                int here = Works.at(r.tier(), u, v, bump);
+                if (here < 0) {
+                    boolean edge = false;
+                    for (int d = -5; d <= 5; d += 5) {
+                        edge |= d != 0 && (Works.at(r.tier(), u + d, v, bump) >= 0 || Works.at(r.tier(), u, v + d, bump) >= 0);
+                    }
+                    int host = rock.host(r.tier(), x, y, 9);
+                    here = edge ? lining : Materials.KIND[host] != Kind.SOLID ? wall(r.tier()) : host;
+                }
+                brush.put(x, y, here);
+            }
+        }
+        // The floor at the door must not be sand or ice.
+        int door = r.side() > 0 ? r.left() - m : r.right() - Works.LEDGE;
+        brush.rect(door, floor, Works.LEDGE + m, 6, wall(r.tier()));
+    }
+
+    /** The hall at the border of a layer. What hangs from its ceiling differs, and is above the heads. */
+    private void landing(Room r) {
+        int wall = wall(r.tier());
+        int in = Plan.LANDING_IN;
+        for (int x = r.left(); x < r.right(); x++) {
+            int u = (x - r.x()) * r.side() + r.w() / 2;
+            float t = Math.abs(2f * u / r.w() - 1);
+            int high = Math.round(r.h() * (1 - 0.45f * t * t * t) - 3 - 3 * rough.at(x / 9f, r.tier()));
+            brush.rect(x, r.y() - high, 1, high, Mat.AIR);
+            if (u < Plan.LANDING_OUT) {
+                // Broken off where the way goes on.
+                int thick = 14 + Math.round(4 * rough.at(x / 7f, r.y())) - Math.max(0, u - Plan.LANDING_OUT + 14) / 2;
+                brush.rect(x, r.y(), 1, thick, wall);
+                brush.rect(x, r.y(), 1, 3, Mat.BUILT_METAL);
+            } else if (u < Plan.LANDING_OUT + 44) {
+                brush.rect(x, r.y(), 1, 40, Mat.AIR);
+            }
+        }
+        int cx = r.x() + r.side() * 6;
+        int top = r.y() - r.h() - 2;
+        switch (r.tier()) {
+            case 2 -> wheel(cx, top + 40);
+            case 3 -> bell(cx, top);
+            default -> face(cx, top);
+        }
+        // Shoulders at both ends, out of the way of the route.
+        int end = r.side() > 0 ? r.left() : r.right() - 1;
+        for (int k = 0; k < 14; k++) {
+            brush.rect(end + r.side() * k, r.y() - 13 + k, 1, 13 - k, wall);
+        }
+    }
+
+    /** Half of a great wheel with spokes, on two chains. */
+    private void wheel(int cx, int cy) {
+        for (int y = -34; y <= 34; y++) {
+            for (int x = -34; x <= 34; x++) {
+                float d = Tube.dist(x, y);
+                boolean rim = d < 34 && d >= 28;
+                boolean spoke = d < 28 && (Math.abs(x) < 2 || Math.abs(y) < 2 || Math.abs(x - y) < 2 || Math.abs(x + y) < 2);
+                boolean hub = d < 8 && d >= 3;
+                // A quarter is gone.
+                if ((rim || spoke || hub) && !(x > 4 && y > 6)) {
+                    brush.put(cx + x, cy + y, Mat.BUILT_METAL);
+                }
+            }
+        }
+        for (int side = -1; side <= 1; side += 2) {
+            for (int k = 0; k < 30; k++) {
+                if (k % 6 < 5) {
+                    brush.rect(cx + side * 22 - (k % 3 == 0 ? 2 : 1), cy - 56 + k, k % 3 == 0 ? 4 : 2, 1, Mat.BUILT_METAL);
+                }
+                brush.put(cx + side * 22, cy - 56 + k, Mat.BUILT_METAL);
+            }
+        }
+    }
+
+    /** A bell of ice between two quartz needles. */
+    private void bell(int cx, int top) {
+        brush.rect(cx - 3, top - 6, 6, 16, Mat.QUARTZ);
+        for (int y = 0; y < 52; y++) {
+            int half = y < 6 ? 9 + y : y < 40 ? 15 + (y - 6) / 4 : 24 + (y - 40) / 2;
+            brush.rect(cx - half, top + 8 + y, 2 * half, 1, Mat.ICE);
+            if (y > 14) {
+                brush.rect(cx - half + 6, top + 8 + y, 2 * half - 12, 1, Mat.AIR);
+            }
+        }
+        // The clapper.
+        brush.rect(cx - 1, top + 20, 3, 34, Mat.QUARTZ);
+        brush.disc(cx + 0.5f, top + 54, 5, Mat.QUARTZ);
+        for (int side = -1; side <= 1; side += 2) {
+            for (int y = -14; y < 56; y++) {
+                int half = Math.max(1, (56 - y) / 7);
+                brush.rect(cx + side * 52 - half, top + y, 2 * half, 1, Mat.QUARTZ);
+            }
+        }
+    }
+
+    /** A face of black glass that looks down, with lava behind its eyes. */
+    private void face(int cx, int top) {
+        for (int y = -12; y < 64; y++) {
+            int half = y < 30 ? 36 : 36 - (y - 30) * 2 / 3;
+            for (int x = -half; x < half; x++) {
+                int side = Math.abs(x + (x < 0 ? 1 : 0));
+                boolean eye = side >= 9 && side < 25 && y >= 20 + (24 - side) / 5 && y < 28;
+                boolean socket = side >= 5 && side < 29 && y >= 13 && y < 32;
+                boolean mouth = side < 15 && y >= 46 && y < 51 - side / 5;
+                boolean crack = Math.abs(x - 12 - 3 * rough.at(y / 5f, 3)) < 1.5f && y < 13;
+                boolean nose = side < 4 && y >= 26 && y < 40;
+                brush.put(cx + x, top + y, eye ? Mat.LAVA : mouth || crack ? Mat.AIR : socket || nose ? Mat.OBSIDIAN : Mat.BASALT);
+            }
         }
     }
 
@@ -91,12 +228,14 @@ final class Builder {
 
     /** Closes what a tunnel took from a room's floor. */
     void mendFloor(Room r) {
-        if (r.kind() == Room.Kind.LAKE || r.kind() == Room.Kind.DOME || r.kind() == Room.Kind.FORK) {
+        if (r.kind() == Room.Kind.LAKE || r.kind() == Room.Kind.DOME || r.kind() == Room.Kind.FORK
+                || r.kind() == Room.Kind.WORKS) {
             return;
         }
         for (int y = r.y(); y < r.y() + 5; y++) {
             for (int x = r.left(); x < r.right(); x++) {
-                if (brush.air(x, y)) {
+                boolean hole = r.kind() == Room.Kind.LANDING && (x - r.x()) * r.side() + r.w() / 2 >= Plan.LANDING_OUT;
+                if (!hole && brush.air(x, y)) {
                     brush.put(x, y, wall(r.tier()));
                 }
             }

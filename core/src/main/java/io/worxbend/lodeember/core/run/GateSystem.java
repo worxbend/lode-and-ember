@@ -16,6 +16,7 @@ import io.worxbend.lodeember.core.cell.Materials;
 import io.worxbend.lodeember.core.gen.Place;
 import io.worxbend.lodeember.core.meta.Conditions;
 import io.worxbend.lodeember.core.meta.Resources;
+import io.worxbend.lodeember.core.meta.Surveys;
 import io.worxbend.lodeember.core.phys.Body;
 import java.util.ArrayList;
 import java.util.List;
@@ -115,6 +116,16 @@ final class GateSystem implements Gates {
         travel();
         recall();
         hurt = false;
+    }
+
+    /** Somebody has told where a gate is, and it was left half cranked. */
+    void chart(String id) {
+        Gate g = find(id);
+        if (g != null && !g.dead && !g.powered) {
+            g.found = true;
+            g.progress = Math.max(g.progress, Surveys.CRANKED);
+            run.events().emit(new GameEvent.GateFound(g.id));
+        }
     }
 
     private void drown(Gate g) {

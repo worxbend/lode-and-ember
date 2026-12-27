@@ -250,6 +250,7 @@ public final class Expedition implements Run, RunContext {
             case Command.Dismantle d -> structures.dismantle(d.structureId());
             case Command.FuelGate f -> gates.feed(f.gateId(), f.resourceId());
             case Command.OpenCache o -> pois.open(o.poiId(), o.choice());
+            case Command.ReadSurvey r -> pois.read(r.poiId(), r.choice());
             case Command.Teleport t -> gates.travelTo(t.gateId());
             case Command.HintDone h -> {
                 Set<String> done = new TreeSet<>(profile().hintsDone());
@@ -566,6 +567,11 @@ public final class Expedition implements Run, RunContext {
     @Override
     public List<Marker> markers() {
         return mission.markers();
+    }
+
+    @Override
+    public List<Marker> known() {
+        return pois.known();
     }
 
     @Override

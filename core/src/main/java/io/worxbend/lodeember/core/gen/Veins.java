@@ -35,6 +35,7 @@ final class Veins {
     }
 
     void grow() {
+        plan.rooms(Room.Kind.WORKS).forEach(this::inWorks);
         for (int tier = 1; tier <= 4; tier++) {
             BiomeDef b = Biomes.BY_TIER.get(tier);
             for (BiomeDef.Vein vein : b.veins()) {
@@ -72,6 +73,29 @@ final class Veins {
                 if (left > (more ? MORE_COAL : 0)) {
                     throw new Plan.Failed(Materials.id(vein.mat()) + " in " + b.id());
                 }
+            }
+        }
+    }
+
+    /** Ore that was built into a room. It comes on top of the usual count. */
+    private void inWorks(Room r) {
+        for (int mat : new int[] {Mat.GOLD, Mat.BLASTSPAR}) {
+            int x0 = Integer.MAX_VALUE;
+            int x1 = 0;
+            int y0 = Integer.MAX_VALUE;
+            int y1 = 0;
+            for (int y = r.top(); y < r.y(); y++) {
+                for (int x = r.left(); x < r.right(); x++) {
+                    if (brush.mat(x, y) == mat) {
+                        x0 = Math.min(x0, x);
+                        x1 = Math.max(x1, x);
+                        y0 = Math.min(y0, y);
+                        y1 = y;
+                    }
+                }
+            }
+            if (x1 > 0) {
+                places.add(new Place(Place.Type.VEIN, Materials.id(mat), r.tier(), x0 + x1 + 1 >> 1, y1 + 1, x1 - x0 + 1, y1 - y0 + 1));
             }
         }
     }

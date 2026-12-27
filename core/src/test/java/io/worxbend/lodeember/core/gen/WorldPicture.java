@@ -79,6 +79,12 @@ final class WorldPicture {
         for (Fork f : made.layout().forks()) {
             draw(made, Math.clamp(f.left() - 330, 0, 1188), f.top() - 170, 860, 480, 1, new File(folder, name + "-fork" + f.tier() + ".png"));
         }
+        for (Place p : made.layout().places()) {
+            if (p.type() == Place.Type.STORE || p.type() == Place.Type.LANDING) {
+                draw(made, Math.clamp(p.x() - 240, 0, 2048 - 480), p.y() - 170, 480, 270, 1,
+                        new File(folder, name + "-" + p.type().name().toLowerCase(java.util.Locale.ROOT) + p.tier() + ".png"));
+            }
+        }
         for (int i = 4; i < args.length; i++) {
             int[] c = Arrays.stream(args[i].split(",")).mapToInt(Integer::parseInt).toArray();
             draw(made, c[0], c[1], c[2], c[3], 1, new File(folder, name + "-crop" + (i - 3) + ".png"));

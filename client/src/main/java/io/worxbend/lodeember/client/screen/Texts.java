@@ -60,6 +60,12 @@ final class Texts {
             Map.entry("msg.network_broken", "The network is broken: stand by the gate to crank it"),
             Map.entry("msg.gate_too_far", "That gate is too far for a broken network"),
             Map.entry("msg.relay_dark", "The Deep holds the network: stand by to crank it"),
+            Map.entry("msg.works.t1", "Sunken store: a chest under water, an empty sump below"),
+            Map.entry("msg.works.t2", "Powder magazine: gold in blastspar, water over it"),
+            Map.entry("msg.works.t3", "Frozen foundry: gold on coal, water behind the ice"),
+            Map.entry("msg.works.t4", "The dam: a chest in the lava, water above it"),
+            Map.entry("msg.joy.works", "Old works solved: glimmer for the finder"),
+            Map.entry("msg.joy.survey", "The survey is on your map"),
             Map.entry("msg.guardian", "Kill the guardian, or lure it away"));
 
     private static final Map<Stat, String> STATS = Map.ofEntries(

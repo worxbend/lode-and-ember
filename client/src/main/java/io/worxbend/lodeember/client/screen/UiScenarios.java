@@ -106,6 +106,7 @@ public final class UiScenarios {
         SCREENS.put("ui-contracts-changed", "The board with contracts in changed layers");
         SCREENS.put("ui-contracts-last", "The board with the queen on it");
         SCREENS.put("ui-cache", "Three things in an old cache");
+        SCREENS.put("ui-survey", "Three pages of an old survey");
         SCREENS.put("ui-commissions", "What the guild would like");
         SCREENS.put("ui-pause", "The pause menu");
         SCREENS.put("ui-leave", "What leaving costs");
@@ -499,6 +500,7 @@ public final class UiScenarios {
                 top = p -> new MapScreen(services, p, true);
             }
             case "ui-cache" -> top = p -> new CacheScreen(services, p, new Prop(1, "poi.cache", "res.iron", x + 10, y, 20, 14, "idle", 0, "Open"));
+            case "ui-survey" -> top = p -> CacheScreen.survey(services, p, new Prop(1, "poi.lectern", "res.gold", x + 10, y, 20, 24, "idle", 0, "Read the old survey"));
             case "ui-levelup" -> {
                 events.add(new GameEvent.LevelUp(7));
                 events.add(new GameEvent.PickedUp("res.iron", 18, x, y));

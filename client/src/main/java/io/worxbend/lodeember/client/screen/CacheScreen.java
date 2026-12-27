@@ -13,10 +13,11 @@ import io.worxbend.lodeember.core.api.Prop;
 import io.worxbend.lodeember.core.meta.Caches;
 import io.worxbend.lodeember.core.meta.ContractTypes;
 import io.worxbend.lodeember.core.meta.Resources;
+import io.worxbend.lodeember.core.meta.Surveys;
 import java.util.ArrayList;
 import java.util.List;
 
-/** An old chest: ore, a card, or a rest. Going away leaves it shut. */
+/** An old chest: ore, a card, or a rest. Or a lectern, which tells one of three things. Going away leaves it as it was. */
 final class CacheScreen extends UiScreen {
     /** One of the three. */
     private record Offer(String title, List<String> lines, String icon, int color, int ground) {}
@@ -25,10 +26,29 @@ final class CacheScreen extends UiScreen {
     private final Prop cache;
     private final List<Offer> offers = new ArrayList<>();
 
-    CacheScreen(Services services, PlayScreen play, Prop cache) {
+    private final boolean survey;
+
+    private CacheScreen(Services services, PlayScreen play, Prop cache, boolean survey) {
         super(services);
         this.play = play;
         this.cache = cache;
+        this.survey = survey;
+        buttons.focus("choice.0");
+    }
+
+    /** What the lectern of a landing offers. */
+    static CacheScreen survey(Services services, PlayScreen play, Prop lectern) {
+        CacheScreen s = new CacheScreen(services, play, lectern, true);
+        String ore = Resources.ALL.get(lectern.ref()).name().toLowerCase(java.util.Locale.ROOT);
+        s.offers.add(new Offer("Old finds", List.of("Marks the nearest cache and the shrine"), "poi.shrine", Palette.EMBER[5], Palette.EMBER[0]));
+        s.offers.add(new Offer("Rich veins", List.of("Marks the " + Surveys.VEINS + " largest veins of " + ore), lectern.ref(), Palette.BRASS[4],
+                Palette.BRASS[0]));
+        s.offers.add(new Offer("Second gate", List.of("Marks it, half cranked already"), "str.relay_gate", Palette.FUNGUS[4], Palette.FUNGUS[0]));
+        return s;
+    }
+
+    CacheScreen(Services services, PlayScreen play, Prop cache) {
+        this(services, play, cache, false);
         ContractTypes.Quota ore = Caches.ore(tier());
         PlayerView p = play.run().player();
         int hurt = Math.round(p.maxHealth() - p.health());
@@ -39,7 +59,6 @@ final class CacheScreen extends UiScreen {
         offers.add(new Offer("A card", List.of("Choose one of three upgrades"), null, Palette.RIME[3], Palette.RIME[0]));
         offers.add(new Offer("A rest", List.of(hurt > 0 ? "Heals " + hurt : "You are not hurt", Caches.GLIMMER + " glimmer"),
                 "up.field_ration", Palette.HEALTH[4], Palette.EMBER[0]));
-        buttons.focus("choice.0");
     }
 
     private int tier() {
@@ -59,7 +78,7 @@ final class CacheScreen extends UiScreen {
             buttons.add("choice." + i, x + i * (cardW + gap), y, cardW, cardH, () -> take(n)).plain()
                     .paint((c, bx, by, on) -> card(c, offers.get(n), n + 1, bx, by, cardW, cardH, on));
         }
-        String back = "Leave it shut";
+        String back = survey ? "Not now" : "Leave it shut";
         buttons.text("back", back, (w - PixelFont.width(back)) / 2, y + cardH + (compact ? 25 : 30), this::back);
     }
 
@@ -83,7 +102,7 @@ final class CacheScreen extends UiScreen {
     }
 
     private void take(int choice) {
-        play.command(new Command.OpenCache(cache.id(), choice));
+        play.command(survey ? new Command.ReadSurvey(cache.id(), choice) : new Command.OpenCache(cache.id(), choice));
         services.screens().pop();
     }
 
@@ -100,8 +119,8 @@ final class CacheScreen extends UiScreen {
     @Override
     void paint(Canvas c) {
         boolean compact = c.w() < 400;
-        c.labelCentered("An old cache", c.w() / 2f, compact ? 10 : 46, Palette.EMBER[5], 2);
-        c.labelCentered("Take one of them. Opening it is loud", c.w() / 2f, compact ? 139 : 201, Palette.BONE[4], 1);
+        c.labelCentered(survey ? "The old survey" : "An old cache", c.w() / 2f, compact ? 10 : 46, Palette.EMBER[5], 2);
+        c.labelCentered(survey ? "Read one page. The others crumble" : "Take one of them. Opening it is loud", c.w() / 2f, compact ? 139 : 201, Palette.BONE[4], 1);
     }
 
     private void card(Canvas c, Offer offer, int number, float x, float y, int w, int h, boolean on) {
