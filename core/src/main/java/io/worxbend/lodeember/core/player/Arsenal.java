@@ -166,9 +166,13 @@ final class Arsenal {
         Slot s = slots[hand];
         boolean pressed = in.is(PlayerInput.LOAD) && !loadHeld;
         loadHeld = in.is(PlayerInput.LOAD);
-        if (s == null) {
-            return;
+        if (s != null) {
+            use(s, in, aim, free, pressed, fury);
         }
+        firing.tick();
+    }
+
+    private void use(Slot s, PlayerInput in, Aim aim, boolean free, boolean pressed, float fury) {
         if (in.is(PlayerInput.RELOAD)) {
             plain(s, aim);
         } else if (pressed && ctx.shows(Novelty.LOADS)) {
@@ -379,6 +383,6 @@ final class Arsenal {
         for (String p : pockets) {
             h = h * 31 + text(p);
         }
-        return ((h * 31 + fittings.hashCode()) * 31 + (loadHeld ? 1 : 0)) * 31 + firing.fitted.hiddenState();
+        return ((h * 31 + fittings.hashCode()) * 31 + (loadHeld ? 1 : 0)) * 31 + firing.hiddenState();
     }
 }

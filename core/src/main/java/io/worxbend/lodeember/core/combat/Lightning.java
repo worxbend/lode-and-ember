@@ -50,14 +50,20 @@ public final class Lightning {
         }
     }
 
+    public void chain(float x, float y, int jumps, float radius, float damage, float fade, boolean wetKeeps, int source,
+            Set<Integer> struck) {
+        chain(x, y, jumps, radius, damage, fade, wetKeeps, 0, source, struck);
+    }
+
     /**
      * Jumps from a point to the nearest bodies not struck yet, each jump starting from the last body.
      *
      * @param struck ids to leave out; those hit are added
      * @param damage of the shot itself; every jump multiplies it by {@code fade}
      * @param wetKeeps a jump to somebody wet loses nothing
+     * @param status put on everybody hit, 0 for nothing
      */
-    public void chain(float x, float y, int jumps, float radius, float damage, float fade, boolean wetKeeps, int source,
+    public void chain(float x, float y, int jumps, float radius, float damage, float fade, boolean wetKeeps, int status, int source,
             Set<Integer> struck) {
         float fromX = x;
         float fromY = y;
@@ -78,18 +84,23 @@ public final class Lightning {
             float toY = next.body().centerY();
             bolt(fromX, fromY, toX, toY);
             amount *= wetKeeps && carries(ctx, next.status()) ? 1 : fade;
-            ctx.targets().damage(next.id(), Damage.of(amount, Damage.Kind.ARC, source));
+            ctx.targets().damage(next.id(), new Damage(amount, Damage.Kind.ARC, source, 0, 0, status, 0));
             fromX = toX;
             fromY = toY;
         }
     }
 
+    public int electrify(int x, int y, float damage, int source, Set<Integer> struck) {
+        return electrify(x, y, damage, 0, source, struck);
+    }
+
     /**
      * Puts the conductor at a cell under current: whatever touches it is hit once, the player too.
      *
+     * @param status put on every enemy hit, 0 for nothing
      * @return cells under current, 0 if the cell does not conduct
      */
-    public int electrify(int x, int y, float damage, int source, Set<Integer> struck) {
+    public int electrify(int x, int y, float damage, int status, int source, Set<Integer> struck) {
         int n = spread(x, y);
         if (n == 0) {
             return 0;
@@ -103,7 +114,7 @@ public final class Lightning {
         for (EnemyView e : near) {
             if (!struck.contains(e.id()) && touchesLive(e.body())) {
                 struck.add(e.id());
-                ctx.targets().damage(e.id(), Damage.of(damage, Damage.Kind.ARC, source));
+                ctx.targets().damage(e.id(), new Damage(damage, Damage.Kind.ARC, source, 0, 0, status, 0));
             }
         }
         if (!struck.contains(TargetGroup.PLAYER) && touchesLive(ctx.player().body())) {
