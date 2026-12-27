@@ -25,9 +25,14 @@ import io.worxbend.lodeember.core.phys.Terrain;
 final class MotherFurnace extends Enemy {
     private static final float HOT = 0.35f;
     private static final float CRACKED = 1.5f;
-    /** Every vent and every quenching leaves cracks that stay: the hot plates let so much more through each time, up to the most. */
+    /**
+     * Every quenching and every vent in which she was hurt leaves cracks that stay: the hot plates let so much more through each time, up to
+     * the most.
+     */
     private static final float WEAR = 0.1f;
     private static final float WORN = 1;
+    /** Share of her health that it has to cost her. Her own steam quenches her too. Left in peace she cools off whole, or waiting would be the way to win. */
+    private static final float HURT = 0.02f;
     private static final float QUENCH = 8;
     private static final float LAST_QUENCH = 10;
     private static final float QUENCH_IMMUNE = 12;
@@ -95,6 +100,8 @@ final class MotherFurnace extends Enemy {
     private float sinceVent;
     private float vent;
     private float plates = HOT;
+    /** Her health when the vent or the quenching began. */
+    private float openHealth;
     private float lava;
     private int raised;
     private int dir = -1;
@@ -522,6 +529,7 @@ final class MotherFurnace extends Enemy {
         } else if (sinceVent >= VENT_EVERY && act == Act.WALK) {
             sinceVent = 0;
             vent = VENT;
+            openHealth = health;
             cue("sfx.boss_inhale");
             cue("vfx.steam");
         }
@@ -534,7 +542,15 @@ final class MotherFurnace extends Enemy {
         }
     }
 
+    /** The plates close again: with one crack more, if somebody made use of it. */
     private void wear() {
+        if (openHealth - health < HURT * maxHealth) {
+            ctx.events().emit(new GameEvent.Notice("msg.queen_whole"));
+            return;
+        }
+        if (plates < WORN) {
+            ctx.events().emit(new GameEvent.Notice("msg.joy.queen_cracks"));
+        }
         plates = Math.min(WORN, plates + WEAR);
     }
 
@@ -569,6 +585,7 @@ final class MotherFurnace extends Enemy {
 
     private void quench() {
         cold = 0;
+        openHealth = vent > 0 ? openHealth : health;
         quenched = phase == 3 ? LAST_QUENCH : QUENCH;
         vent = 0;
         act = Act.WALK;
@@ -701,7 +718,7 @@ final class MotherFurnace extends Enemy {
     @Override
     int hiddenState() {
         int h = phase * 31 + bites;
-        for (float f : new float[] {stunned, sinceBite, retreat, retreatWait, bite, plates}) {
+        for (float f : new float[] {stunned, sinceBite, retreat, retreatWait, bite, plates, openHealth}) {
             h = h * 31 + Float.floatToIntBits(f);
         }
         return h;

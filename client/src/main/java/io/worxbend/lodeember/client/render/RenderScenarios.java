@@ -18,6 +18,7 @@ import io.worxbend.lodeember.core.api.Team;
 import io.worxbend.lodeember.core.cell.Mat;
 import io.worxbend.lodeember.core.cell.Materials;
 import io.worxbend.lodeember.core.meta.Buildings;
+import io.worxbend.lodeember.core.meta.Conditions;
 import io.worxbend.lodeember.core.meta.Profile;
 import io.worxbend.lodeember.core.phys.Body;
 import io.worxbend.lodeember.core.scenario.Arena;
@@ -50,6 +51,7 @@ public final class RenderScenarios {
         gallery(all);
         for (int tier = 1; tier <= 4; tier++) {
             foes(all, tier);
+            dark(all, tier);
             if (tier > 1) {
                 coats(all, tier);
             }
@@ -243,6 +245,13 @@ public final class RenderScenarios {
                 s.enemy("enm.borer", "run", 0, 310 + k * 34, FLOOR - 170, false, 0, -1, status[k]);
             }
         }));
+    }
+
+    /** Lights out in front of the creatures of a layer: dark, and still every danger is seen. */
+    private static void dark(Registry<Scenario> all, int tier) {
+        Scenario lit = all.get("foes_tier" + tier);
+        all.add(Scenario.named("dark_tier" + tier, "Lights out in layer " + tier).withWorld(lit.gen()).withSetup(lit.setup())
+                .withSpec(lit.spec().withCondition(Conditions.LIGHTS_OUT)));
     }
 
     /** Every creature before the solid rock of a layer, from the edge of the lamp's light into the dark: for measuring contrast. */

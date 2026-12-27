@@ -207,6 +207,30 @@ class VentsTest {
         }
     }
 
+    /** What is in the bowl has to be put out where it is; what has run into the sump may be carried anywhere. */
+    @Test
+    void theSiphonDoesNotCarryAVentAway() {
+        try (Expedition run = RunRules.scenario("vents")) {
+            Prop v = vent(run, 0);
+            run.player().teleport(v.x() - VentBowl.HALF - 6, v.y());
+            RunRules.idle(run, 30);
+            while (run.player().utilityAmount() > 0) {
+                run.tick(new PlayerInput(PlayerInput.UTILITY, v.x() - 200, v.y() - 60));
+            }
+            RunRules.idle(run, 5);
+            float before = vent(run, 0).value01();
+            List<String> said = new ArrayList<>();
+            run.events().on(GameEvent.Notice.class, n -> said.add(n.id()));
+            for (int i = 0; i < 90; i++) {
+                run.player().heal(100);
+                run.tick(new PlayerInput(PlayerInput.UTILITY, v.x() - 22, v.y() + 5));
+            }
+            assertEquals(0, run.player().utilityAmount(), "nothing in the tank");
+            assertTrue(vent(run, 0).value01() > before - 0.05f, "the lava stays: " + vent(run, 0).value01());
+            assertEquals(List.of("msg.vent_thick"), said.stream().filter("msg.vent_thick"::equals).toList(), "and it says why, once");
+        }
+    }
+
     /** First the water, then the grate: what has set must fall through and not close the way out. */
     @Test
     void crustDoesNotPlugTheHoleUnderTheGrate() {

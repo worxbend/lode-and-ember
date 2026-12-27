@@ -2,6 +2,7 @@ package io.worxbend.lodeember.core.run;
 
 import io.worxbend.lodeember.core.api.Prop;
 import io.worxbend.lodeember.core.cell.Mat;
+import io.worxbend.lodeember.core.cell.Materials;
 import io.worxbend.lodeember.core.gen.Place;
 import io.worxbend.lodeember.core.phys.Body;
 import java.util.ArrayList;
@@ -9,7 +10,7 @@ import java.util.List;
 
 /**
  * The puzzle rooms of the layers. Each pays once when its chest is opened or its gold is gone, by whatever method, as long
- * as the player is there.
+ * as the player is there. The dam alone asks for more than its chest: the glimmer is for a lake that is cold.
  */
 final class OldWorks {
     private static final int CHECK_EVERY = 30;
@@ -17,13 +18,19 @@ final class OldWorks {
     /** px around the pit in which gold still belongs to it: it runs, and blasts throw it. */
     private static final int AROUND = 24;
     private static final float LEFT = 0.3f;
+    /** Share of the lake that may still glow when it counts as cold: a crust on the near side is enough to walk on. */
+    private static final float GLOWS = 0.6f;
+    /** Of the pit with the lake. */
+    private static final int LAKE_HALF = 72;
+    private static final int LAKE_DEPTH = 28;
 
     private static final class Work {
         final Place sign;
         final Place prize;
         boolean seen;
         boolean solved;
-        /** Cells of gold when the player came, 0 before that. */
+        boolean opened;
+        /** Cells of gold, or columns of open lava, when the player came, 0 before that. */
         int start;
 
         Work(Place sign, Place prize) {
@@ -33,6 +40,10 @@ final class OldWorks {
 
         boolean ore() {
             return !prize.ref().equals("poi.cache");
+        }
+
+        boolean lake() {
+            return sign.tier() == 4;
         }
     }
 
@@ -73,8 +84,31 @@ final class OldWorks {
                 if (w.start > 0 && gold <= LEFT * w.start) {
                     solve(w);
                 }
+            } else if (w.lake()) {
+                w.start = Math.max(w.start, glowing(w.prize));
+                if (w.opened && cold(w)) {
+                    solve(w);
+                }
             }
         }
+    }
+
+    private boolean cold(Work w) {
+        return glowing(w.prize) <= GLOWS * w.start;
+    }
+
+    /** Columns of the lake in which nothing lies on the lava. */
+    private int glowing(Place chest) {
+        int n = 0;
+        for (int x = chest.x() - LAKE_HALF; x < chest.x() + LAKE_HALF; x++) {
+            int y = chest.y();
+            int m = run.world().mat(x, y);
+            while (y < chest.y() + LAKE_DEPTH && m != Mat.LAVA && !Materials.blocks(m)) {
+                m = run.world().mat(x, ++y);
+            }
+            n += m == Mat.LAVA ? 1 : 0;
+        }
+        return n;
     }
 
     private int gold(Place p) {
@@ -91,8 +125,14 @@ final class OldWorks {
     /** A chest was opened. */
     void opened(Place chest) {
         for (Work w : all) {
-            if (w.prize == chest && !w.solved) {
+            if (w.prize != chest || w.solved) {
+                continue;
+            }
+            w.opened = true;
+            if (!w.lake() || w.start > 0 && cold(w)) {
                 solve(w);
+            } else {
+                run.notice("msg.dam_glows");
             }
         }
     }
@@ -115,7 +155,7 @@ final class OldWorks {
     int hiddenState() {
         int h = 1;
         for (Work w : all) {
-            h = (h * 31 + w.start) * 4 + (w.seen ? 1 : 0) + (w.solved ? 2 : 0);
+            h = (h * 31 + w.start) * 8 + (w.seen ? 1 : 0) + (w.solved ? 2 : 0) + (w.opened ? 4 : 0);
         }
         return h;
     }

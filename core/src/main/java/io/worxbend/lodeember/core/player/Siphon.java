@@ -5,6 +5,8 @@ import io.worxbend.lodeember.core.api.RunContext;
 import io.worxbend.lodeember.core.cell.Kind;
 import io.worxbend.lodeember.core.cell.Mat;
 import io.worxbend.lodeember.core.cell.Materials;
+import io.worxbend.lodeember.core.gen.Place;
+import io.worxbend.lodeember.core.gen.VentBowl;
 import io.worxbend.lodeember.core.phys.Terrain;
 import io.worxbend.lodeember.core.util.Rng;
 
@@ -31,6 +33,8 @@ final class Siphon {
     /** Leave room among the flying pixels, or a full sky would swallow what is sprayed. */
     private static final int CROWDED = 3600;
     private static final int BEAM_TICKS = 4;
+    /** Rows over the floor in which splashes still belong to a vent. */
+    private static final int VENT_BRIM = 6;
 
     private enum Mode { IDLE, SUCK, SPRAY }
 
@@ -44,6 +48,8 @@ final class Siphon {
     private int goldCells;
     private int beam;
     private boolean toldFull;
+    /** The lava of a vent was in reach and stayed where it is. */
+    private boolean refused;
 
     Siphon(RunContext ctx) {
         this.ctx = ctx;
@@ -69,6 +75,9 @@ final class Siphon {
         if (mode == Mode.IDLE) {
             boolean liquid = wanted((int) Math.floor(aim.targetX()), (int) Math.floor(aim.targetY()), NEAR) != Mat.AIR;
             mode = liquid ? Mode.SUCK : Mode.SPRAY;
+            if (!liquid && refused && held == 0) {
+                ctx.events().emit(new GameEvent.Notice("msg.vent_thick"));
+            }
         }
         if (mode == Mode.SUCK) {
             suck(aim, dt);
@@ -129,6 +138,7 @@ final class Siphon {
     private int wanted(int x, int y, int radius) {
         int best = Mat.AIR;
         int bestD = Integer.MAX_VALUE;
+        refused = false;
         for (int dy = -radius; dy <= radius; dy++) {
             for (int dx = -radius; dx <= radius; dx++) {
                 int d = dx * dx + dy * dy;
@@ -137,12 +147,26 @@ final class Siphon {
                 }
                 int m = ctx.world().mat(x + dx, y + dy);
                 if (Materials.KIND[m] == Kind.LIQUID && takes(m)) {
+                    if (m == Mat.LAVA && inVent(x + dx, y + dy)) {
+                        refused = true;
+                        continue;
+                    }
                     best = m;
                     bestD = d;
                 }
             }
         }
         return best;
+    }
+
+    /** A vent has to be put out, not carried off: its melt is too thick to lift. What has run into the sump is not. */
+    private boolean inVent(int x, int y) {
+        for (Place p : ctx.layout().places(Place.Type.VENT)) {
+            if (Math.abs(x - p.x()) <= VentBowl.HALF && y >= p.y() - VENT_BRIM && y < p.y() + VentBowl.depth(p.tier())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private boolean takes(int m) {

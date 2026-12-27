@@ -279,7 +279,7 @@ class WorksTest {
         assertTrue(run.player().health() > 80, "health " + run.player().health());
     }
 
-    /** Or one flight across. */
+    /** One flight across is worth the chest. The glimmer is for a cold lake, also if that comes later. */
     @Test
     void theDamIsCrossed() {
         enter(4);
@@ -288,6 +288,18 @@ class WorksTest {
             tick(0, prize.x(), prize.y());
         }
         openChest();
+        assertFalse(notices.contains("msg.joy.works"), "the lava still glows");
+        assertTrue(notices.contains("msg.dam_glows"), "and it says so: " + notices);
+        for (int y = sign.y() + 4; y < sign.y() + 12; y++) {
+            for (int k = 26; k < 105; k++) {
+                if (run.world().mat(x(k), y) == Mat.LAVA) {
+                    run.world().put(x(k), y, Mat.BASALT);
+                }
+            }
+        }
+        for (int i = 0; i < 60; i++) {
+            tick(0, prize.x(), prize.y());
+        }
         solved();
         assertTrue(run.player().health() > 80, "health " + run.player().health());
     }

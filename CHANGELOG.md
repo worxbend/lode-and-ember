@@ -6,13 +6,15 @@ next version, and the release page on GitHub shows it.
 ## Unreleased
 
 - A new contract from tier 2 on, Choke the Vents: three bowls of lava to put out. Break the water above them, spray, freeze, or cut
-  the grate and let the lava run into the sump below. Basalt sinks in the melt, and a vent that is out stays out.
+  the grate and let the lava run into the sump below. Basalt sinks in the melt, and a vent that is out stays out. The melt itself is too
+  thick for the siphon.
 - The water of the three boilers no longer always lies in the same place: beside, above behind a shaft of sand, and below the floor.
 - Embershards: when the Deep wakes far down, up to three open beside the way up. Drill one free and bring it through the siege, and it
   adds to the pay. Each makes your tank smaller, calls enemies and has the lava climb faster. The nearest gate is still the
   safe way, and leaves them behind.
-- In contracts of tiers 3 and 4 the lava climbs a little faster while it is far behind you.
-- Four new conditions change a rule: Brittle rock (blasts dig twice as wide), Lights out (half the lamp, but ore glows), Heavy ore (a full
+- In contracts of tiers 3 and 4 the lava climbs a little faster while it is far behind you. Close behind you it is much slower than a steady
+  climb: it only catches whoever stops.
+- Four new conditions change a rule: Brittle rock (blasts dig twice as wide), Lights out (half the lamp in a much darker mountain, but ore glows), Heavy ore (a full
   bag slows you, the Vault adds a quarter) and Restless (waves without a lull, but no weight sticks in the siege).
 - The siege makes you move: two counterweights hang beside the Ascender, and in each act one sticks and halves its speed. Stand by
   it for three seconds and it falls, on whoever is below. The first expedition has one, and the guide explains it.
@@ -25,6 +27,7 @@ next version, and the release page on GitHub shows it.
   there: a loose roof, oil under gas, a dive, or a pit of lava. Good ore lies beside it, and the map remembers it.
 - Old Works: every layer has a puzzle room beside the main way, with a lamp in its door. A sunken store, a powder magazine, a foundry
   behind ice and a dam over lava: each can be solved the careful way or the bold way, and the first solve pays glimmer.
+  At the dam flying across earns the chest; the glimmer waits until the lava is cold.
 - Landings: layers 2 to 4 begin with a great hall. The lectern there tells one of three things about the layer: the nearest cache and
   the shrine, the richest veins, or the second gate, half cranked. It waits until you choose, and a page
   with nothing new does not use it up.
@@ -46,7 +49,8 @@ next version, and the release page on GitHub shows it.
 - Later waves of tier 2 and up bring a second kind along, and say so.
 - *How to play* tells of old works, landings and scouts.
 - On the way out the corner of the screen keeps to what helps you out, and with large text a feat waits until the news is read.
-- Every vent and every quenching leaves cracks in the plates of the Mother Furnace, so long fights against her come to an end.
+- Every vent and every quenching in which you hurt her leaves cracks in the plates of the Mother Furnace, so long fights against her come
+  to an end. Left in peace she closes whole.
 - The mark for the ice over her stands right below the block, at the upper edge, not somewhere along the edge.
 - Coal is only asked for where there is plenty of it.
 - While the Deep is awake the buildings no longer talk about upgrades you cannot buy, and nothing stands over a gate being cranked.

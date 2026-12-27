@@ -59,10 +59,16 @@ final class Miner implements Scenario.Script {
     private long nudgeUntil;
     /** Between the lava and an embershard, or the lava and itself. */
     private static final int SAFE = 450;
+    /** Ticks on the way to the bank after which it calls itself lost. */
+    private static final int LOST = 60 * 100;
+    /** Set by measurements: only climbs home, and never by a gate. */
+    boolean onFoot;
     private int nudges;
     private int[] ore;
     private long oreAt;
     private boolean banking;
+    private long bankSince;
+    private long bankLast;
     private long over;
     private boolean healing;
     private boolean sucking;
@@ -139,6 +145,7 @@ final class Miner implements Scenario.Script {
             ore = null;
             vein = null;
             banking = false;
+            bankSince = 0;
             healing = false;
             resting = false;
             wasAt = 0;
@@ -184,10 +191,20 @@ final class Miner implements Scenario.Script {
     // ---- what to do
 
     private void work() {
+        if (onFoot) {
+            climb();
+            return;
+        }
         if (banking || run.bag().used() >= run.bag().capacity() - 1) {
             banking = run.bag().used() > 0;
             if (run.phase() == RunPhase.OBJECTIVE && banking) {
+                bankSince = bankSince == 0 || now - bankLast > 60 ? now : bankSince;
+                bankLast = now;
                 bank();
+                // It cannot fly well: up to a gate whose rock was blown away around it, for example. Then the way out that everybody has.
+                if (now - bankSince > LOST && (now - bankSince) % 1200 < 480 && !atBase()) {
+                    buttons = PlayerInput.RECALL;
+                }
                 return;
             }
         }
@@ -655,7 +672,7 @@ final class Miner implements Scenario.Script {
     /** By gate if that is quicker, even if somebody has to crank it. */
     private void climb() {
         GateView there = exit == null ? null : gate(exit.id());
-        if (now >= exitAt || there != null && there.dead()) {
+        if (!onFoot && (now >= exitAt || there != null && there.dead())) {
             exit = bestGate();
             exitAt = now + 60 * 12;
             there = exit;

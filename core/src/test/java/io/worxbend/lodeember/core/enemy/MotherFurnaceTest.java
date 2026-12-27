@@ -109,7 +109,26 @@ class MotherFurnaceTest {
     }
 
     @Test
-    void every_vent_leaves_cracks_so_that_no_fight_goes_on_for_ever() {
+    void waiting_beside_her_does_not_crack_her() {
+        try (Cave c = cave()) {
+            MotherFurnace m = wake(c);
+            float whole = m.toll(Damage.Kind.BULLET, 0);
+            for (int k = 0; k < 3; k++) {
+                // Water of her own steam may quench her as well.
+                for (int i = 0; i < 40 * 60 && m.variant() == 0; i++) {
+                    c.safeTicks(1);
+                }
+                assertTrue(m.variant() != 0, "she vents");
+                for (int i = 0; i < 30 * 60 && m.variant() != 0; i++) {
+                    c.safeTicks(1);
+                }
+            }
+            assertEquals(whole, m.toll(Damage.Kind.BULLET, 0), 0.001f);
+        }
+    }
+
+    @Test
+    void every_vent_in_which_she_is_hurt_leaves_cracks_so_that_no_fight_goes_on_for_ever() {
         try (Cave c = cave()) {
             MotherFurnace m = wake(c);
             float last = m.toll(Damage.Kind.BULLET, 0);
@@ -117,6 +136,7 @@ class MotherFurnaceTest {
                 for (int i = 0; i < 40 * 60 && m.variant() == 0; i++) {
                     c.safeTicks(1);
                 }
+                c.hit(m, 100, Damage.Kind.BULLET);
                 for (int i = 0; i < 10 * 60 && m.variant() != 0; i++) {
                     c.safeTicks(1);
                 }

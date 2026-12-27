@@ -12,10 +12,18 @@ final class Tide {
     private static final float DEEP_SPEED = 26;
     /** It wants its embershards back: so much faster for each one that is carried off. */
     private static final float WANTED = 4;
-    /** Close behind the player it climbs slower: it drives, and only catches somebody who stops. */
-    private static final float SLOWEST = 10;
-    private static final float CLOSE = 150;
-    private static final float FAR = 600;
+    /**
+     * Close behind the player it climbs slower: it drives, and only catches somebody who stops. A steady climb with the starting tank that
+     * has to dig now and then makes 8 px/s in the worst way measured and 14 in most, with half minutes that gain nothing. Half a minute at
+     * this pace is less than {@link #CLOSE}.
+     */
+    static final float SLOWEST = 4;
+    static final float CLOSE = 130;
+    /** At the heels it nearly stops, as long as this: one fight or one wall more. */
+    private static final float HEELS = 40;
+    private static final float CREEP = 2;
+    /** From here on it hurries. Nearer than it was when the slowest pace was higher, so that it still comes as close to a good climber. */
+    private static final float FAR = 480;
     private static final int DEEPEST = 6000;
     private static final int BELOW_PLAYER = 700;
     /** It stops this far under the base. */
@@ -85,6 +93,9 @@ final class Tide {
 
     private float speed() {
         float gap = front - ctx.player().body().footY();
+        if (gap < CLOSE) {
+            return CREEP + (SLOWEST - CREEP) * Math.clamp((gap - HEELS) / (CLOSE - HEELS), 0, 1);
+        }
         return SLOWEST + (speed + WANTED * wanted - SLOWEST) * Math.clamp((gap - CLOSE) / (FAR - CLOSE), 0, 1);
     }
 

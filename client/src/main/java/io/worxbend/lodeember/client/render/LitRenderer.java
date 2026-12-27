@@ -17,6 +17,8 @@ import io.worxbend.lodeember.core.phys.Body;
 final class LitRenderer implements GameRenderer {
     /** Light above this makes a place known. */
     private static final float SEEN = 0.12f;
+    /** With the lights out so much is left of the light that is everywhere; lamps, lava and glowing eyes keep theirs. */
+    private static final float GLOOM = 0.4f;
     private static final int LIGHT_ROUNDS = 4;
 
     private final Settings settings;
@@ -184,6 +186,8 @@ final class LitRenderer implements GameRenderer {
         BiomeLook.ambient(ground, top, variants, look.ambientTop);
         BiomeLook.ambient(ground, top + WorldPainter.H, variants, look.ambientBottom);
         float bright = settings.brighterCaves ? 1.6f : 1;
+        // The surface keeps its evening.
+        boolean dark = Conditions.is(run.spec(), Conditions.LIGHTS_OUT) && top > ground;
         float dusk = 1 - 0.09f * Math.clamp((int) (run.director().minute() / 4), 0, 3);
         for (int k = 0; k < 3; k++) {
             look.ambientTop[k] *= bright * (top < ground ? dusk : 1);
@@ -197,6 +201,7 @@ final class LitRenderer implements GameRenderer {
         look.tideY = run.tideY() == Integer.MAX_VALUE ? 1e9f : run.tideY();
         look.lampPower = p.dead() ? 0.25f : 1;
         look.shimmer = !settings.reduceMotion;
+        look.gloom = dark ? GLOOM * (settings.brighterCaves ? 1.6f : 1) : 1;
         int head = run.world().mat((int) p.body().centerX(), (int) p.body().y + 3);
         float under = WorldPainter.liquid(head) ? 1 : 0;
         look.under = settings.reduceMotion ? 0 : look.under + (under - look.under) * 0.2f;
