@@ -502,8 +502,8 @@ One place on every weapon, plain or with its fitting. Bought once at the Forge, 
 |---|---|---|---|---|---|
 | `fit.bolts` Through Bolts | Rivet Gun | 2 | 120 Fe, 60 Co | bolts of 18 damage and 10 E that pass through two bodies and stop in the third; each leaves one rivet | 2 rounds a shot, 3 shots a second, so half the rivets on a large one |
 | `fit.double` Double Trigger | Scattergun | 2 | 120 Fe, 60 Co | both barrels, 14 pellets; the kick is 200 px/s instead of 60, so a shot at the floor is a leap; upward speed never above 320 | 2 rounds a shot, one shot in 1.33 s |
-| `fit.air_fuse` Air Fuse | mortar | 2 | 150 Fe, 60 Co, 20 Au | bursts in the air, at the cursor or within 14 px of an enemy, radius 32, 60 damage, and never hurts its owner | digs nothing, does not set off blastspar |
-| `fit.nozzle` Raw Nozzle | Cinder Sprayer | 3 | 160 Fe, 80 Co, 30 Au | pours unlit oil, 8 cells a tick of 0.1 s, reach 110; letting go or the last round throws a spark of 15 damage that lights the oil it passes and every oiled enemy within 60 px of where it lands | no damage while it pours, and the oil burns its owner too |
+| `fit.air_fuse` Air Fuse | mortar | 2 | 150 Fe, 60 Co, 20 Au | bursts in the air, at the cursor or within 14 px of an enemy, radius 32, 60 damage, and never hurts its owner | breaks nothing solid, only blows loose ground about; does not set off blastspar |
+| `fit.nozzle` Raw Nozzle | Cinder Sprayer | 3 | 160 Fe, 80 Co, 30 Au | pours unlit oil, 8 cells a tick of 0.1 s, reach 110; letting go or the last round throws a spark of 15 damage (4.5 after a mere click, which pours nothing) that lights the oil it passes and every oiled enemy within 60 px of where it lands | no damage while it pours, and the oil burns its owner too |
 | `fit.icicle` Icicle Press | Cryo Lance | 3 | 180 Fe, 80 Co, 40 Rg | an icicle of 45 cold damage, speed 420, reach 260; chills 3 s, the second within that freezes for 1.5 s; on liquid it freezes a disc of radius 8 | 8 rounds a shot, 1.25 shots a second, no stream |
 | `fit.fence` Fence Rods | Arc Coil | 4 | 220 Fe, 100 Co, 40 Rg | a shot at rock, with no enemy in its line, leaves a rod for 8 s, one a second and at most two; two within 120 px that see each other carry a current: 10 arc damage every 0.25 s to bodies between them, never to the player, lights methane | 2 shots a second instead of 3 |
 
@@ -515,7 +515,7 @@ Measured with `GunBench`, hazard 2, 6 worlds, seconds for the crowd / one lodeba
 |---|---|---|
 | Rivet Gun / Through Bolts | 11.5, 3.7, 5.9 / 5.2, 4.8, 5.1 | 11.0, 2.8, 3.8 / 5.5, 3.0, 4.8 |
 | Scattergun / Double Trigger | 10.9, 10.7, 6.1 / 10.0, 13.4, 6.3 | 7.4, 9.7, 5.4 / 8.8, 13.4, 5.2 |
-| mortar / Air Fuse | 5.9, 4.8, 2.3 / 5.1, 4.8, 4.8 | 5.9, 3.1, 2.3 / 5.1, 3.0, 4.8 |
+| mortar / Air Fuse | 5.9, 4.8, 2.3 / 5.6, 4.8, 4.8 | 5.9, 3.1, 2.3 / 5.9, 3.0, 4.8 |
 | Cinder Sprayer / Raw Nozzle | 3.5, 16.2, 3.6 / 5.4, 11.1, 4.8 | 3.0, 14.8, 3.0 / 5.2, 9.6, 4.1 |
 | Cryo Lance / Icicle Press | 4.5, 5.4, 11.3 / 18.1, 3.4, 4.8 | 2.5, 4.1, 8.7 / 15.1, 2.6, 4.8 |
 | Arc Coil / Fence Rods | 6.2, 4.7, 7.5 / 4.4, 4.4, 5.9 | 4.0, 3.3, 4.7 / 3.6, 3.4, 4.4 |

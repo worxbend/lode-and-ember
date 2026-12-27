@@ -42,6 +42,8 @@ final class Fitted {
     /** Ticks the trigger is held before oil comes: a click throws only the spark. */
     private static final int CLICK = 9;
     private static final float SPARK = 5;
+    /** Of a mere click: ten clicks a second must not be the best way to use it. */
+    private static final float CLICK_SPARK = 1.5f;
     /** Drops of flame that fall from where it hits, down to the oil on the floor. */
     private static final int SPARK_CELLS = 3;
     private static final float SPARK_SPEED = 230;
@@ -62,6 +64,8 @@ final class Fitted {
     /** Ticks the trigger of the nozzle has been held, and whether a spark is due when it is let go. */
     private int held;
     private boolean sparks;
+    /** Oil has flowed since the trigger was pressed. */
+    private boolean poured;
     private String sparkLoad;
     private float sparkDamage;
     /** Ticks until the coil can throw the next rod. */
@@ -155,7 +159,8 @@ final class Fitted {
     private void pour(Round with, Aim aim, float damage) {
         sparks = true;
         sparkLoad = with.load();
-        sparkDamage = damage * SPARK;
+        poured |= held >= CLICK;
+        sparkDamage = damage * (poured ? SPARK : CLICK_SPARK);
         float reach = gun.reachOf(aim, POUR_REACH + (with.loaded(Loads.FIRE) ? FIRE_REACH : 0));
         if (held < CLICK || reach <= Firing.MUZZLE + 2) {
             return;
@@ -191,7 +196,7 @@ final class Fitted {
     /** A rod for rock in reach if nobody stands in the way, else the coil shoots as ever. */
     private boolean rod(WeaponDef def, Round with, Aim aim, float damage) {
         float reach = gun.reachOf(aim, def.reach());
-        if (rodWait > 0 || reach >= def.reach() 
+        if (rodWait > 0 || reach >= def.reach()
                 || ctx.targets().sweep(Team.FRIENDLY, aim.x(), aim.y(), aim.atX(reach - 1), aim.atY(reach - 1), 2, inWay) > 0) {
             return false;
         }
@@ -214,6 +219,7 @@ final class Fitted {
         if (!"fit.nozzle".equals(fitting)) {
             held = 0;
             sparks = false;
+            poured = false;
         } else if (trigger && ready) {
             held++;
         } else {
@@ -222,12 +228,13 @@ final class Fitted {
             }
             held = 0;
             sparks = false;
+            poured = false;
         }
     }
 
     /** What the views do not show and decides the future. */
     int hiddenState() {
-        return Arrays.hashCode(new int[] {Math.min(held, CLICK), sparks ? 1 : 0, sparkLoad == null ? 0 : sparkLoad.hashCode(),
+        return Arrays.hashCode(new int[] {Math.min(held, CLICK), sparks ? 1 : 0, poured ? 1 : 0, sparkLoad == null ? 0 : sparkLoad.hashCode(),
                 Float.floatToIntBits(sparkDamage), rodWait});
     }
 }

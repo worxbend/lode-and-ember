@@ -95,10 +95,8 @@ final class GunBench {
                     fire &= t % 45 < 33;
                 }
                 s.hold(fire ? PlayerInput.FIRE : 0).ticks(1);
-
                 s.events.clear();
             }
-
             return LIMIT;
         }
     }

@@ -234,4 +234,61 @@ class FittedTest {
             assertEquals(hashes[0], hashes[1], f.id());
         }
     }
+
+    /** Damage a second to one enemy, the trigger held and let go in turns. */
+    private static float pulsed(int on, int off) {
+        try (Stage s = with("fit.nozzle")) {
+            s.run.swarm().spawn("enm.lodeback", 200, FLOOR);
+            s.aim(60, 0);
+            for (int t = 0; t < 120; t += on + off) {
+                s.hold(PlayerInput.FIRE).ticks(on).hold(0).ticks(off);
+            }
+            return hurts(s).stream().map(GameEvent.EnemyHurt::amount).reduce(0f, Float::sum) / 2;
+        }
+    }
+
+    @Test
+    void clickingIsNotTheBestWayToUseTheNozzle() {
+        assertTrue(pulsed(1, 5) < pulsed(13, 1), "clicks " + pulsed(1, 5) + ", poured " + pulsed(13, 1));
+    }
+
+    @Test
+    void theAirFuseBreaksNothingSolidHoweverNear() {
+        for (int mat : new int[] {Mat.LOAM, Mat.CLAY, Mat.STONE, Mat.COAL, Mat.BLASTSPAR}) {
+            try (Stage s = with("fit.air_fuse")) {
+                s.fill(HOME + 40, FLOOR - 40, HOME + 60, FLOOR, mat);
+                s.ticks(5);
+                int before = s.count(mat);
+                for (int i = 0; i < 3; i++) {
+                    shot(s.aim(60, 0), 70);
+                }
+                assertEquals(before, s.count(mat), "material " + mat);
+            }
+        }
+    }
+
+    @Test
+    void aFittedMagazineIsShotToTheLastRoundAndComesBackPlain() {
+        for (FittingDef f : Fittings.ALL.all()) {
+            for (LoadDef l : Loads.ALL.all()) {
+                if (!l.fits(f.weapon())) {
+                    continue;
+                }
+                try (Stage s = with(f.id())) {
+                    // Fire on the floor is not what is asked here.
+                    s.run.player().pack(0, l.id());
+                    s.aim(60, -30).hold(PlayerInput.LOAD).ticks(1).hold(0).ticks(31);
+                    assertEquals(l.id(), s.run.player().weapons().getFirst().load(), f.id());
+                    s.hold(PlayerInput.FIRE);
+                    int t = 0;
+                    while (s.run.player().weapons().getFirst().load() != null && t++ < 1200) {
+                        s.ticks(1);
+                    }
+                    assertTrue(t < 1200, f.id() + " never empties with " + l.id());
+                    s.hold(0).ticks(240);
+                    assertTrue(ammo(s) > 0, f.id());
+                }
+            }
+        }
+    }
 }
