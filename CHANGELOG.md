@@ -11,7 +11,7 @@ next version, and the release page on GitHub shows it.
   secret ones.
 - Below the contract stand at most three lines, the most urgent first. The pay of the embershards fits into theirs.
 - What explains something new comes one line at a time and waits until warnings of enemies have gone.
-- The map shows old works, and with large text it has a legend.
+- The map shows old works, and with large text it has a legend and whole names of the layers.
 - Arrows and signs no longer vanish behind the news with large text.
 - At the start the guide no longer shows an arrow to ore through solid ground while it speaks of walking, and a short flight is enough for it.
 - The tip at a vent says to stand clear before you cut the grate.

@@ -359,7 +359,18 @@ final class MapScreen extends UiScreen {
             if (y > viewY) {
                 c.fill(viewX, y, viewW, 1, Palette.BONE[2], 0.35f);
             }
-            c.textRight(Variants.title(run.layout().variant(b.tier()), b.tier()), viewX - 7, Math.min(Math.max(y + 4, viewY + 2), end - 11), Palette.BONE[3]);
+            // Beside the narrow map of large text some names need two lines, or less of their name in a thin band.
+            String name = Variants.title(run.layout().variant(b.tier()), b.tier());
+            List<String> lines = PixelFont.wrap(name, viewX - 10);
+            int high = 10 * lines.size();
+            int at = Math.min(Math.max(y + 4, viewY + 2), end - 1 - high);
+            if (at < Math.max(y, viewY)) {
+                lines = List.of(PixelFont.fit(name, viewX - 10));
+                at = Math.min(Math.max(y + 4, viewY + 2), end - 11);
+            }
+            for (int i = 0; i < lines.size(); i++) {
+                c.textRight(lines.get(i), viewX - 7, at + 10 * i, Palette.BONE[3]);
+            }
         }
         c.clip(viewX, viewY, viewW, viewH);
         if (run.tideY() != Integer.MAX_VALUE) {
