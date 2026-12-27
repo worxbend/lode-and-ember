@@ -3,6 +3,7 @@ package io.worxbend.lodeember.core.scenario;
 import io.worxbend.lodeember.core.api.Command;
 import io.worxbend.lodeember.core.api.EnemyView;
 import io.worxbend.lodeember.core.api.GameEvent;
+import io.worxbend.lodeember.core.api.Marker;
 import io.worxbend.lodeember.core.api.PlayerInput;
 import io.worxbend.lodeember.core.api.Prop;
 import io.worxbend.lodeember.core.api.Run;
@@ -54,6 +55,13 @@ final class ProgressScenarios {
                     run.player().teleport(Yard.GATE_X, Yard.FLOOR);
                     run.loot().stow("res.iron", 60);
                 }));
+        all.add(Scenario.named("shards", "The Deep wakes under the second layer; once embershards have opened, beside the first of them")
+                .withSpec(new RunSpec(2, "msn.haul", 2, "res.gold", 40, 1, false)).withSetup(run -> {
+                    pickFirstCard(run);
+                    Place gate = run.layout().places(Place.Type.GATE).stream().max(Comparator.comparingInt(g -> g.tier() == 2 ? g.y() : 0)).orElseThrow();
+                    run.player().teleport(gate.x(), gate.y());
+                    run.loot().stow("res.gold", 40);
+                }).withScript(ProgressScenarios::besideAShard));
         all.add(Scenario.named("broken_gates", "A gate that takes no fuel, only cranking").withWorld(new Yard())
                 .withSpec(SHORT.withCondition(Conditions.BROKEN_GATES)).withSetup(run -> {
                     run.player().teleport(Yard.GATE_X, Yard.FLOOR);
@@ -110,6 +118,21 @@ final class ProgressScenarios {
                         }
                     }
                 }));
+    }
+
+    /** Goes there at once when they have opened, then drills. */
+    private static PlayerInput besideAShard(long tick, RunView view) {
+        RunContext run = (RunContext) view;
+        Marker shard = view.markers().stream().filter(m -> m.type().equals("shard")).findFirst().orElse(null);
+        if (shard == null) {
+            return PlayerInput.NONE;
+        }
+        Body b = view.player().body();
+        if (Math.abs(b.centerX() - shard.x()) > 60 || Math.abs(b.centerY() - shard.y()) > 60) {
+            int side = run.terrain().isFree(shard.x() - 19, shard.y() - 9, 8, 16) ? -14 : 14;
+            run.player().teleport(shard.x() + side, shard.y() + 9);
+        }
+        return new PlayerInput(PlayerInput.DRILL, shard.x(), shard.y());
     }
 
     /** Scripts give input only, and a run waits for ever for its card. */

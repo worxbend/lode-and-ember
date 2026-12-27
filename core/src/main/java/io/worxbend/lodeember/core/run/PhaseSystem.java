@@ -9,6 +9,7 @@ import io.worxbend.lodeember.core.api.Prop;
 import io.worxbend.lodeember.core.api.RunContext;
 import io.worxbend.lodeember.core.api.RunPhase;
 import io.worxbend.lodeember.core.api.SiegeAct;
+import io.worxbend.lodeember.core.meta.Conditions;
 import io.worxbend.lodeember.core.meta.ContractTypes;
 import io.worxbend.lodeember.core.meta.Resources;
 import io.worxbend.lodeember.core.meta.SideJob;
@@ -52,11 +53,14 @@ final class PhaseSystem {
     /** Shifts finished after the siege, and whether one is running. */
     private int shifts;
     private boolean overtime;
+    /** The weights never stick. */
+    private final boolean restless;
     /** Where the first act of the siege comes from. */
     private final int side;
     /** What the three acts of the siege are about. */
     private final List<SiegeAct> plan;
     private final Counterweights weights;
+    private final Shards shards;
     /** Draws what the shifts are about, and what the last one was. */
     private final Rng more;
     private SiegeAct lastShift = SiegeAct.ALL;
@@ -78,6 +82,8 @@ final class PhaseSystem {
         plan = plan(run.rng("siege.acts"), run.spec().firstRun());
         more = run.rng("siege.shifts");
         weights = new Counterweights(run);
+        shards = new Shards(run);
+        restless = Conditions.is(run.spec(), Conditions.RESTLESS);
     }
 
     /** Two different ones and then everybody. The first expedition always meets the same three. */
@@ -96,6 +102,10 @@ final class PhaseSystem {
 
     Counterweights weights() {
         return weights;
+    }
+
+    Shards shards() {
+        return shards;
     }
 
     RunPhase phase() {
@@ -167,6 +177,7 @@ final class PhaseSystem {
             }
         }
         weights.move();
+        shards.tick();
         leaveEarly();
     }
 
@@ -199,6 +210,7 @@ final class PhaseSystem {
             besiege(run.spec().firstRun() ? FIRST_CHARGE : LONG_CHARGE);
         } else {
             enter(RunPhase.SURGE);
+            shards.wake();
             if (!run.spec().firstRun()) {
                 run.notice("msg.siege_plan");
             }
@@ -220,6 +232,9 @@ final class PhaseSystem {
         if (now != act) {
             act = now;
             run.director().act(plan.get(now - 1), side);
+            if (restless) {
+                return;
+            }
             if (!run.spec().firstRun()) {
                 // First where they come from, then across from it, and at last where most of them are.
                 weights.act(now == 1 ? side : now == 2 ? -side : 0, side);
@@ -270,7 +285,7 @@ final class PhaseSystem {
         lastShift = pool.get(more.below(pool.size()));
         int from = shifts % 2 == 0 ? -side : side;
         run.director().act(lastShift, from);
-        if (shifts + 1 >= HARD_SHIFT) {
+        if (shifts + 1 >= HARD_SHIFT && !restless) {
             weights.act(from, from);
         }
         run.events().cue("sfx.bell_toll", run.layout().baseX() + Base.ASCENDER + BELL, run.layout().groundY() - 12);
@@ -295,6 +310,7 @@ final class PhaseSystem {
             if (shifts > 0) {
                 reward = reward.plus(ContractTypes.shiftPay(run.spec(), shifts));
             }
+            reward = reward.plus(ContractTypes.shardPay(run.spec(), shards.carried()));
             SideJob side = SideJob.of(run.spec());
             if (side != null && run.contractView().sideDone() >= side.units()) {
                 reward = reward.plus(side.pay());
@@ -355,6 +371,7 @@ final class PhaseSystem {
 
     void spots(List<Spot> out) {
         weights.spots(out);
+        shards.spots(out);
         int x = run.layout().baseX() + Base.ASCENDER;
         int y = run.layout().groundY();
         String prompt = switch (phase) {
@@ -391,6 +408,6 @@ final class PhaseSystem {
     int hiddenState() {
         int h = ((tide.hiddenState() * 31 + Float.floatToIntBits(grace)) * 31 + Float.floatToIntBits(leaving)) * 31 + crateUnits;
         return ((((h * 31 + Float.floatToIntBits(charge)) * 31 + Float.floatToIntBits(length)) * 31 + act) * 31 + visited) * 31
-                + (shifts * 2 + (overtime ? 1 : 0)) * 31 + weights.hiddenState() * 7 + lastShift.ordinal();
+                + (shifts * 2 + (overtime ? 1 : 0)) * 31 + weights.hiddenState() * 7 + shards.hiddenState() * 13 + lastShift.ordinal();
     }
 }

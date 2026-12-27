@@ -11,6 +11,7 @@ import io.worxbend.lodeember.core.cell.Cell;
 import io.worxbend.lodeember.core.cell.CellWorld;
 import io.worxbend.lodeember.core.cell.HeatZone;
 import io.worxbend.lodeember.core.cell.Mat;
+import io.worxbend.lodeember.core.meta.Conditions;
 import io.worxbend.lodeember.core.util.Rng;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -47,10 +48,12 @@ public final class BlastQueue {
     private final Yield yield = new Yield();
     private final int[] pocket = new int[MAX_POCKET];
     private long now;
+    private final int reach;
 
     public BlastQueue(RunContext ctx) {
         this.ctx = ctx;
         rng = ctx.rng("blasts");
+        reach = Conditions.is(ctx.spec(), Conditions.BRITTLE) ? Conditions.BRITTLE_REACH : 1;
         ctx.events().on(GameEvent.Reaction.class, this::reacted);
     }
 
@@ -82,7 +85,8 @@ public final class BlastQueue {
     }
 
     private void carryOut(Blast b) {
-        ctx.terrain().explode(b, yield);
+        // Only the hole gets bigger: whom it hurts, and how far away, stays as everybody knows it.
+        ctx.terrain().explode(reach == 1 ? b : new Blast(b.x(), b.y(), b.radius() * reach, b.power(), b.damage(), b.source(), b.ignites()), yield);
         int rime = yield.cells[Mat.RIMEGLASS];
         ctx.loot().mined(yield, Loot.Method.BLASTED, b.x(), b.y());
         ctx.targets().blast(b);

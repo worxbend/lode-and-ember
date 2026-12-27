@@ -12,6 +12,11 @@ public final class Conditions {
     public static final String BROKEN_GATES = "cond.broken_gates";
     public static final String HUNTED = "cond.hunted";
 
+    public static final String BRITTLE = "cond.brittle";
+    public static final String LIGHTS_OUT = "cond.lights_out";
+    public static final String HEAVY_BAG = "cond.heavy_bag";
+    public static final String RESTLESS = "cond.restless";
+
     /**
      * @param about one sentence for the card
      * @param pay factor on what the contract pays, not on its side job
@@ -33,7 +38,17 @@ public final class Conditions {
         ALL.add(new Condition(BROKEN_GATES, "Broken network", "Crank every gate. In the surge one layer at a time",
                 1.4f, 1, 1, 4));
         ALL.add(new Condition(HUNTED, "Hunted", "Lodebacks come early and often", 1.25f, 1, 1, 4));
+        ALL.add(new Condition(BRITTLE, "Brittle rock", "Every blast digs twice as wide, yours and theirs", 1.2f, 1, 1, 4));
+        ALL.add(new Condition(LIGHTS_OUT, "Lights out", "The lamp reaches half as far, ore nearby glows", 1.2f, 1, 1, 4));
+        ALL.add(new Condition(HEAVY_BAG, "Heavy ore", "A full bag slows you, the Vault adds a quarter", 1, 1, 1, 4));
+        ALL.add(new Condition(RESTLESS, "Restless", "Waves without a lull, and no weight sticks", 1.2f, 1, 1, 4));
     }
+
+    /** Heavy ore: how much slower a full bag makes, and what the Vault adds to what is banked. */
+    public static final float HEAVY_SLOWS = 0.33f;
+    public static final float HEAVY_ADDS = 0.25f;
+    /** Brittle rock: factor on how far a blast digs. */
+    public static final int BRITTLE_REACH = 2;
 
     /** More ore in the veins of the layer. */
     public static final float RICH_VEINS = 1.4f;

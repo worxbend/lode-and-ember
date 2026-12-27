@@ -44,6 +44,8 @@ final class HandbookScreen extends UiScreen {
                 new Entry(Glyph.CHECK, "Build up", "{INTERACT} at a building spends what is in the Vault. Upgrades work at once and stay for ever."),
                 new Entry(Glyph.SKULL, "Wake the Deep", "Finishing the contract does it: gates lose their power and lava climbs after you. "
                         + "Finish when you are ready, not before."),
+                new Entry(Glyph.EMBER, "Embershards", "After a deep contract up to three open beside the way up. Drill one free and take it home: more pay "
+                        + "if you win the siege. Each makes your tank smaller and the lava faster. A gate leaves the rest behind."),
                 new Entry(Glyph.SEAL, "Get out", "Start the Ascender at the base, hold out while it charges, then board it. Only that pays the "
                         + "reward and the Seals that raise your Hearth."),
                 new Entry(Glyph.TARGET, "Stuck weights", "Two counterweights pull the Ascender up. While one is stuck it charges at half speed: "
@@ -92,7 +94,7 @@ final class HandbookScreen extends UiScreen {
                         + "the grate from the empty sump below. With only a fifth left for five seconds a vent is out for good."),
                 new Entry(Glyph.TARGET, "msn.queen", "Quench the Mother", "The last one, at the bottom. Water cracks her armour for some seconds: shoot then."),
                 new Entry(Glyph.SEAL, "Seals and tiers", "Contracts pay Seals. Seals raise the Hearth, and the Hearth opens deeper contracts, which pay more."),
-                new Entry(Glyph.BURNING, "Conditions", "Some contracts have one: more gas, more water, richer veins, a broken network. The card says what "
+                new Entry(Glyph.BURNING, "Conditions", "Some contracts have one: more gas, more water, richer veins, a broken network, rock that breaks wide. The card says what "
                         + "changes, and the pay follows."),
                 new Entry(Glyph.VEIN, "Changed layers", "A layer is not always the same: Dust Galleries have a loose roof, Blackdamp Works more gas "
                         + "and oil, Drowned Halls more water, Glass Deep slow rock and less lava. The card and the map say so."),

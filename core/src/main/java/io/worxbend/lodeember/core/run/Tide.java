@@ -8,6 +8,10 @@ import io.worxbend.lodeember.core.phys.Body;
 /** {@code evt.ember_tide}: the lava front that climbs from the deep, game-design.md section 15. */
 final class Tide {
     private static final float SPEED = 22;
+    /** Of layers 3 and 4: the way is longer there, and the lava was never seen on it. */
+    private static final float DEEP_SPEED = 26;
+    /** It wants its embershards back: so much faster for each one that is carried off. */
+    private static final float WANTED = 4;
     /** Close behind the player it climbs slower: it drives, and only catches somebody who stops. */
     private static final float SLOWEST = 10;
     private static final float CLOSE = 150;
@@ -20,6 +24,8 @@ final class Tide {
     private static final float MERCY = 15;
 
     private final RunContext ctx;
+    private final float speed;
+    private int wanted;
     private float front = Float.NaN;
     private float wait;
     private int filled;
@@ -31,13 +37,19 @@ final class Tide {
 
     Tide(RunContext ctx) {
         this.ctx = ctx;
+        speed = ctx.spec().tier() >= 3 ? DEEP_SPEED : SPEED;
     }
 
     void start() {
         float foot = ctx.player().body().footY();
         front = Math.min(Math.min(DEEPEST, ctx.world().h), Math.round(foot) + BELOW_PLAYER);
-        wait = Math.max(10, 40 - (front - foot) / SPEED);
+        wait = Math.max(10, 40 - (front - foot) / speed);
         filled = (int) front;
+    }
+
+    /** Embershards the player carries. */
+    void wanted(int shards) {
+        wanted = shards;
     }
 
     boolean started() {
@@ -73,7 +85,7 @@ final class Tide {
 
     private float speed() {
         float gap = front - ctx.player().body().footY();
-        return SLOWEST + (SPEED - SLOWEST) * Math.clamp((gap - CLOSE) / (FAR - CLOSE), 0, 1);
+        return SLOWEST + (speed + WANTED * wanted - SLOWEST) * Math.clamp((gap - CLOSE) / (FAR - CLOSE), 0, 1);
     }
 
     /** Everything under the starting line drowns while the front still waits, some rows a tick, far out of sight. */

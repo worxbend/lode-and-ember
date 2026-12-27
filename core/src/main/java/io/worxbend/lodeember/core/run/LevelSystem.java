@@ -4,6 +4,7 @@ import io.worxbend.lodeember.core.api.Card;
 import io.worxbend.lodeember.core.api.GameEvent;
 import io.worxbend.lodeember.core.api.RunPhase;
 import io.worxbend.lodeember.core.api.Stat;
+import io.worxbend.lodeember.core.meta.Conditions;
 import io.worxbend.lodeember.core.meta.Commissions;
 import io.worxbend.lodeember.core.meta.UpgradeDef;
 import io.worxbend.lodeember.core.meta.Upgrades;
@@ -119,7 +120,9 @@ final class LevelSystem {
     private List<Card> deal(Set<String> not) {
         List<Card> hand = new ArrayList<>();
         // The loadout can change during a run, so it is looked up for every hand.
-        List<UpgradeDef> left = Upgrades.ALL.all().stream().filter(u -> !u.id().equals(Upgrades.FILLER)
+        // With the lights out ore glows for everybody.
+        boolean dark = Conditions.is(run.spec(), Conditions.LIGHTS_OUT);
+        List<UpgradeDef> left = Upgrades.ALL.all().stream().filter(u -> !u.id().equals(Upgrades.FILLER) && !(dark && u.id().equals("up.prospector"))
                 && run.stats().rank(u.id()) < u.ranks() && u.needs().met(run.profile(), level, this::owned)).toList();
         // Two halves owned: the next hand has their pair for certain, once. After that it is a card like others.
         UpgradeDef pair = left.stream().filter(u -> u.pair() && !paired.contains(u.id())).findFirst().orElse(null);

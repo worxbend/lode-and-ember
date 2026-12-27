@@ -123,6 +123,7 @@ final class MapScreen extends UiScreen {
                 case "home" -> new Thing(Glyph.HOME, "Home, the Ascender", m.x(), m.y(), false);
                 case "weight" -> new Thing(Glyph.TARGET, "Stuck weight", m.x(), m.y(), false);
                 case "ice" -> new Thing(Glyph.CHILLED, "Ice over the queen", m.x(), m.y(), false);
+                case "shard" -> new Thing(Glyph.EMBER, "Embershard", m.x(), m.y(), false);
                 case "vein" -> new Thing(Glyph.VEIN, "New vein", m.x(), m.y(), false);
                 default -> new Thing(Glyph.TARGET, "Contract", m.x(), m.y(), false);
             });

@@ -143,6 +143,7 @@ final class Pipeline implements Disposable {
         compose.setUniformf("u_gridBox", light.x0, light.y0, LightGrid.W * LightGrid.CELL, LightGrid.H * LightGrid.CELL);
         compose.setUniform3fv("u_ambientTop", look.ambientTop, 0, 3);
         compose.setUniform3fv("u_ambientBottom", look.ambientBottom, 0, 3);
+        compose.setUniformf("u_lampReach", beam.reach);
         compose.setUniformf("u_lampAt", beam.x, beam.y, beam.aim, look.lampPower);
         compose.setUniformf("u_lampColor", 1.28f, 1.14f, 0.90f);
         compose.setUniformf("u_time", look.tick % 100_000);

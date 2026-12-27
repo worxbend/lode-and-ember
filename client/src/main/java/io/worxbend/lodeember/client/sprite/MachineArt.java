@@ -60,6 +60,8 @@ final class MachineArt {
         book.still("prop.counterweight", "", 60, 1, _ -> weight(false));
         book.still("prop.counterweight", "jammed", 60, 1, _ -> weight(true));
         book.still("prop.counterweight.post", "", 60, 1, _ -> post());
+        book.still("prop.embershard", "sealed", 20, 2, f -> shard(true, f));
+        book.still("prop.embershard", "open", 20, 2, f -> shard(false, f));
         book.still("prop.bell", "", 60, 1, _ -> bell(0));
         book.still("prop.bell", "work", 6, 4, f -> bell(f == 1 ? 1 : f == 3 ? -1 : 0));
     }
@@ -344,6 +346,27 @@ final class MachineArt {
         r.ring(13, 5, 1, 4, Palette.BRASS, 3.4f);
         r.rect(0, 75, 6, 3, Palette.STEEL, 2.6f, false);
         r.outline();
+        return r;
+    }
+
+    /** A leaning crystal, white in its heart. Sealed ones show only cracks and the tip through their crust. */
+    private static Raster shard(boolean sealed, int frame) {
+        Raster r = new Raster(14, 14);
+        for (int y = 0; y < 14; y++) {
+            for (int x = 0; x < 14; x++) {
+                float across = Math.abs(x - 6.5f - (6 - y) * 0.22f);
+                float half = y < 5 ? y * 0.75f + 0.4f : (13.5f - y) * 0.42f + 0.4f;
+                boolean body = across <= half;
+                boolean crack = (x * 5 + y * 3) % 11 < 2;
+                if (body && (!sealed || crack || y < 5)) {
+                    int tone = across < 0.9f ? 6 : across < half - 0.8f ? 5 : 3;
+                    r.lit(x, y, frame == 1 && (x + y) % 5 == 0 ? Palette.EMBER[6] : Palette.EMBER[tone]);
+                }
+            }
+        }
+        if (!sealed) {
+            r.outline();
+        }
         return r;
     }
 

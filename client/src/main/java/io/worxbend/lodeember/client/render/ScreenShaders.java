@@ -95,6 +95,7 @@ final class ScreenShaders {
             uniform vec3 u_ambientTop;
             uniform vec3 u_ambientBottom;
             uniform vec4 u_lampAt;
+            uniform float u_lampReach;
             uniform vec3 u_lampColor;
             uniform float u_time;
             uniform float u_shimmer;
@@ -120,15 +121,16 @@ final class ScreenShaders {
             float lamp(vec2 world) {
                 vec2 to = world - u_lampAt.xy;
                 float d = length(to);
-                if (d >= 200.0 || u_lampAt.w <= 0.0) {
+                float faint = d / u_lampReach;
+                if (faint >= 200.0 || u_lampAt.w <= 0.0) {
                     return 0.0;
                 }
                 float angle = atan(to.y, to.x);
                 float off = abs(mod(angle - u_lampAt.z + PI, 2.0 * PI) - PI);
                 float cone = 1.0 - smoothstep(0.30, 0.62, off);
-                float light = 0.80 * exp(-d / 100.0) + cone * 0.95 * exp(-d / 240.0);
+                float light = 0.80 * exp(-faint / 100.0) + cone * 0.95 * exp(-faint / 240.0);
                 float through = texture(u_lamp, vec2(angle / (2.0 * PI), d / 200.0)).r;
-                return light * through * (1.0 - smoothstep(130.0, 200.0, d)) * u_lampAt.w;
+                return light * through * (1.0 - smoothstep(130.0, 200.0, faint)) * u_lampAt.w;
             }
 
             void main() {

@@ -57,6 +57,8 @@ final class Miner implements Scenario.Script {
     private float wasY;
     private long wasAt;
     private long nudgeUntil;
+    /** Between the lava and an embershard, or the lava and itself. */
+    private static final int SAFE = 450;
     private int nudges;
     private int[] ore;
     private long oreAt;
@@ -71,6 +73,8 @@ final class Miner implements Scenario.Script {
     private int ventId;
     private float ventLeft;
     private long ventSince;
+    private Marker shard;
+    private long shardAt;
     private GateView exit;
     private long exitAt;
     /** Places that gave nothing for a long time. */
@@ -147,6 +151,7 @@ final class Miner implements Scenario.Script {
             exitAt = 0;
             exit = null;
             ventId = 0;
+            shard = null;
         }
         now = tick;
         buttons = 0;
@@ -599,9 +604,47 @@ final class Miner implements Scenario.Script {
         }
     }
 
+    /**
+     * An embershard on the way, while the lava is far enough behind for a mistake or two and it is not hurt. Half a minute for each, then
+     * it leaves them be.
+     */
+    private boolean fetchShard() {
+        Marker best = null;
+        float least = 700;
+        for (Marker m : run.markers()) {
+            float d = far(m.x(), m.y());
+            // Not back and forth between two of them.
+            d = shard != null && m.equals(shard) ? 0 : d;
+            if (m.type().equals("shard") && d < least && run.tideY() - m.y() > SAFE && !shunned(m.x(), m.y())) {
+                least = d;
+                best = m;
+            }
+        }
+        if (best == null || run.tideY() - me().footY() < SAFE || run.player().health() < 0.5f * run.player().maxHealth()) {
+            return false;
+        }
+        if (shard == null || shard.x() != best.x() || shard.y() != best.y()) {
+            shard = best;
+            shardAt = now;
+        }
+        if (now - shardAt > 60 * 30) {
+            shunned.add(new int[] {best.x(), best.y(), Integer.MAX_VALUE});
+            return false;
+        }
+        if (far(best.x(), best.y()) < 24) {
+            look(best.x(), best.y());
+            buttons |= PlayerInput.DRILL;
+        } else {
+            go(best.x() + (me().centerX() < best.x() ? -14 : 14), best.y() + 9, 2);
+        }
+        return true;
+    }
+
     private void goHome() {
         if (!atBase()) {
-            climb();
+            if (!fetchShard()) {
+                climb();
+            }
             return;
         }
         if (go(run.layout().baseX() + 168, run.layout().groundY(), 8)) {

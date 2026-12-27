@@ -8,6 +8,12 @@ next version, and the release page on GitHub shows it.
 - A new contract from tier 2 on, Choke the Vents: three bowls of lava to put out. Break the water above them, spray, freeze, or cut
   the grate and let the lava run into the sump below. Basalt sinks in the melt, and a vent that is out stays out.
 - The water of the three boilers no longer always lies in the same place: beside, above behind a shaft of sand, and below the floor.
+- Embershards: when the Deep wakes far down, up to three open beside the way up. Drill one free and bring it through the siege, and it
+  adds to the pay. Each makes your tank smaller, calls enemies and has the lava climb faster. The nearest gate is still the
+  safe way, and leaves them behind.
+- In contracts of tiers 3 and 4 the lava climbs a little faster while it is far behind you.
+- Four new conditions change a rule: Brittle rock (blasts dig twice as wide), Lights out (half the lamp, but ore glows), Heavy ore (a full
+  bag slows you, the Vault adds a quarter) and Restless (waves without a lull, but no weight sticks in the siege).
 - The siege makes you move: two counterweights hang beside the Ascender, and in each act one sticks and halves its speed. Stand by
   it for three seconds and it falls, on whoever is below. The first expedition has one, and the guide explains it.
 - No two sieges alike: two of three acts are drawn for each contract from five kinds. New are nests on the roofs, sappers that run

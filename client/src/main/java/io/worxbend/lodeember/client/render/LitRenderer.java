@@ -10,6 +10,7 @@ import io.worxbend.lodeember.core.api.RunPhase;
 import io.worxbend.lodeember.core.api.RunView;
 import io.worxbend.lodeember.core.cell.CellWorld;
 import io.worxbend.lodeember.core.gen.Variants.Variant;
+import io.worxbend.lodeember.core.meta.Conditions;
 import io.worxbend.lodeember.core.phys.Body;
 
 /** Ties the parts of the picture together. The work is in {@link WorldPainter}, {@link LightGrid}, {@link Actors} and {@link Pipeline}. */
@@ -143,6 +144,7 @@ final class LitRenderer implements GameRenderer {
             grid.flow(settings.lowLight ? LIGHT_ROUNDS / 2 : LIGHT_ROUNDS);
         }
         float side = p.facingLeft() ? -1 : 1;
+        lamp.reach = Conditions.is(run.spec(), Conditions.LIGHTS_OUT) ? 0.5f : 1;
         lamp.shine(run.world(), b.centerX() + side * 3, b.y + 3, Aim.angle(p));
         remember(run, left, top);
     }
@@ -169,7 +171,7 @@ final class LitRenderer implements GameRenderer {
         int evening = Math.clamp((int) (run.director().minute() / 4), 0, 3);
         boolean ablaze = run.phase() == RunPhase.SIEGE || run.phase() == RunPhase.SURGE;
         return new WorldPainter.Scene(left, top, run.layout().groundY(), run.tick(), evening, ablaze,
-                run.stats().rank("up.prospector") > 0, b.centerX(), b.centerY());
+                run.stats().rank("up.prospector") > 0 || Conditions.is(run.spec(), Conditions.LIGHTS_OUT), b.centerX(), b.centerY());
     }
 
     private void describe(RunView run, int left, int top) {

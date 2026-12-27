@@ -121,6 +121,11 @@ public interface RunView {
         return 0;
     }
 
+    /** What can be fetched on the way home, and what of it is on the player's back. */
+    default ShardsView shards() {
+        return ShardsView.NONE;
+    }
+
     /** What the acts of the siege will be about, in order. */
     default List<SiegeAct> siegePlan() {
         return List.of();
