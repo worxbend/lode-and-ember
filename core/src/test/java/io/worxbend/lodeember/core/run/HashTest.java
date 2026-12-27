@@ -34,10 +34,13 @@ class HashTest {
         }
     }
 
-    private static String probe(int threads) throws IOException, InterruptedException {
-        Process p = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
+    private static Process probe(int threads) throws IOException {
+        return new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                 "-Dlodeember.threads=" + threads, "-cp", System.getProperty("java.class.path"), Probe.class.getName())
                 .redirectErrorStream(true).start();
+    }
+
+    private static String said(Process p) throws IOException, InterruptedException {
         String out = new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         assertEquals(0, p.waitFor(), out);
         assertEquals(9, out.lines().count(), out);
@@ -46,7 +49,10 @@ class HashTest {
 
     @Test
     void oneThreadAndFourGiveTheSameRun() throws IOException, InterruptedException {
-        assertEquals(probe(1), probe(4));
+        // Side by side: most of the time goes into starting them. What they say fits into the pipe.
+        Process one = probe(1);
+        Process four = probe(4);
+        assertEquals(said(one), said(four));
     }
 
     @Test
@@ -70,7 +76,8 @@ class HashTest {
 
     @Test
     void theHashSeesThePlansOfTheDirector() {
-        try (Expedition a = RunRules.scenario("finale"); Expedition b = RunRules.scenario("finale")) {
+        // Any scene has a director; a small one starts in a tenth of the time of a mountain.
+        try (Expedition a = RunRules.scenario("boilers"); Expedition b = RunRules.scenario("boilers")) {
             RunRules.idle(a, 5);
             RunRules.idle(b, 5);
             assertEquals(a.hash(), b.hash());

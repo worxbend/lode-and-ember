@@ -151,6 +151,15 @@ final class Nav {
     private static final byte T_ONE_WAY = 32;
     private static final byte T_HARD = 64;
     private static final byte[] TRAIT = new byte[Mat.MAX];
+    /** Six counters of eight bits in one number, one for each thing that is counted in a node; 64 cells fit. */
+    private static final int C_LIQUID = 0;
+    private static final int C_HAZARD = 8;
+    private static final int C_LAVA = 16;
+    private static final int C_ORE = 24;
+    private static final int C_HARD = 32;
+    private static final int C_BASALT = 40;
+    /** What one cell of a material adds to them. */
+    private static final long[] COUNTS = new long[Mat.MAX];
 
     static {
         for (int m = 0; m < Materials.count(); m++) {
@@ -161,6 +170,9 @@ final class Nav {
             t |= Materials.is(m, Materials.ORE) ? T_ORE : 0;
             t |= hard(m) ? T_HARD : 0;
             TRAIT[m] = (byte) t;
+            COUNTS[m] = ((t & T_LIQUID) != 0 ? 1L << C_LIQUID : 0) | ((t & T_HAZARD) != 0 ? 1L << C_HAZARD : 0)
+                    | (m == Mat.LAVA ? 1L << C_LAVA : 0) | ((t & T_ORE) != 0 ? 1L << C_ORE : 0)
+                    | ((t & T_HARD) != 0 ? 1L << C_HARD : 0) | (m == Mat.BASALT ? 1L << C_BASALT : 0);
         }
     }
 
@@ -281,6 +293,10 @@ final class Nav {
         return Math.clamp(at, 0, Math.max(0, size - nodes * NODE));
     }
 
+    private static int count(long counts, int which) {
+        return (int) (counts >>> which) & 0xFF;
+    }
+
     private void scan(Grid g, int from, int to) {
         int[] cells = world.cells;
         for (int ny = from; ny < to; ny++) {
@@ -293,39 +309,53 @@ final class Nav {
                     g.flags[n] = HARD;
                     continue;
                 }
-                long mask = 0;
-                int liquid = 0;
-                int hazard = 0;
-                int lava = 0;
-                int ore = 0;
-                int hard = 0;
-                int basalt = 0;
-                int seen = 0;
+                int any = 0;
+                int all = -1;
                 for (int r = 0; r < NODE; r++) {
                     int i = world.idx(x, y + r);
                     for (int c = 0; c < NODE; c++) {
-                        int cell = cells[i + c];
-                        int m = cell & Cell.MAT_MASK;
-                        if (m == 0) {
-                            continue;
+                        any |= cells[i + c];
+                        all &= cells[i + c];
+                    }
+                }
+                any &= Cell.MAT_MASK;
+                if (any == 0) {
+                    // Most of a cave.
+                    g.solid[n] = 0;
+                    g.flags[n] = 0;
+                    continue;
+                }
+                long mask = 0;
+                long counts = 0;
+                int seen = 0;
+                if (any == (all & Cell.MAT_MASK) && (TRAIT[any] & T_POWDER) == 0) {
+                    // And most of the rock: one material all through.
+                    seen = TRAIT[any];
+                    mask = (seen & T_SOLID) != 0 ? -1 : 0;
+                    counts = COUNTS[any] * (NODE * NODE);
+                } else {
+                    for (int r = 0; r < NODE; r++) {
+                        int i = world.idx(x, y + r);
+                        for (int c = 0; c < NODE; c++) {
+                            int cell = cells[i + c];
+                            int m = cell & Cell.MAT_MASK;
+                            if (m == 0) {
+                                continue;
+                            }
+                            int t = TRAIT[m];
+                            seen |= t;
+                            counts += COUNTS[m];
+                            if ((t & T_SOLID) != 0 || (t & T_POWDER) != 0 && Cell.aux(cell) < 4) {
+                                mask |= 1L << r * NODE + c;
+                            }
                         }
-                        int t = TRAIT[m];
-                        seen |= t;
-                        if ((t & T_SOLID) != 0 || (t & T_POWDER) != 0 && Cell.aux(cell) < 4) {
-                            mask |= 1L << r * NODE + c;
-                            basalt += m == Mat.BASALT ? 1 : 0;
-                        }
-                        liquid += (t & T_LIQUID) != 0 ? 1 : 0;
-                        hazard += (t & T_HAZARD) != 0 ? 1 : 0;
-                        lava += m == Mat.LAVA ? 1 : 0;
-                        ore += (t & T_ORE) != 0 ? 1 : 0;
-                        hard += (t & T_HARD) != 0 ? 1 : 0;
                     }
                 }
                 g.solid[n] = mask;
-                g.flags[n] = (short) ((liquid >= 32 ? LIQUID : 0) | (hazard >= 6 ? HAZARD : 0) | (lava >= 16 ? LAVA : 0)
-                        | (ore >= 4 ? ORE : 0) | (hard >= 2 ? HARD : 0) | ((seen & T_ONE_WAY) != 0 ? PLATFORM : 0)
-                        | (mask != 0 && basalt >= Long.bitCount(mask) * 3 / 4 ? BASALT : 0));
+                g.flags[n] = (short) ((count(counts, C_LIQUID) >= 32 ? LIQUID : 0) | (count(counts, C_HAZARD) >= 6 ? HAZARD : 0)
+                        | (count(counts, C_LAVA) >= 16 ? LAVA : 0) | (count(counts, C_ORE) >= 4 ? ORE : 0)
+                        | (count(counts, C_HARD) >= 2 ? HARD : 0) | ((seen & T_ONE_WAY) != 0 ? PLATFORM : 0)
+                        | (mask != 0 && count(counts, C_BASALT) >= Long.bitCount(mask) * 3 / 4 ? BASALT : 0));
             }
         }
     }
