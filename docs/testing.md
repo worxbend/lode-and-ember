@@ -133,6 +133,28 @@ haul 4; tier 2 boilers 3, crucible 4, haul 4; tier 3 boilers 4, haul 4; tier 4 h
 Frame work with `live 8`, version 0.1.0 against this one, two runs each on the same four cores: medians 6 to 8 ms and p95 8 to 9.5 ms
 in `tier2`, `swarm` and `siege` for both; no measurable difference.
 
+Ore loads: the bot now loads spare ore against a crowd and changes guns while one reloads or does not reach. No aid; the code before
+(64f71c3) in brackets. All 72 runs were won, before and after:
+
+| Contract, seeds | Won | Damage taken, sum | Minutes, sum | Loaded magazines |
+|---|---|---|---|---|
+| first, tier 1, 201 to 204 and 1201 to 1204 | 8 of 8 (8 of 8), the same runs | 58 (58) | 22 (22) | none: no loads there |
+| haul, tier 2, 201 to 204 | 4 of 4 (4 of 4) | 430 (549) | 19.8 (22.9) | 2 gold |
+| haul, tier 2, 1201 to 1204, fresh | 4 of 4 (4 of 4) | 606 (732) | 24.4 (27.8) | none |
+| haul, tier 3, 201 to 204 | 4 of 4 (4 of 4) | 815 (815) | 29.4 (29.4) | 1 coal |
+| haul, tier 3, 1201 to 1204, fresh | 4 of 4 (4 of 4) | 757 (757) | 25.5 (25.5) | none |
+
+- Seeds 1101 to 1104 served for tuning: tier 2 611 (655) with 3 gold, tier 3 833 (908) with 2 gold. A first version changed guns without
+  looking at the reach and took more damage in tier 2 (1455 against 1204 over eight seeds): it stood there with a Scattergun.
+- The bot loaded 8 magazines in 24 hauls. It says that loads break nothing, not what they are worth: for that there is `GunBench`.
+  What little changed in tier 2 comes mostly from changing guns.
+- `swarm_loads` is the scene for the clock, a Scattergun and 60 enemies: `step 2 --hold C:1`, `step 100`, then `live 8 --real "LMB+ wait:3.4 C"`,
+  and the same without C. Four pairs in turn, other programs keeping the four cores at a load of 13 to 16: median plain 12.3 to 17.4 ms,
+  Burst 9.4 to 15.0; p95 plain 21.9 to 29.8, Burst 21.7 to 26.8. Three more pairs at a load of 6 to 8, in order:
+  median plain 7.6, 19.4, 10.1, Burst 7.7, 8.2, 9.0; p95 plain 11.8, 45.5, 21.9, Burst 12.4, 15.5, 17.0. Burst costs no more than plain, and
+  the quietest pair stays below 16 ms; the rest says how busy the machine was. `live` does not run the script of a scene, and a first contract has no loads.
+- `loads_rivet_gun`, `loads_mortar` and so on put every weapon before a crowd with ore and two packed magazines.
+
 After scouts, mixed waves and faster lulls (tiers 2 and 3), the bot, no aid, the code before in brackets. Few runs, on a crowded machine:
 
 - Tier 3 haul, seeds 641 to 644 (fresh): 4 of 4 (4 of 4); damage taken 70, 146, 275, 286 (47, 159, 284, 280), 131, 121, 166 and 112

@@ -56,6 +56,8 @@ public final class RunAudio {
     /** Notes a cleared vein can climb above the first one. */
     private static final int VEIN_NOTES = 5;
     private static final int BANK_EVERY = 4;
+    /** Ticks between two clicks of an empty gun. */
+    private static final int DRY_EVERY = 24;
 
     private final AudioOut out;
     private final Captions captions = new Captions();
@@ -66,6 +68,7 @@ public final class RunAudio {
     private final Nearby nearby = new Nearby();
     private long tick;
     private long lastDug = -100;
+    private long lastDry = -DRY_EVERY;
     private String drillLoop = "sfx.drill_bite_loop";
     private long lastPickup = -1000;
     private int combo;
@@ -417,6 +420,14 @@ public final class RunAudio {
             hits += k == Kind.SOLID ? 1 : 0;
         }
         return hits >= 3;
+    }
+
+    /** Fire was pressed and the gun reloads. */
+    public void dry() {
+        if (tick - lastDry >= DRY_EVERY) {
+            lastDry = tick;
+            out.play("sfx.dry", 1, 0, 1);
+        }
     }
 
     /** Loops, ambience and music, once per tick. */

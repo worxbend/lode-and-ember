@@ -2,12 +2,15 @@ package io.worxbend.lodeember.client.render;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.worxbend.lodeember.client.app.Settings;
 import io.worxbend.lodeember.core.api.Damage;
 import io.worxbend.lodeember.core.api.GameEvent;
+import io.worxbend.lodeember.core.api.PlayerInput;
 import io.worxbend.lodeember.core.api.RunPhase;
+import io.worxbend.lodeember.core.player.Loads;
 import io.worxbend.lodeember.core.run.Expedition;
 import io.worxbend.lodeember.core.scenario.Arena;
 import io.worxbend.lodeember.core.scenario.Scenario;
@@ -176,6 +179,37 @@ class EffectsTest {
             e.tick(run, 272, 150);
         }
         assertTrue(e.bolts.isEmpty() && e.rings.isEmpty() && e.discs.isEmpty() && e.muzzles.isEmpty());
+    }
+
+    /** The last round has its colour too, and the arc of a turret never has. */
+    @Test
+    void onlyTheArcsOfALoadedCoilHaveTheColourOfItsOre() {
+        run.player().equip(0, "wpn.arc_coil");
+        run.player().pack(0, Loads.JUMP);
+        Effects e = effects();
+        run.tick(new PlayerInput(PlayerInput.LOAD, 0, 0));
+        int shots = 0;
+        for (int i = 0; i < 1200 && shots < run.player().weapons().getFirst().magazine(); i++) {
+            float x = run.player().body().centerX();
+            float y = run.player().body().centerY();
+            boolean loaded = run.player().weapons().getFirst().load() != null;
+            run.tick(new PlayerInput(loaded ? PlayerInput.FIRE : 0, x + 80, y - 20));
+            List<GameEvent.Beam> arcs = new ArrayList<>();
+            run.drain(ev -> {
+                if (ev instanceof GameEvent.Beam b) {
+                    arcs.add(b);
+                }
+            });
+            for (GameEvent.Beam b : arcs) {
+                e.event(b);
+                assertEquals(Loads.JUMP, e.bolts.getLast().load(), "round " + shots);
+                e.event(new GameEvent.Beam("vfx.arc", x + 200, y, x + 220, y));
+                assertNull(e.bolts.getLast().load());
+                shots++;
+            }
+            e.tick(run, 272, 150);
+        }
+        assertEquals(run.player().weapons().getFirst().magazine(), shots);
     }
 
     @Test

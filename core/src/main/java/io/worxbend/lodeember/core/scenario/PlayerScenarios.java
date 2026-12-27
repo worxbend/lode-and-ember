@@ -1,6 +1,7 @@
 package io.worxbend.lodeember.core.scenario;
 
 import io.worxbend.lodeember.core.api.Command;
+import io.worxbend.lodeember.core.api.Director;
 import io.worxbend.lodeember.core.api.GameEvent;
 import io.worxbend.lodeember.core.api.PlayerInput;
 import io.worxbend.lodeember.core.api.Run;
@@ -11,9 +12,14 @@ import io.worxbend.lodeember.core.api.RunView;
 import io.worxbend.lodeember.core.cell.Mat;
 import io.worxbend.lodeember.core.meta.Profile;
 import io.worxbend.lodeember.core.phys.Body;
+import io.worxbend.lodeember.core.player.Loads;
+import io.worxbend.lodeember.core.player.WeaponDef;
+import io.worxbend.lodeember.core.player.Weapons;
 import io.worxbend.lodeember.core.run.StatSheet;
 import io.worxbend.lodeember.core.util.Registry;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 
 /** Movement, weapons, tools and structures. */
@@ -23,6 +29,7 @@ final class PlayerScenarios {
     private static final int HOME = 150;
     private static final Map<String, Integer> BUILT = Map.of("bld.hearth", 5, "bld.vault", 5, "bld.drafting", 5,
             "bld.ramparts", 4);
+    private static final Map<String, Integer> ARMED = Map.of("bld.hearth", 5, "bld.vault", 5, "bld.forge", 5);
 
     private PlayerScenarios() {}
 
@@ -41,6 +48,7 @@ final class PlayerScenarios {
         }));
         weapons(all);
         overclocks(all);
+        loads(all);
         tools(all);
         structures(all);
     }
@@ -95,6 +103,36 @@ final class PlayerScenarios {
             armed(run, "wpn.flamer", "up.oc_flamer");
             crowd(run, "enm.skitterling", 190, 9, 11);
         }, (t, run) -> at(run, t < 90 ? PlayerInput.FIRE : 0, 70, 4 - t % 30 / 4f)));
+    }
+
+    /** Every weapon with ore in the bag, packed magazines and a crowd, for whoever plays; and the busiest shots there are, for the clock. */
+    private static void loads(Registry<Scenario> all) {
+        for (WeaponDef gun : Weapons.ALL.all()) {
+            String other = gun.id().equals("wpn.rivet_gun") ? "wpn.scattergun" : "wpn.rivet_gun";
+            all.add(scene("loads_" + gun.id().substring(4), gun.name() + " with ore to load, two packed magazines and a crowd", run -> {
+                run.player().equip(0, gun.id());
+                run.player().equip(1, other);
+                List.of("res.coal", "res.gold", "res.blastspar", "res.rimeglass").forEach(ore -> run.loot().stow(ore, 24));
+                run.player().pack(0, Loads.FIRE);
+                run.player().pack(1, Loads.BURST);
+                crowd(run, "enm.skitterling", 250, 9, 8);
+                crowd(run, "enm.lodeback", 330, 30, 1);
+            }, (_, run) -> at(run, 0, 60, 0)).withSpec(new RunSpec(1, "msn.haul", 4, "res.gold", 90, 1, false))
+                    .withProfile(Profile.fresh(1).withBuildings(ARMED).withHints(Set.of("hint.move", "hint.shoot", "hint.drill", "hint.ore"))));
+        }
+        all.add(Scenario.named("swarm_loads", "A crowd in a full world, a Scattergun and blastspar to load; for the clock")
+                .withProfile(Profile.fresh(1).withBuildings(ARMED)).withSpec(new RunSpec(1, "msn.haul", 1, "res.ember", 50, 1, false))
+                .withSetup(run -> {
+                    run.events().on(GameEvent.LevelUp.class, _ -> ((Run) run).command(new Command.PickCard(0)));
+                    EnemyScenarios.hollow(run.world(), 1140, 840, 300, 60);
+                    run.player().teleport(1290, 900);
+                    run.player().equip(0, "wpn.scattergun");
+                    run.loot().stow("res.blastspar", 96);
+                    for (int i = 0; i < 60; i++) {
+                        run.swarm().spawn(i % 10 == 9 ? "enm.lodeback" : "enm.skitterling", 1145 + i % 30 * 10, 900);
+                    }
+                    run.director().mode(Director.Mode.CYCLE);
+                }).withScript(EnemyScenarios::shootNearest));
     }
 
     private static void armed(RunContext run, String weapon, String card) {

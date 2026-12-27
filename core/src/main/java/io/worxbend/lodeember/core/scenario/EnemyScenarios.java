@@ -208,7 +208,7 @@ final class EnemyScenarios {
         run.player().teleport(x, y);
     }
 
-    private static void hollow(CellWorld world, int x, int y, int w, int h) {
+    static void hollow(CellWorld world, int x, int y, int w, int h) {
         fill(world, x, y, w, h, Mat.AIR);
     }
 
@@ -225,7 +225,7 @@ final class EnemyScenarios {
         return new PlayerInput(0, b.centerX() + 60, b.centerY());
     }
 
-    private static PlayerInput shootNearest(long tick, RunView run) {
+    static PlayerInput shootNearest(long tick, RunView run) {
         Body b = run.player().body();
         Body best = null;
         float nearest = 250;

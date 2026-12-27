@@ -41,6 +41,11 @@ final class Firing {
     /** So many of the nearest take the whole stream, the others this share of it. */
     private static final int FLAME_FULL = 3;
     private static final float FLAME_REST = 0.4f;
+    /** A stream that is fed with the ore it is made of carries so much further. */
+    private static final float FED_REACH = 40;
+    /** Gold in the coil: more jumps, and each keeps more. */
+    private static final int GOLD_JUMPS = 2;
+    private static final float GOLD_FADE = 0.75f;
     private static final int CHAIN_JUMPS = 3;
     private static final float CHAIN_RADIUS = 70;
     private static final float CHAIN_FADE = 0.7f;
@@ -62,6 +67,7 @@ final class Firing {
     private final Terrain.Hit hit = new Terrain.Hit();
     /** Weapons with a part from the Forge. */
     final Fitted fitted = new Fitted();
+    private final Shellfire shellfire;
     private float damage;
     private Round round = Round.PLAIN;
 
@@ -70,6 +76,17 @@ final class Firing {
         this.body = body;
         this.lightning = lightning;
         rng = ctx.rng("weapons");
+        shellfire = new Shellfire(ctx, lightning);
+    }
+
+    /** Every tick after the shots of the weapon in hand. */
+    void tick() {
+        shellfire.tick();
+    }
+
+    /** What the views do not show and decides the future. */
+    int hiddenState() {
+        return shellfire.hiddenState() * 31 + fitted.hiddenState();
     }
 
     /**
@@ -195,9 +212,10 @@ final class Firing {
             float cos = (float) StrictMath.cos(turn);
             float sin = (float) StrictMath.sin(turn);
             int status = rollStatus();
-            ctx.projectiles().fire(new Projectiles.Spec("shot.shell", SHELL_WEIGHT, 2, 240, damage * (cluster ? CLUSTER_DAMAGE : 1),
-                    Damage.Kind.BLAST, status, seconds(status), false, 0, radius, gun.digEnergy(), Mat.AIR, 0), Team.FRIENDLY,
-                    TargetGroup.PLAYER, aim.atX(start), aim.atY(start), v[0] * cos - v[1] * sin, v[0] * sin + v[1] * cos);
+            ctx.projectiles().fire(Charge.shell(new Projectiles.Spec("shot.shell", SHELL_WEIGHT, 2, 240,
+                    damage * (cluster ? CLUSTER_DAMAGE : 1), Damage.Kind.BLAST, status, seconds(status), false, 0, radius, gun.digEnergy(),
+                    Mat.AIR, 0), round.load(), shells), Team.FRIENDLY, TargetGroup.PLAYER, aim.atX(start), aim.atY(start),
+                    v[0] * cos - v[1] * sin, v[0] * sin + v[1] * cos);
         }
         kick(aim, MORTAR_KICK);
         ctx.events().cue("sfx.mortar_shot", aim.x(), aim.y());
@@ -220,7 +238,10 @@ final class Firing {
     // Streams
 
     private void flame(WeaponDef gun, Aim aim) {
-        float reach = reachOf(aim, gun.reach());
+        float far = gun.reach() + (round.loaded(Loads.FIRE) ? FED_REACH : 0);
+        float reach = reachOf(aim, far);
+        // The oil has to land where the flame ends.
+        float jet = (float) Math.sqrt(far / gun.reach());
         int hit = 0;
         for (EnemyView e : Foes.cone(ctx, aim.x(), aim.y(), aim.dx(), aim.dy(), reach, 3, 0.18f)) {
             // The first in the stream shield those behind them. Everybody catches fire.
@@ -230,7 +251,7 @@ final class Firing {
         if (reach > MUZZLE + 2) {
             for (int i = 0; i < 4; i++) {
                 float angle = rng.range(-0.14f, 0.14f);
-                float speed = rng.range(210, 300);
+                float speed = rng.range(210, 300) * jet;
                 ctx.debris().spray(Mat.OIL | Cell.BURNING, aim.atX(MUZZLE), aim.atY(MUZZLE), aim.turnedX(angle) * speed,
                         aim.turnedY(angle) * speed - 30);
             }
@@ -245,8 +266,9 @@ final class Firing {
     /** Stops at the first liquid, so that its surface freezes into a bridge. */
     private void freeze(WeaponDef gun, Aim aim) {
         CellWorld world = ctx.world();
+        float far = gun.reach() + (round.loaded(Loads.FROST) ? FED_REACH : 0);
         float reach = MUZZLE + 3;
-        while (reach < gun.reach()) {
+        while (reach < far) {
             int m = world.mat((int) Math.floor(aim.atX(reach)), (int) Math.floor(aim.atY(reach)));
             Kind k = Materials.KIND[m];
             if (k == Kind.LIQUID && m != Mat.CRYO || Materials.blocks(m) && !Materials.is(m, Materials.ONE_WAY)) {
@@ -254,7 +276,7 @@ final class Firing {
             }
             reach++;
         }
-        reach = Math.min(reach, gun.reach());
+        reach = Math.min(reach, far);
         for (EnemyView e : Foes.cone(ctx, aim.x(), aim.y(), aim.dx(), aim.dy(), reach + 4, 4, 0.04f)) {
             // No roll for fire here: it would undo the chill.
             ctx.targets().damage(e.id(), new Damage(damage, Damage.Kind.COLD, TargetGroup.PLAYER, 0, 0, Status.CHILLED, 0));
@@ -287,6 +309,7 @@ final class Firing {
     private void arc(WeaponDef gun, Aim aim) {
         ctx.events().cue("sfx.arc_zap", aim.x(), aim.y());
         float amount = damage * (((ctx.player().status() & Status.WET) != 0) ? 1.5f : 1);
+        int touch = Charge.touch(round.load());
         Set<Integer> struck = Lightning.nobody();
         List<EnemyView> ahead = Foes.cone(ctx, aim.x(), aim.y(), aim.dx(), aim.dy(), gun.reach(), 6, 0.35f);
         if (!ahead.isEmpty()) {
@@ -295,14 +318,17 @@ final class Firing {
             float y = first.body().centerY();
             struck.add(first.id());
             lightning.bolt(aim.atX(MUZZLE), aim.atY(MUZZLE), x, y);
-            int status = rollStatus();
-            ctx.targets().damage(first.id(), new Damage(amount, Damage.Kind.ARC, TargetGroup.PLAYER, 0, 0, status, seconds(status)));
+            int rolled = rollStatus();
+            int status = touch != 0 ? touch : rolled;
+            ctx.targets().damage(first.id(), new Damage(amount, Damage.Kind.ARC, TargetGroup.PLAYER, 0, 0, status,
+                    touch != 0 ? 0 : seconds(status)));
             boolean conductive = has("up.oc_arc");
-            lightning.chain(x, y, conductive ? CONDUCTIVE_JUMPS : CHAIN_JUMPS, CHAIN_RADIUS, amount, CHAIN_FADE, conductive,
-                    TargetGroup.PLAYER, struck);
+            boolean gold = round.loaded(Loads.JUMP);
+            lightning.chain(x, y, (conductive ? CONDUCTIVE_JUMPS : CHAIN_JUMPS) + (gold ? GOLD_JUMPS : 0), CHAIN_RADIUS, amount,
+                    gold ? GOLD_FADE : CHAIN_FADE, conductive, touch, TargetGroup.PLAYER, struck);
             int foot = (int) Math.floor(first.body().footY());
-            if (lightning.electrify((int) Math.floor(x), foot, amount, TargetGroup.PLAYER, struck) == 0) {
-                lightning.electrify((int) Math.floor(x), (int) Math.floor(y), amount, TargetGroup.PLAYER, struck);
+            if (lightning.electrify((int) Math.floor(x), foot, amount, touch, TargetGroup.PLAYER, struck) == 0) {
+                lightning.electrify((int) Math.floor(x), (int) Math.floor(y), amount, touch, TargetGroup.PLAYER, struck);
             }
             return;
         }
@@ -320,7 +346,7 @@ final class Firing {
         }
         reach = Math.min(reach, gun.reach());
         lightning.bolt(aim.atX(MUZZLE), aim.atY(MUZZLE), aim.atX(reach), aim.atY(reach));
-        lightning.electrify(x, y, amount, TargetGroup.PLAYER, struck);
+        lightning.electrify(x, y, amount, touch, TargetGroup.PLAYER, struck);
         scorch(aim, x, y, mat);
     }
 

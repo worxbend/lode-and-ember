@@ -11,6 +11,8 @@ import java.util.function.Consumer;
 public final class Navigator {
     private final List<Screen> stack = new ArrayList<>();
     private boolean changed;
+    /** The game that was left for a menu. */
+    private Screen left;
     private Consumer<GameEvent> listener = _ -> {};
 
     /** Passes on every event of a run, for tools. Screens that drain a run call {@link #report}. */
@@ -49,10 +51,20 @@ public final class Navigator {
     }
 
     public void tick(InputState in) {
-        top().tick(in);
+        Screen was = top();
+        was.tick(in);
         if (changed) {
+            if (was.run() != null) {
+                left = was;
+                in.remember();
+            }
             // The key that opened or closed a screen belongs to the old one.
             in.spend();
+            if (!stack.contains(left)) {
+                left = null;
+            } else if (top() == left) {
+                in.takeUp();
+            }
             changed = false;
         }
     }

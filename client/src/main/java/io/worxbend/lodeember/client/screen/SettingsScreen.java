@@ -101,6 +101,7 @@ final class SettingsScreen extends UiScreen {
         toggle("Damage numbers", s.damageNumbers, v -> s.damageNumbers = v);
         choice("Reticle size", SIZES, s.reticleSize, v -> s.reticleSize = v);
         choice("Reticle colour", RETICLE_NAMES, s.reticleColor, v -> s.reticleColor = v);
+        toggle("Gun state at the reticle", s.gunState, v -> s.gunState = v);
     }
 
     private void sound() {
@@ -130,6 +131,7 @@ final class SettingsScreen extends UiScreen {
         toggle("Hints", s.hints, v -> s.hints = v);
         choice("Reticle size", SIZES, s.reticleSize, v -> s.reticleSize = v);
         choice("Reticle colour", RETICLE_NAMES, s.reticleColor, v -> s.reticleColor = v);
+        toggle("Gun state at the reticle", s.gunState, v -> s.gunState = v);
     }
 
     private void assists() {

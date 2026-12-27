@@ -4,6 +4,7 @@ import io.worxbend.lodeember.core.api.Channel;
 import io.worxbend.lodeember.core.api.EnemyView;
 import io.worxbend.lodeember.core.api.GameEvent;
 import io.worxbend.lodeember.core.api.GateView;
+import io.worxbend.lodeember.core.api.PlayerView;
 import io.worxbend.lodeember.core.api.Prop;
 import io.worxbend.lodeember.core.api.RunPhase;
 import io.worxbend.lodeember.core.api.RunView;
@@ -13,10 +14,15 @@ import io.worxbend.lodeember.core.build.StructureTypes;
 import io.worxbend.lodeember.core.cell.CellEvents;
 import io.worxbend.lodeember.core.cell.Mat;
 import io.worxbend.lodeember.core.meta.Conditions;
+import io.worxbend.lodeember.core.meta.Resources;
 import io.worxbend.lodeember.core.phys.Body;
+import io.worxbend.lodeember.core.player.LoadDef;
+import io.worxbend.lodeember.core.player.Loads;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -47,6 +53,8 @@ final class Hints {
     private static final int STUCK = 40 * 60;
     private static final int ORE_REACH = 80;
     private static final int SITE = 170;
+    /** An enemy so near leaves no time for a reload. */
+    private static final int CLOSE = 100;
 
     /** What a boiler waits for. */
     enum Want { COAL, WATER, FIRE, COMPANY, NOTHING }
@@ -123,6 +131,7 @@ final class Hints {
     /** Ticks in one place without a reason to stay there. */
     private int still;
     private boolean danger;
+    private final Hands hands = new Hands();
     /** The one shown in this tick, or null. */
     private Hint now;
 
@@ -139,6 +148,9 @@ final class Hints {
         add("hint.siege", "Start the Ascender with {INTERACT} and hold the base", () -> run.phase() == RunPhase.SURGE && home(),
                 () -> run.phase() == RunPhase.SIEGE || run.phase() == RunPhase.EXTRACTED);
         add("hint.shoot", "{FIRE} to fire", () -> enemyNear(), () -> killed);
+        add("hint.swap", "Empty? {NEXT_WEAPON} takes the other gun", () -> hands.empty && enemyWithin(CLOSE), () -> hands.swaps >= 2);
+        add("hint.pocket", "{LOAD} loads a packed magazine at once", () -> hands.packed && enemyNear(), () -> hands.usedPacked);
+        hints.add(new Hint("hint.load", () -> "{LOAD} loads " + hands.words(), () -> hands.ore != null && enemyNear(), () -> hands.loaded));
         add("hint.boiler_coal", "A boiler wants coal first. {INTERACT} puts it in", () -> wants(boiler) == Want.COAL, () -> coaled);
         add("hint.siphon", "Hold {UTILITY} at water to fill the siphon, elsewhere to pour",
                 () -> "tool.siphon".equals(run.player().utility()) && !home() && (held > 0 || liquidNear), () -> poured);
@@ -185,6 +197,7 @@ final class Hints {
         switch (event) {
             case GameEvent.Dug d -> dug += d.cells();
             case GameEvent.EnemyKilled _ -> killed = true;
+            case GameEvent.Cue c when c.id().startsWith("sfx.load_") -> hands.load();
             case GameEvent.GateFound _ -> gateFound = true;
             case GameEvent.GatePowered _ -> gatePowered = true;
             case GameEvent.Banked _ -> banked = true;
@@ -240,6 +253,7 @@ final class Hints {
         lookForOre(b);
         lookAtSites(b);
         lookAtTool();
+        hands.look();
         for (Hint h : hints) {
             if (h.finished) {
                 continue;
@@ -401,6 +415,70 @@ final class Hints {
             }
         }
         return false;
+    }
+
+    private boolean enemyWithin(float reach) {
+        Body b = run.player().body();
+        return run.enemies().stream().anyMatch(e -> Math.hypot(e.body().centerX() - b.centerX(), e.body().centerY() - b.centerY()) < reach);
+    }
+
+    /** What the player does with magazines. */
+    private final class Hands {
+        /** The gun in hand was shot empty and reloads while the other one is ready. */
+        boolean empty;
+        int swaps;
+        boolean packed;
+        boolean usedPacked;
+        boolean loaded;
+        /** An ore that is carried and that the gun in hand takes, or null. The one of the contract is not suggested. */
+        LoadDef ore;
+        /** The gun in hand is a stream, for which its ore means reach. */
+        private boolean stream;
+        private int slot;
+        private int pockets;
+
+        /** Once per {@link #LOOK_EVERY}. */
+        void look() {
+            PlayerView p = run.player();
+            List<PlayerView.WeaponView> all = p.weapons();
+            PlayerView.WeaponView gun = p.weaponSlot() < all.size() ? all.get(p.weaponSlot()) : null;
+            PlayerView.WeaponView other = 1 - p.weaponSlot() < all.size() ? all.get(1 - p.weaponSlot()) : null;
+            if (p.weaponSlot() != slot) {
+                swaps += other != null && other.reload01() > 0 && enemyWithin(CLOSE) ? 1 : 0;
+                slot = p.weaponSlot();
+            }
+            empty = gun != null && gun.reload01() > 0 && gun.ammo() == 0 && !gun.choosing() && other != null && other.reload01() == 0;
+            stream = gun != null && (gun.id().equals("wpn.flamer") || gun.id().equals("wpn.cryo_lance"));
+            boolean plain = p.loads() && gun != null && gun.load() == null;
+            pockets = filled();
+            packed = plain && p.pockets().stream().anyMatch(l -> l != null && Loads.ALL.get(l).fits(gun.id()));
+            ore = !plain ? null : Loads.ALL.all().stream().filter(d -> d.fits(gun.id()) && carried(d.resource()) >= d.units()
+                    && !d.resource().equals(run.spec().resourceId())).findFirst().orElse(null);
+        }
+
+        private int filled() {
+            return (int) run.player().pockets().stream().filter(Objects::nonNull).count();
+        }
+
+        void load() {
+            loaded = true;
+            usedPacked |= filled() < pockets;
+        }
+
+        String words() {
+            LoadDef d = ore == null ? told : ore;
+            told = d;
+            String does = stream ? "reaches further" : switch (d.id()) {
+                case Loads.JUMP -> "leaps";
+                case Loads.BURST -> "bursts";
+                case Loads.FROST -> "freezes";
+                default -> "burns";
+            };
+            return Resources.ALL.get(d.resource()).name().toLowerCase(Locale.ROOT) + ": the next magazine " + does;
+        }
+
+        /** The ore named last, for the seconds a tip stays after its reason has gone. */
+        private LoadDef told = Loads.ALL.get(Loads.FIRE);
     }
 
     private boolean canBuild() {
