@@ -73,6 +73,8 @@ aid, seeds 231 to 234, never used before. Compare with this one.
 - More seeds of the same code: tier 3 boilers and haul, 235 to 238, 3 of 4 each; tier 2 crucible, 235 to 238, 4 of 4; tier 4 haul 235 to 237
   3 of 3, queen 235 to 237 2 of 3 (one after 22 minutes). All in all tier 2 15 of 16 and tier 3 14 of 16.
 - Choke the Vents: tier 2 seeds 235 and 236 2 of 2, tier 3 seeds 235 to 240 4 of 6, tier 4 seeds 235 and 236 2 of 2; 3.1 to 8.2 minutes.
+- By hand in `vents`, seed 5: a tunnel into the side of the sump, two seconds of drilling at the grate and out again put a vent out in 25 s for 22 of
+  100 health. By hand in `works4`, seed 3: over the lava to the chest unhurt, then the floor of the pool drilled through, and the glimmer came.
 - Conditions, seeds 235 and 236: lights out (tier 2 haul), heavy ore, brittle rock and restless (tier 3 haul) 2 of 2 each.
 - Frame work with `live 6`, version 0.1.0 against this one in turn on the same four cores, two runs each: `tier2` median 6.2 and 6.4 ms against
   6.8 and 6.5, p95 10.3 and 10.0 against 9.7 and 10.3; `swarm` 6.8 and 7.7 against 6.6 and 6.4, p95 10.0 and 11.2 against 10.4 and 10.5. Single
