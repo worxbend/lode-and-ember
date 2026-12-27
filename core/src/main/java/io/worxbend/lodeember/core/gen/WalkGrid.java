@@ -94,7 +94,7 @@ final class WalkGrid {
     /** Where one stands on entering a room. */
     int entry(Room r) {
         // Beside the vessel, on the plinth, or in the middle.
-        return openNode(r.kind() == Room.Kind.CRUCIBLE ? r.x() + 44 : r.x(), r.y() - 9);
+        return openNode(r.kind() == Room.Kind.CRUCIBLE ? r.x() + 44 : r.kind() == Room.Kind.VENT ? r.x() + Plan.VENT_LEDGE : r.x(), r.y() - 9);
     }
 
     private boolean fits(int x, int y) {

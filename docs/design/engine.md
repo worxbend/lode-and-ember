@@ -225,7 +225,7 @@ Pure function of `RunSpec`, off the tick thread, with progress. One `Rng` stream
 | 2 | Host rock | biome bands with a noisy 40 px boundary |
 | 3 | Caves | thresholded 4-octave noise plus elongated tunnels, tuned per biome to the open share in the design |
 | 4 | Carve route | the main route as a wandering 26 px tube from the shaft mouth (x = 1290, beside the base) to the bottom of T4; `Plan.fork` makes it swing out once per layer, and a `Branch` (two tubes and a hall) goes straight on |
-| 5 | Rooms | gate rooms (64 x 64), crucible hall, boilers, arena, caches, water pockets; each joined to the route by a 20 px tunnel |
+| 5 | Rooms | gate rooms (64 x 64), crucible hall, boilers, vents, arena, caches, water pockets; each joined to the route by a 20 px tunnel |
 | 6 | Veins | mission ore first, then the rest; each vein is grown to its exact cell count, only through host rock |
 | 7 | Liquids and gas | filled per closed basin up to a level line, so they start at rest |
 | 8 | Surface | terrain, trees, the base on its bedrock foundation |
@@ -245,7 +245,7 @@ Validation runs on the finished grid. A "walkable" test uses an 8 px grid: a nod
 | Guarantee | Check | If it fails |
 |---|---|---|
 | Base reaches the bottom of T4 | flood fill from the shaft mouth | carve a tube along the planned route again |
-| Every gate, crucible, boiler and the arena is reachable **without digging** | same fill touches each room | carve its connecting tunnel again |
+| Every gate, crucible, boiler, vent and the arena is reachable **without digging** | same fill touches each room | carve its connecting tunnel again |
 | Route not blocked by liquid deeper than 60 px in T1 to T3; dry line in T4 | walk the route | drain or bridge that stretch |
 | Mission ore present: 3x quota (2.5x for gold in The Pour) | count cells per material and tier | add veins of 400 near the route |
 | Iron and coal within 250 px of the shaft; first-run gate within 300 px | distance check | place them |
@@ -438,7 +438,7 @@ JUnit 6, two at a time, under a minute in total. Small worlds: `CellWorld` takes
 | Bodies | slopes, 4 px steps, platforms, ceilings, never ends inside solids over random terrain |
 | Dig, blast | energy accounting; walls cast shadows; chain cap |
 | Generation | 4 seeds at full size in the fast suite, 100 in `slowTest`, every guarantee in 11; same seed, same hash |
-| Run | a scripted player finishes a haul contract headless; replaying its inputs gives the same `hash()`, which also covers what no view shows: the purse and plans of the director, the acts of the siege, boilers and crucible |
+| Run | a scripted player finishes a haul contract headless; replaying its inputs gives the same `hash()`, which also covers what no view shows: the purse and plans of the director, the acts of the siege, boilers, crucible and vents |
 | Saves | cut the write at every step and reload; damaged main, damaged both, newer version |
 | Desktop | one capture per scenario, no GL errors, not a blank picture |
 

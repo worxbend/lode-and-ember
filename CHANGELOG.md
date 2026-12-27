@@ -5,6 +5,9 @@ next version, and the release page on GitHub shows it.
 
 ## Unreleased
 
+- A new contract from tier 2 on, Choke the Vents: three bowls of lava to put out. Break the water above them, spray, freeze, or cut
+  the grate and let the lava run into the sump below. Basalt sinks in the melt, and a vent that is out stays out.
+- The water of the three boilers no longer always lies in the same place: beside, above behind a shaft of sand, and below the floor.
 - The siege makes you move: two counterweights hang beside the Ascender, and in each act one sticks and halves its speed. Stand by
   it for three seconds and it falls, on whoever is below. The first expedition has one, and the guide explains it.
 - No two sieges alike: two of three acts are drawn for each contract from five kinds. New are nests on the roofs, sappers that run

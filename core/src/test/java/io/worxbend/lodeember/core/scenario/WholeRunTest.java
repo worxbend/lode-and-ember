@@ -30,7 +30,7 @@ class WholeRunTest {
     @ParameterizedTest
     @Tag("slow")
     @CsvSource({"msn.haul, 1, 0", "msn.boilers, 1, 0", "msn.haul, 2, 25", "msn.crucible, 2, 25", "msn.haul, 3, 25", "msn.boilers, 3, 60",
-        "msn.haul, 4, 25", "msn.crucible, 4, 60", "msn.queen, 4, 45"})
+        "msn.haul, 4, 25", "msn.crucible, 4, 60", "msn.vents, 2, 25", "msn.vents, 3, 25", "msn.vents, 4, 60", "msn.queen, 4, 45"})
     void everyContractCanBeFinished(String contract, int tier, float aid) {
         StringBuilder tries = new StringBuilder();
         for (long seed = 1; seed <= 8; seed++) {

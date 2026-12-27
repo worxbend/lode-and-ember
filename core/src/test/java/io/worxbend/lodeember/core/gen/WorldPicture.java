@@ -103,6 +103,7 @@ final class WorldPicture {
         return switch (contract) {
             case "msn.crucible" -> new RunSpec(seed, contract, tier, "res.gold", gold[tier - 1], 1, false);
             case "msn.boilers" -> new RunSpec(seed, contract, tier, "res.coal", 3, 1, false);
+            case "msn.vents" -> new RunSpec(seed, contract, tier, "mat.lava", 3, 1, false);
             case "msn.queen" -> new RunSpec(seed, contract, 4, "res.heartstone", 1, 1, false);
             default -> new RunSpec(seed, contract, tier, ore[tier - 1], quota[tier - 1], 1, false);
         };

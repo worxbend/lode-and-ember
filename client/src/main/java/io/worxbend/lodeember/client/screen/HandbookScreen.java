@@ -88,6 +88,8 @@ final class HandbookScreen extends UiScreen {
                         + "until it holds. If it stalls, drill it."),
                 new Entry(Glyph.TARGET, "msn.crucible", "The Pour", "Fill the crucible with molten gold: melt a vein, take it up with the siphon, pour it in, for "
                         + "up to half more pay. Solid gold can be thrown in too, but fills half as much and adds nothing."),
+                new Entry(Glyph.TARGET, "msn.vents", "Choke the Vents", "Three bowls of lava. Break the water pocket above, spray with the siphon, freeze it, or cut "
+                        + "the grate from the empty sump below. With only a fifth left for five seconds a vent is out for good."),
                 new Entry(Glyph.TARGET, "msn.queen", "Quench the Mother", "The last one, at the bottom. Water cracks her armour for some seconds: shoot then."),
                 new Entry(Glyph.SEAL, "Seals and tiers", "Contracts pay Seals. Seals raise the Hearth, and the Hearth opens deeper contracts, which pay more."),
                 new Entry(Glyph.BURNING, "Conditions", "Some contracts have one: more gas, more water, richer veins, a broken network. The card says what "

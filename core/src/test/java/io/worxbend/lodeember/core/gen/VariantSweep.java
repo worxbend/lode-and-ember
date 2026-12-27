@@ -12,7 +12,7 @@ import java.util.List;
  * not part of the checks. Arguments: first seed, worlds of each kind, and the tiers to try if not all of them.
  */
 final class VariantSweep {
-    private static final String[] CONTRACTS = {"msn.haul", "msn.boilers", "msn.crucible"};
+    private static final String[] CONTRACTS = {"msn.haul", "msn.boilers", "msn.crucible", "msn.vents"};
 
     private VariantSweep() {}
 

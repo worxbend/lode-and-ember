@@ -6,7 +6,7 @@ import io.worxbend.lodeember.core.cell.Kind;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Makes many worlds and prints what each needed. For tuning, not part of the checks. Arguments: first seed, count. */
+/** Makes many worlds and prints what each needed. For tuning, not part of the checks. Arguments: first seed, count, and a contract with its tier for that one alone. */
 final class SeedSweep {
     private static final String[][] CONTRACTS = {{"msn.haul", "1"}, {"msn.haul", "2"}, {"msn.haul", "3"}, {"msn.haul", "4"},
         {"msn.crucible", "2"}, {"msn.crucible", "3"}, {"msn.crucible", "4"}, {"msn.boilers", "1"}, {"msn.boilers", "2"},
@@ -28,7 +28,7 @@ final class SeedSweep {
         int failed = 0;
         int from = Integer.parseInt(args[0]);
         for (int seed = from; seed < from + Integer.parseInt(args[1]); seed++) {
-            RunSpec spec = spec(seed);
+            RunSpec spec = args.length > 3 ? WorldPicture.spec(seed, args[2], Integer.parseInt(args[3])) : spec(seed);
             List<String> repairs = new ArrayList<>();
             long start = System.nanoTime();
             String problems;
@@ -37,6 +37,13 @@ final class SeedSweep {
                 LayeredWorldGen.Attempt a = new LayeredWorldGen.Attempt(spec, seed, repairs, _ -> {});
                 List<String> found = new ArrayList<>(a.problems);
                 found.addAll(ForkChecks.problems(spec, a.world, a.plan, a.places));
+                if (found.isEmpty()) {
+                    try {
+                        WorldChecks.all(spec, a.world, a.places);
+                    } catch (AssertionError e) {
+                        found.add("" + e.getMessage());
+                    }
+                }
                 problems = found.toString();
                 CellWorld w = a.world;
                 for (int t = 1; t <= 4; t++) {

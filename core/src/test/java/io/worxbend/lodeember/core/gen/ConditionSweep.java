@@ -10,7 +10,7 @@ import io.worxbend.lodeember.core.meta.Conditions;
  * not part of the checks. Arguments: first seed, count, and the conditions to try if not all of them.
  */
 final class ConditionSweep {
-    private static final String[] CONTRACTS = {"msn.haul", "msn.boilers", "msn.crucible"};
+    private static final String[] CONTRACTS = {"msn.haul", "msn.boilers", "msn.crucible", "msn.vents"};
 
     private ConditionSweep() {}
 

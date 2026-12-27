@@ -88,9 +88,9 @@ class IdsTest {
 
     @Test
     void everyPropHasAPicture() throws IOException {
-        // Gate and crucible are drawn from the network and from cells, the Ascender's tower as prop.ascender.
+        // Gate, crucible and vent are drawn from the network and from cells, the Ascender's tower as prop.ascender.
         all(find(CORE, "\"((?:prop|poi|bld)\\.[a-z_]+)\""),
-                id -> KnownSprites.has(id) || Set.of("prop.gate", "prop.crucible", "bld.ascender").contains(id));
+                id -> KnownSprites.has(id) || Set.of("prop.gate", "prop.crucible", "prop.vent", "bld.ascender").contains(id));
     }
 
     @Test

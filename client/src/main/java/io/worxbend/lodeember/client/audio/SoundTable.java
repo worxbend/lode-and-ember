@@ -199,6 +199,13 @@ final class SoundTable {
         once("coat_gas", FIGHT, 2, 0.32, s -> s.noise(0.45, hit(0.02, 0.38)).band(1300, 2));
         once("steam_burst", FIGHT, 3, 0.45, s -> s.noise(0.5, hit(0.004, 0.42)).filter(Pass.HIGH, sweep(1400, 3600, 0.4), 0.8)
                 .add(s.sine(0.16, 95, hit(0.001, 0.13)), 0.8));
+        // Vents: a slow breath from below, the same drawn in before something comes, and the last hiss.
+        once("vent_breath", REST, 2, 0.4, s -> s.noise(2.4, swell(0.9, 0.2, 1.2)).filter(Pass.LOW, sweep(160, 420, 1.4), 0.9)
+                .add(s.sine(2.2, 46, swell(0.8, 0.3, 1)), 0.7));
+        once("vent_swell", URGENT, 1, 0.55, s -> s.noise(1.5, swell(1.2, 0.15, 0.12)).filter(Pass.BAND, sweep(180, 1500, 1.4), 1.6)
+                .add(s.sine(1.5, 58, swell(1.2, 0.15, 0.12)), 0.6));
+        once("vent_choked", URGENT, 1, 0.6, s -> s.noise(1.9, hit(0.01, 1.8)).filter(Pass.HIGH, sweep(900, 3800, 1.5), 0.8)
+                .add(collapse(s), 0.8, 0.05));
         once("quarry", FIGHT, 2, 0.5, s -> collapse(s).speed(1.7).add(chip(s).speed(0.5), 0.8));
         once("borer_rumble", URGENT, 1, 0.65, s -> s.noise(0.85, swell(0.1, 0.55, 0.2)).low(140).gain(1.5)
                 .shape(gate(flat(17))).drive(2));

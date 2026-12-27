@@ -170,7 +170,7 @@ final class Caves {
         float dy = y - (r.y() - r.h() / 2f);
         return switch (r.kind()) {
             case LAKE -> ellipse(dx, dy, r.w() / 2f, r.h() / 2f);
-            case DOME, CRUCIBLE, SHRINE, BOILER, CACHE ->
+            case DOME, CRUCIBLE, SHRINE, BOILER, CACHE, VENT ->
                 Math.max(ellipse(dx, y - r.y(), r.w() / 2f, r.h()), y - r.y());
             default -> {
                 float ox = Math.abs(dx) - r.w() / 2f;

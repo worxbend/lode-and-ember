@@ -17,6 +17,7 @@ public final class ContractTypes {
         ALL.add(new ContractDef("msn.haul", "Ore Quota", "Bring together a quota of one ore", 1, 4));
         ALL.add(new ContractDef("msn.crucible", "The Pour", "Fill the old crucible with molten gold", 2, 4));
         ALL.add(new ContractDef("msn.boilers", "Cold Boilers", "Restart three boilers and hold them", 1, 4));
+        ALL.add(new ContractDef("msn.vents", "Choke the Vents", "Put out three bowls of lava, however you like", 2, 4));
         ALL.add(new ContractDef("msn.queen", "Quench the Mother", "Kill the Mother Furnace", 4, 4));
     }
 
@@ -70,7 +71,7 @@ public final class ContractTypes {
     public static Cost reward(RunSpec spec) {
         float work = switch (spec.contractId()) {
             case "msn.boilers" -> 2.5f;
-            case "msn.crucible" -> 2;
+            case "msn.crucible", "msn.vents" -> 2;
             case "msn.queen" -> 3.5f;
             default -> 1;
         };

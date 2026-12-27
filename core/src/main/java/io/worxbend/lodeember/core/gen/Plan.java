@@ -8,6 +8,7 @@ import io.worxbend.lodeember.core.util.Rng;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 /** Step 1: where the route and the rooms go. No cells yet. */
@@ -33,6 +34,11 @@ final class Plan {
     /** px between the first gate and the first chest at most. */
     static final int CHEST_NEAR = 330;
 
+    private static final int VENT_W = 196;
+    private static final int VENT_H = 74;
+    /** px from the middle of a vent to where one stands beside its bowl. */
+    static final int VENT_LEDGE = 66;
+
     /** No room for something: the caller starts again with another seed. */
     static final class Failed extends RuntimeException {
         Failed(String what) {
@@ -49,6 +55,8 @@ final class Plan {
     /** The short ways, from the top down. */
     final List<Branch> branches = new ArrayList<>();
     private final List<Start> starts = new ArrayList<>();
+    /** Ordinal of the last {@link Water} drawn. */
+    private int waterAt;
 
     /** Where a short way leaves the route. @param dir where the route swings to */
     private record Start(int tier, float x, int y, int dir) {}
@@ -224,29 +232,93 @@ final class Plan {
             place(b, 0.55f, 0.92f, "crucible", (x, y) -> new Room(Room.Kind.CRUCIBLE, id, tier, x, y, 216, 116, 24, 0, 0),
                     _ -> true);
         } else if (id.equals("msn.boilers")) {
-            for (int tries = 0; tries < 40; tries++) {
-                int before = rooms.size();
-                try {
-                    for (int i = 0; i < 3; i++) {
-                        boiler(b, rooms.subList(before, rooms.size()).stream().filter(r -> r.kind() == Room.Kind.BOILER).toList());
-                    }
-                    return;
-                } catch (Failed e) {
-                    rooms.subList(before, rooms.size()).clear();
-                }
-            }
-            throw new Failed("three boilers");
+            three("boilers", Room.Kind.BOILER, others -> boiler(b, others));
+        } else if (id.equals("msn.vents")) {
+            three("vents", Room.Kind.VENT, others -> vent(b, others));
         }
     }
 
-    /** The boiler hall with its closed water pocket beside and a little above it, so a channel runs downhill. */
+    /** Three sites of a contract, each placed with a look at those before it; all again if one finds no room. */
+    private void three(String what, Room.Kind kind, Consumer<List<Room>> site) {
+        for (int tries = 0; tries < 40; tries++) {
+            int before = rooms.size();
+            try {
+                for (int i = 0; i < 3; i++) {
+                    site.accept(rooms.subList(before, rooms.size()).stream().filter(r -> r.kind() == kind).toList());
+                }
+                return;
+            } catch (Failed e) {
+                rooms.subList(before, rooms.size()).clear();
+            }
+        }
+        throw new Failed("three " + what);
+    }
+
+    private static boolean apart(Room r, List<Room> others) {
+        return others.stream().allMatch(o -> o.distance(r) > 420 && o.distance(r) < 820);
+    }
+
+    /** Where the closed water of a boiler lies. */
+    private enum Water {
+        /** To one side and a little higher, so a channel runs downhill. */
+        BESIDE,
+        /** Straight above, with a shaft of sand in between: open it from below and step aside. */
+        ABOVE,
+        /** Under the floor: dig down and bring it up with the siphon. */
+        BELOW
+    }
+
+    /** The first layout is drawn, the others follow, so that no two boilers of a contract have the same answer. */
     private void boiler(BiomeDef b, List<Room> others) {
+        waterAt = others.isEmpty() ? rng.below(Water.values().length) : (waterAt + 1) % Water.values().length;
         int side = rng.chance(0.5f) ? 1 : -1;
-        Room both = find(b, 0.12f, 0.92f, "a boiler", (x, y) -> new Room(Room.Kind.BOILER, "", b.tier(), x, y, 204, 74, 18, side, 0),
-                r -> others.stream().allMatch(o -> o.distance(r) > 420 && o.distance(r) < 820));
-        int x = both.x() - side * 50;
-        rooms.add(new Room(Room.Kind.BOILER, spec.contractId(), b.tier(), x, both.y(), 104, 66, 18, side, 0));
-        rooms.add(new Room(Room.Kind.POCKET, spec.contractId(), b.tier(), x + side * 104, both.y() - 24, 72, 36, 12, -side, Mat.WATER));
+        String id = spec.contractId();
+        int tier = b.tier();
+        switch (Water.values()[waterAt]) {
+            case BESIDE -> {
+                Room both = find(b, 0.12f, 0.92f, "a boiler", (x, y) -> new Room(Room.Kind.BOILER, "", tier, x, y, 204, 74, 18, side, 0),
+                        r -> apart(r, others));
+                int x = both.x() - side * 50;
+                rooms.add(new Room(Room.Kind.BOILER, id, tier, x, both.y(), 104, 66, 18, side, 0));
+                rooms.add(new Room(Room.Kind.POCKET, id, tier, x + side * 104, both.y() - 24, 72, 36, 12, -side, Mat.WATER));
+            }
+            case ABOVE -> {
+                Room both = find(b, 0.12f, 0.92f, "a boiler", (x, y) -> new Room(Room.Kind.BOILER, "", tier, x, y, 104, 126, 18, side, 0),
+                        r -> apart(r, others));
+                rooms.add(new Room(Room.Kind.BOILER, id, tier, both.x(), both.y(), 104, 66, 18, side, 0));
+                rooms.add(new Room(Room.Kind.POCKET, id, tier, both.x(), both.y() - 90, 72, 36, 12, side, Mat.WATER));
+                rooms.add(new Room(Room.Kind.PLUG, id, tier, both.x(), both.y() - 60, 14, 30, 8, 0, Mat.SAND));
+            }
+            case BELOW -> {
+                int down = 70;
+                Room both = find(b, 0.12f, 0.92f, "a boiler", (x, y) -> new Room(Room.Kind.BOILER, "", tier, x, y, 116, 66 + down, 18, side, 0),
+                        r -> apart(r, others));
+                int x = both.x() - side * 6;
+                rooms.add(new Room(Room.Kind.BOILER, id, tier, x, both.y() - down, 104, 66, 18, side, 0));
+                rooms.add(new Room(Room.Kind.POCKET, id, tier, x + side * 22, both.y(), 72, 36, 12, side, Mat.WATER));
+            }
+        }
+    }
+
+    /** A hall with a bowl of lava in its floor, and a closed water pocket above it, further or nearer to the side each time. */
+    private void vent(BiomeDef b, List<Room> others) {
+        String id = spec.contractId();
+        int tier = b.tier();
+        int below = VentBowl.height(tier);
+        for (int tries = 0; tries < 300; tries++) {
+            int x = rng.between(160, CellWorld.DEFAULT_W - 160);
+            int y = b.y0() + Math.round((b.y1() - b.y0()) * rng.range(0.14f, 0.9f));
+            int side = rng.chance(0.5f) ? 1 : -1;
+            Room hall = new Room(Room.Kind.VENT, id, tier, x, y, VENT_W, VENT_H, 18, side, Mat.LAVA);
+            Room basin = new Room(Room.Kind.BASIN, id, tier, x, y + below, 2 * VentBowl.REACH, below, 12, 0, Mat.LAVA);
+            Room pocket = new Room(Room.Kind.POCKET, id, tier, x + side * rng.between(40, 140), y - VENT_H - rng.between(14, 34), 74, 32, 12,
+                    -side, Mat.WATER);
+            if (apart(hall, others) && inside(b, hall) && inside(b, basin) && inside(b, pocket) && free(hall) && free(basin) && free(pocket)) {
+                rooms.addAll(List.of(hall, basin, pocket));
+                return;
+            }
+        }
+        throw new Failed("a vent in " + b.id());
     }
 
     private void scenery(BiomeDef b) {

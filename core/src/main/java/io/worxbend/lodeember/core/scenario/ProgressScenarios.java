@@ -14,6 +14,7 @@ import io.worxbend.lodeember.core.cell.CellWorld;
 import io.worxbend.lodeember.core.cell.Mat;
 import io.worxbend.lodeember.core.gen.Layout;
 import io.worxbend.lodeember.core.gen.Place;
+import io.worxbend.lodeember.core.gen.VentBowl;
 import io.worxbend.lodeember.core.gen.WorldGen;
 import io.worxbend.lodeember.core.meta.Conditions;
 import io.worxbend.lodeember.core.meta.Profile;
@@ -91,6 +92,12 @@ final class ProgressScenarios {
                     run.loot().stow("res.coal", 24);
                 })
                 .withScript((t, run) -> new PlayerInput(pulse(t) | fire(run), aimX(run), aimY(run))));
+        all.add(Scenario.named("vents", "Choke the Vents: the first bowl of lava, with water in the siphon").withWorld(new Yard())
+                .withSpec(new RunSpec(1, "msn.vents", 2, "mat.lava", 3, 1, false))
+                .withSetup(run -> {
+                    pickFirstCard(run);
+                    run.player().teleport(Yard.POUR_X - 66, Yard.FLOOR);
+                }));
         all.add(Scenario.named("crucible", "The Pour: molten gold runs into the vessel").withWorld(new Yard())
                 .withSpec(new RunSpec(1, "msn.crucible", 2, "res.gold", 900, 1, false))
                 .withSetup(run -> {
@@ -289,6 +296,14 @@ final class ProgressScenarios {
                 fill(w, POUR_X - 24, FLOOR - 36, 48, 36, Mat.BUILT_METAL);
                 fill(w, POUR_X - 21, FLOOR - 36, 42, 33, Mat.AIR);
             }
+            if (spec.contractId().equals("msn.vents")) {
+                for (Place p : places()) {
+                    if (p.type() == Place.Type.VENT) {
+                        fill(w, p.x() - 98, p.y() - 64, 196, 64, Mat.AIR);
+                        VentBowl.carve(w::put, p.x(), p.y(), p.tier());
+                    }
+                }
+            }
             w.sleepAll();
             return new Result(w, this, new Report(1, List.of(), 0));
         }
@@ -329,6 +344,9 @@ final class ProgressScenarios {
                     new Place(Place.Type.BOILER, null, 1, GATE_X - 90, FLOOR, 40, 40),
                     new Place(Place.Type.BOILER, null, 1, GATE_X + 90, FLOOR, 40, 40),
                     new Place(Place.Type.BOILER, null, 1, GATE_X + 180, FLOOR, 40, 40),
+                    new Place(Place.Type.VENT, null, 2, POUR_X, FLOOR, 196, 64),
+                    new Place(Place.Type.VENT, null, 3, GATE_X - 200, FLOOR + 190, 196, 64),
+                    new Place(Place.Type.VENT, null, 4, POUR_X, FLOOR + 190, 196, 64),
                     new Place(Place.Type.CACHE, null, 1, SHAFT + 14, FLOOR, 20, 14),
                     new Place(Place.Type.SHRINE, null, 1, 1160, FLOOR, 24, 32),
                     new Place(Place.Type.GLOWCAP, null, 1, SHAFT + 26, FLOOR, 12, 10));

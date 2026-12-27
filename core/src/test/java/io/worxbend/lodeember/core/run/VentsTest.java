@@ -1,0 +1,215 @@
+package io.worxbend.lodeember.core.run;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.worxbend.lodeember.core.api.Command;
+import io.worxbend.lodeember.core.api.Damage;
+import io.worxbend.lodeember.core.api.EnemyView;
+import io.worxbend.lodeember.core.api.GameEvent;
+import io.worxbend.lodeember.core.api.Prop;
+import io.worxbend.lodeember.core.api.RunPhase;
+import io.worxbend.lodeember.core.api.RunSpec;
+import io.worxbend.lodeember.core.cell.HeatZone;
+import io.worxbend.lodeember.core.cell.Mat;
+import io.worxbend.lodeember.core.gen.Place;
+import io.worxbend.lodeember.core.gen.VentBowl;
+import io.worxbend.lodeember.core.scenario.Scenario;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.ResourceLock;
+
+/** Choke the Vents: every way to put one out, and none to get stuck. */
+class VentsTest {
+    private static Prop vent(Expedition run, int i) {
+        return run.props().stream().filter(p -> p.type().equals("prop.vent")).toList().get(i);
+    }
+
+    private static void beside(Expedition run, int i) {
+        run.player().teleport(vent(run, i).x() - 70, vent(run, i).y());
+    }
+
+    /** Stands there, unharmed and undisturbed. */
+    private static void wait(Expedition run, int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            run.command(new Command.SkipCards());
+            RunRules.idle(run, 1);
+            run.enemies().stream().map(EnemyView::id).toList()
+                    .forEach(id -> run.swarm().damage(id, Damage.of(100_000, Damage.Kind.BULLET, 0)));
+            run.player().heal(100);
+        }
+    }
+
+    private static int secondsUntilChoked(Expedition run, int i, int most) {
+        for (int s = 0; s < most; s++) {
+            if (vent(run, i).state().equals("open")) {
+                return s;
+            }
+            wait(run, 60);
+        }
+        throw new AssertionError("still burning after " + most + " s: " + run.mission().task());
+    }
+
+    private static void flood(Expedition run, int i, int cells) {
+        Prop v = vent(run, i);
+        for (int k = 0; k < cells; k++) {
+            run.world().put(v.x() - 40 + k % 80, v.y() - 1 - k / 80, Mat.WATER);
+        }
+    }
+
+    private static void breakTheGrate(Expedition run, int i) {
+        Prop v = vent(run, i);
+        for (int y = 0; y < 4; y++) {
+            for (int x = -10; x < 10; x++) {
+                run.world().put(v.x() + x, v.y() + v.h() + y, Mat.AIR);
+            }
+        }
+    }
+
+    @Test
+    void waterChokesAVentForGood() {
+        try (Expedition run = RunRules.scenario("vents")) {
+            beside(run, 0);
+            RunRules.idle(run, 2);
+            assertEquals("tool.siphon", run.player().utility(), "a loaner siphon");
+            assertEquals(1, vent(run, 0).value01(), 0.01f);
+            flood(run, 0, 900);
+            int seconds = secondsUntilChoked(run, 0, 40);
+            assertTrue(seconds >= 5, "it has to stay low for a while: " + seconds);
+            assertEquals(1, run.mission().done());
+            Prop v = vent(run, 0);
+            assertTrue(run.world().mat(v.x(), v.y() + v.h() - 2) != Mat.LAVA, "all of it is cold");
+            // Whatever comes later, the tide for example.
+            for (int x = -30; x < 30; x++) {
+                run.world().put(v.x() + x, v.y() - 2, Mat.LAVA);
+            }
+            wait(run, 120);
+            assertEquals(1, run.mission().done());
+        }
+    }
+
+    @Test
+    void aHoleInTheBottomDrainsIt() {
+        try (Expedition run = RunRules.scenario("vents")) {
+            beside(run, 0);
+            RunRules.idle(run, 2);
+            breakTheGrate(run, 0);
+            secondsUntilChoked(run, 0, 40);
+            Prop v = vent(run, 0);
+            int below = 0;
+            for (int y = v.y() + v.h() + 4; y < v.y() + v.h() + 40; y++) {
+                for (int x = v.x() - 60; x < v.x() + 60; x++) {
+                    below += run.world().mat(x, y) == Mat.LAVA ? 1 : 0;
+                }
+            }
+            assertTrue(below > 400, "it lies in the sump: " + below);
+        }
+    }
+
+    @Test
+    void coldChokesIt() {
+        try (Expedition run = RunRules.scenario("vents")) {
+            beside(run, 0);
+            Prop v = vent(run, 0);
+            for (int t = 0; t < 60 * 30 && !vent(run, 0).state().equals("open"); t++) {
+                run.heat(new HeatZone(v.x() + t % 60 - 30, v.y() + 6, 20, 60, true));
+                wait(run, 1);
+            }
+            assertEquals(1, run.mission().done());
+        }
+    }
+
+    @Test
+    void whoOnlyStandsThereIsHelpedByTheAir() {
+        try (Expedition run = RunRules.scenario("vents")) {
+            beside(run, 0);
+            int seconds = secondsUntilChoked(run, 0, 240);
+            assertTrue(seconds > 45, "but water is quicker: " + seconds);
+        }
+    }
+
+    @Test
+    void aLidOverTheBowlDoesNotLockTheContract() {
+        try (Expedition run = RunRules.scenario("vents")) {
+            beside(run, 2);
+            Prop v = vent(run, 2);
+            for (int x = -VentBowl.HALF; x < VentBowl.HALF; x++) {
+                run.world().put(v.x() + x, v.y() + 2, Mat.BUILT_METAL);
+            }
+            secondsUntilChoked(run, 2, 300);
+        }
+    }
+
+    @Test
+    void itSpitsAFewTicksAndSaysSoBefore() {
+        try (Expedition run = RunRules.scenario("vents")) {
+            beside(run, 0);
+            List<Long> warned = new ArrayList<>();
+            List<Long> spat = new ArrayList<>();
+            run.events().on(GameEvent.Cue.class, c -> {
+                if (c.y() != vent(run, 0).y()) {
+                    return;
+                }
+                if (c.id().equals("sfx.vent_swell")) {
+                    warned.add(run.tick());
+                } else if (c.id().equals("vfx.vent_spit")) {
+                    spat.add(run.tick());
+                }
+            });
+            wait(run, 60 * 40);
+            assertTrue(spat.size() == 1 || spat.size() == 2, "one in 25 s: " + spat);
+            assertEquals(VentsContract.SPIT_WARNING * 60, spat.getFirst() - warned.getFirst(), 3);
+            breakTheGrate(run, 0);
+            secondsUntilChoked(run, 0, 40);
+            spat.clear();
+            run.player().teleport(vent(run, 0).x() + 70, vent(run, 0).y());
+            wait(run, 60 * 30);
+            assertTrue(vent(run, 0).state().equals("open") && spat.isEmpty(), "a dead vent is silent: " + spat);
+        }
+    }
+
+    @Test
+    void theThirdWakesTheDeep() {
+        try (Expedition run = RunRules.scenario("vents")) {
+            float before = 0;
+            for (int i = 0; i < 3; i++) {
+                beside(run, i);
+                RunRules.idle(run, 2);
+                assertEquals(RunPhase.OBJECTIVE, run.phase());
+                breakTheGrate(run, i);
+                flood(run, i, 500);
+                secondsUntilChoked(run, i, 60);
+                assertTrue(run.mission().progress01() > before);
+                before = run.mission().progress01();
+            }
+            assertEquals(RunPhase.SURGE, run.phase());
+            assertTrue(RunRules.noticed(run, "msg.wake_warning"));
+        }
+    }
+
+    /** The second way to the water of a boiler: whoever breaks the crust gets it for nothing. */
+    @Test
+    @ResourceLock("big-world")
+    void theWaterAboveABoilerComesDownByItself() {
+        RunSpec spec = new RunSpec(4, "msn.boilers", 2, "res.coal", 3, 1, false);
+        try (Expedition run = Scenario.named("test", "").withSpec(spec).start(4)) {
+            List<Place> boilers = run.layout().places(Place.Type.BOILER);
+            List<Place> water = run.layout().places(Place.Type.WATER_POCKET).stream().filter(p -> p.ref().equals("msn.boilers")).toList();
+            int i = 0;
+            while (water.get(i).x() != boilers.get(i).x()) {
+                i++;
+            }
+            Place b = boilers.get(i);
+            run.player().teleport(b.x() - 40, b.y());
+            for (int x = -6; x < 6; x++) {
+                for (int y = 48; y <= 60; y++) {
+                    run.world().put(b.x() + x, b.y() - y, Mat.AIR);
+                }
+            }
+            wait(run, 60 * 12);
+            List<Prop> all = run.props().stream().filter(p -> p.type().equals("prop.boiler")).toList();
+            assertTrue(all.get(i).value01() > 0.9f, "it runs into the tank: " + all.get(i).value01());
+        }
+    }
+}

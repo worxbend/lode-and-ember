@@ -20,7 +20,7 @@ class HashTest {
         private Probe() {}
 
         public static void main(String[] args) {
-            for (String name : List.of("boilers", "crucible", "finale")) {
+            for (String name : List.of("boilers", "crucible", "vents", "finale")) {
                 Scenario scene = Scenarios.all().get(name);
                 try (Expedition run = scene.start(5)) {
                     for (int i = 0; i < 1500; i++) {
@@ -40,7 +40,7 @@ class HashTest {
                 .redirectErrorStream(true).start();
         String out = new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         assertEquals(0, p.waitFor(), out);
-        assertEquals(9, out.lines().count(), out);
+        assertEquals(12, out.lines().count(), out);
         return out;
     }
 

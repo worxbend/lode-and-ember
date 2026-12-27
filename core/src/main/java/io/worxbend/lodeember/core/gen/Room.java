@@ -9,17 +9,18 @@ package io.worxbend.lodeember.core.gen;
  * @param fill liquid or gas it holds, 0 for none
  */
 record Room(Kind kind, String ref, int tier, int x, int y, int w, int h, int shell, int side, int fill) {
+    /** BASIN is what lies under the floor of a VENT, PLUG a shaft of sand between a boiler and the water above it. */
     enum Kind {
-        GATE, CACHE, SHRINE, CRUCIBLE, BOILER, ARENA, POCKET, LAKE, DOME, FORK;
+        GATE, CACHE, SHRINE, CRUCIBLE, BOILER, ARENA, POCKET, LAKE, DOME, FORK, VENT, BASIN, PLUG;
 
         /** Closed all round: no tunnel may cut into it. */
         boolean sealed() {
-            return this == POCKET || this == ARENA || this == FORK;
+            return this == POCKET || this == ARENA || this == FORK || this == BASIN || this == PLUG;
         }
 
         /** The player must be able to get there without digging. */
         boolean mustReach() {
-            return this != POCKET && this != LAKE && this != DOME && this != FORK;
+            return this != POCKET && this != LAKE && this != DOME && this != FORK && this != BASIN && this != PLUG;
         }
     }
 
