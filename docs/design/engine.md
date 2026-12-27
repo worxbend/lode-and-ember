@@ -224,7 +224,7 @@ Pure function of `RunSpec`, off the tick thread, with progress. One `Rng` stream
 | 1 | Plan | choose positions of route, gates, rooms, veins as rectangles and curves; no cells yet |
 | 2 | Host rock | biome bands with a noisy 40 px boundary |
 | 3 | Caves | thresholded 4-octave noise plus elongated tunnels, tuned per biome to the open share in the design |
-| 4 | Carve route | the main route as a wandering 26 px tube from the shaft mouth (x = 1290, beside the base) to the bottom of T4 |
+| 4 | Carve route | the main route as a wandering 26 px tube from the shaft mouth (x = 1290, beside the base) to the bottom of T4; `Plan.fork` makes it swing out once per layer, and a `Branch` (two tubes and a hall) goes straight on |
 | 5 | Rooms | gate rooms (64 x 64), crucible hall, boilers, arena, caches, water pockets; each joined to the route by a 20 px tunnel |
 | 6 | Veins | mission ore first, then the rest; each vein is grown to its exact cell count, only through host rock |
 | 7 | Liquids and gas | filled per closed basin up to a level line, so they start at rest |
@@ -235,6 +235,8 @@ Pure function of `RunSpec`, off the tick thread, with progress. One `Rng` stream
 Rough cost: carving all 12.6 million cells with 4-octave noise plus one extra took 0.44 s on 1 thread and 0.10 s on 8, *measured*. The target for the full pipeline is under 3 s here; the pipeline itself has not been built.
 
 `Variants.of(spec, tier)` says whether a layer is changed (game-design.md 5). It draws from its own stream of `spec.seed()`, not from the changed seed of a second attempt, so the contract card can tell it beforehand; `Rock.host`, `Pools`, `Dressing` and `Veins` ask it, everything else is the same. Measured over 12 worlds each: no second attempts, as many repairs as in plain layers. An ember cell beside water turns to rock, because a hole in a pool would let the water fall.
+
+A `Branch` is planned with the route, so that rooms keep clear of it. `Builder.fork` draws its hall cell by cell, at rest, and closes it for everything that comes later (`ROOM`, `SEALED`, `WALL`). `WalkGrid.without` shuts the halls for every search that must find a safe way. `Layout.forks()` tells the rest of the game where they are.
 
 ### Guarantees
 

@@ -12,6 +12,11 @@ next version, and the release page on GitHub shows it.
 - Overtime draws its shifts from all six kinds of act.
 - The ice over the Mother Furnace can be shot down: it hangs through the ceiling, drips while her plates are hot, and the nearest
   block is marked when the fight begins and after she vents.
+- Two ways down: in every layer a short way leaves the long dry one and joins it again. A sign at both ends shows what waits
+  there: a loose roof, oil under gas, a dive, or a pit of lava. Good ore lies beside it, and the map remembers it.
+- "Flooded" contracts keep their word: the short way of their layer is under water.
+- Ore quotas of tier 4 may also ask for gold.
+- Drilling bedrock gives sparks, a dull clang and a word, instead of nothing.
 
 ## 0.1.0 (2026-12-26)
 

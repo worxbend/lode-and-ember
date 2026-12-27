@@ -73,8 +73,8 @@ class ContractBoardTest {
                 }
             }
         }
-        // 7 hauls, 3 crucibles, 4 boilers and the queen.
-        assertEquals(15, kinds.size(), kinds.toString());
+        // 8 hauls, 3 crucibles, 4 boilers and the queen.
+        assertEquals(16, kinds.size(), kinds.toString());
     }
 
     @Test

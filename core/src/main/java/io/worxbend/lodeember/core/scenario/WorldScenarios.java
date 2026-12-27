@@ -2,8 +2,10 @@ package io.worxbend.lodeember.core.scenario;
 
 import io.worxbend.lodeember.core.api.RunSpec;
 import io.worxbend.lodeember.core.cell.Mat;
+import io.worxbend.lodeember.core.gen.Fork;
 import io.worxbend.lodeember.core.gen.Place;
 import io.worxbend.lodeember.core.gen.Variants.Variant;
+import io.worxbend.lodeember.core.meta.Conditions;
 import io.worxbend.lodeember.core.util.Registry;
 import java.util.Locale;
 import java.util.function.Predicate;
@@ -38,6 +40,12 @@ final class WorldScenarios {
                         }));
             }
         }
+        for (int tier = 1; tier <= 4; tier++) {
+            int t = tier;
+            all.add(fork("fork" + tier, "In front of the short way of layer " + tier, t, new RunSpec(1, "msn.haul", tier, "res.gold", 40, 1, false)));
+        }
+        all.add(fork("fork_flooded", "The short way of a flooded layer 2", 2,
+                new RunSpec(1, "msn.haul", 2, "res.gold", 40, 1, false, Conditions.FLOODED)));
         all.add(at("ember_lake", "Between a closed lake and the ember below it",
                 p -> p.type() == Place.Type.WATER_POCKET && p.ref().equals("mat.water"), 0, 0));
         all.add(at("crucible_hall", "The hall of The Pour", p -> p.type() == Place.Type.CRUCIBLE, 60, 0)
@@ -51,6 +59,15 @@ final class WorldScenarios {
     /** Scenarios start from seed 1, unless told otherwise: with that one it has to be changed. */
     private static RunSpec changed(Variant v) {
         return new RunSpec(1, "msn.haul", v.tier, v.tier < 3 ? "res.iron" : "res.gold", 60, 1, false);
+    }
+
+    /** Stands the player at the upper mouth of the hall. */
+    private static Scenario fork(String name, String about, int tier, RunSpec spec) {
+        return Scenario.named(name, about).withSpec(spec).withSetup(run -> {
+            Fork f = run.layout().forks().stream().filter(o -> o.tier() == tier).findFirst().orElseThrow();
+            boolean right = f.x()[0] > f.left() + f.w() / 2;
+            run.player().teleport(right ? f.left() + f.w() - 14 : f.left() + 14, f.top() + f.h() - Fork.PIT);
+        });
     }
 
     private static Predicate<Place> gate(String id) {

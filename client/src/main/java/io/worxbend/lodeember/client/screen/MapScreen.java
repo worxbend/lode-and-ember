@@ -21,6 +21,7 @@ import io.worxbend.lodeember.core.cell.CellWorld;
 import io.worxbend.lodeember.core.cell.Mat;
 import io.worxbend.lodeember.core.gen.BiomeDef;
 import io.worxbend.lodeember.core.gen.Biomes;
+import io.worxbend.lodeember.core.gen.Fork;
 import io.worxbend.lodeember.core.gen.Variants;
 import io.worxbend.lodeember.core.meta.Resources;
 import io.worxbend.lodeember.core.phys.Body;
@@ -34,7 +35,7 @@ final class MapScreen extends UiScreen {
     /** Map px within which the pointer means a thing. */
     private static final int SAME = 7;
     static final List<String> LEGEND = List.of("You", "Gate with power", "Gate asleep", "Contract", "New vein", "Home", "Cache", "Shrine",
-            "Your mark");
+            "Your mark", "Short way");
 
     private final Run run;
     private final PlayScreen play;
@@ -60,7 +61,7 @@ final class MapScreen extends UiScreen {
         from = travel && run.focus() != null ? run.focus().ref() : null;
         mapW = run.world().w / SCALE;
         mapH = run.world().h / SCALE;
-        picture = paintWorld(run.world(), play);
+        picture = paintWorld(run, play);
     }
 
     /** Something with a name on the map. @param dim nothing left to do there */
@@ -111,7 +112,8 @@ final class MapScreen extends UiScreen {
         return all;
     }
 
-    private static Texture paintWorld(CellWorld world, PlayScreen eyes) {
+    private static Texture paintWorld(RunView run, PlayScreen eyes) {
+        CellWorld world = run.world();
         MaterialColors colors = new MaterialColors();
         int w = world.w / SCALE;
         int h = world.h / SCALE;
@@ -135,6 +137,15 @@ final class MapScreen extends UiScreen {
                     rgb = colors.of(mat, Cell.shade(cell), Resources.ofOre(mat) != null ? 1 : top ? 1.4f : 0.2f);
                 }
                 p.drawPixel(x, y, Palette.rgba(rgb, 255));
+            }
+        }
+        for (Fork f : run.layout().forks()) {
+            int rgb = Palette.danger(f.hazard().ref.substring(5))[4];
+            for (int i = 0; i < f.x().length; i++) {
+                // Dashed, so that it is a line and not a vein. A point is 4 px long, and a gap has to be wider than a map px.
+                if (i * 4 / SCALE % 5 < 3 && eyes.explored(f.x()[i], f.y()[i])) {
+                    p.drawPixel(f.x()[i] / SCALE, f.y()[i] / SCALE, Palette.rgba(rgb, 255));
+                }
             }
         }
         Texture t = new Texture(p);
@@ -337,6 +348,11 @@ final class MapScreen extends UiScreen {
         Glyph[] signs = {Glyph.TARGET, Glyph.VEIN, Glyph.HOME, Glyph.CACHE, Glyph.SHRINE, Glyph.MARK};
         for (int i = 0; i < signs.length; i++) {
             c.glyph(signs[i], x, y + 39 + i * 13);
+        }
+        // Dashed like the line itself, each dash in the colour of one danger.
+        String[] dangers = {"sand", "water", "lava"};
+        for (int i = 0; i < dangers.length; i++) {
+            c.fill(x - 1 + i * 3, y + 120, 2, 1, Palette.danger(dangers[i])[4], 1);
         }
         for (int i = 0; i < LEGEND.size(); i++) {
             c.label(LEGEND.get(i), x + 13, y + i * 13, Palette.BONE[4]);

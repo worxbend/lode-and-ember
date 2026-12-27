@@ -29,7 +29,8 @@ final class Inspector {
     Inspector(CellWorld world, Plan plan) {
         this.world = world;
         this.plan = plan;
-        grid = new WalkGrid(world);
+        // What the main route promises must hold without the short ways.
+        grid = new WalkGrid(world).without(plan.branches);
         reached = grid.reach(grid.node(Plan.SHAFT_X, Plan.GROUND - 12));
         home = new boolean[reached.length];
         home[sky()] = true;
@@ -115,6 +116,32 @@ final class Inspector {
             }
         }
         return bad;
+    }
+
+    /** Points of the short ways, outside their halls, whose surroundings are not free: branch, 0 above and 1 below, point. */
+    List<int[]> blockedForks() {
+        List<int[]> bad = new ArrayList<>();
+        for (int b = 0; b < plan.branches.size(); b++) {
+            for (int part = 0; part < 2; part++) {
+                Tube t = part == 0 ? plan.branches.get(b).in() : plan.branches.get(b).out();
+                for (int i = 0; i < t.size(); i++) {
+                    if (!routeFree(Math.round(t.x()[i]), Math.round(t.y()[i]))) {
+                        bad.add(new int[] {b, part, i});
+                    }
+                }
+            }
+        }
+        return bad;
+    }
+
+    /** Can one climb from the lower end of a short way to the mouth of its hall, and from there above to the upper end? */
+    boolean climbs(Tube t, boolean upper) {
+        int low = upper ? t.size() - 1 : t.size() - 3;
+        int high = upper ? 2 : 0;
+        int to = grid.openNode(Math.round(t.x()[high]), Math.round(t.y()[high]));
+        boolean[] stop = new boolean[home.length];
+        stop[to] = true;
+        return grid.climb(grid.openNode(Math.round(t.x()[low]), Math.round(t.y()[low])), stop).end() >= 0;
     }
 
     private boolean routeFree(int cx, int cy) {
@@ -224,6 +251,14 @@ final class Inspector {
         int blocked = blockedRoute().size();
         if (blocked > 0) {
             bad.add("route blocked at " + blocked + " points");
+        }
+        if (!blockedForks().isEmpty()) {
+            bad.add("short way blocked");
+        }
+        for (Branch b : plan.branches) {
+            if (!climbs(b.in(), true) || !climbs(b.out(), false)) {
+                bad.add("no way up the short way of layer " + b.hall().tier());
+            }
         }
         if (deepestWade() > 60) {
             bad.add("route under " + deepestWade() + " px of liquid");

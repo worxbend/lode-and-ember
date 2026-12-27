@@ -32,6 +32,8 @@ final class Hints {
     /** Ticks a tip has in one run. Who has not followed it by then has read it, and others wait behind it. */
     private static final int AIRTIME = 15 * 60;
     private static final int LOOK_EVERY = 15;
+    /** Ticks it takes to read a tip. */
+    private static final int READ = 90;
     /** What to do with the rock and the bag: no word of it once the Deep is awake, when it would lead down into the lava. */
     private static final Set<String> CALM = Set.of("hint.ore", "hint.coal", "hint.gold", "hint.blastspar", "hint.rimeglass", "hint.ember",
             "hint.drill", "hint.bag", "hint.build", "hint.satchel");
@@ -100,6 +102,9 @@ final class Hints {
     /** The nearest boiler and crucible within {@link #SITE}, or null. */
     private Prop boiler;
     private Prop crucible;
+    /** The nearest sign of a short way, or null; and whether one has been left behind. */
+    private Prop sign;
+    private boolean signPassed;
     private boolean coaled;
     private boolean watered;
     private boolean heldOut;
@@ -141,6 +146,7 @@ final class Hints {
                 () -> goldPoured);
         add("hint.satchel", "{UTILITY} throws a charge, once more sets it off",
                 () -> "tool.satchel".equals(run.player().utility()) && run.player().utilityAmount() > 0 && !home(), () -> blown);
+        add("hint.fork", "Two ways: the one with the sign is shorter, and dangerous", () -> sign != null, () -> signPassed);
         add("hint.drill", "Hold {DRILL} to drill", () -> run.phase() != RunPhase.BRIEF && depth() > -60 && !home() || dug > 0, () -> dug >= 100);
         add("hint.ore", "Ore glints. Drill it, then walk over the nuggets", () -> oreNear.contains(Mat.IRON),
                 () -> run.bag().contents().values().stream().mapToInt(Integer::intValue).sum() >= 5);
@@ -295,6 +301,10 @@ final class Hints {
         Prop last = boiler;
         boiler = near(b, "prop.boiler");
         crucible = near(b, "prop.crucible");
+        Prop passed = sign;
+        sign = near(b, "prop.fork");
+        // Only a tip that was on the screen counts as read: others go first on a new profile.
+        signPassed |= passed != null && sign == null && hints.stream().anyMatch(h -> h.id.equals("hint.fork") && h.shown >= READ);
         if (last != null && boiler != null && last.id() == boiler.id()) {
             Want before = wants(last);
             Want now = wants(boiler);

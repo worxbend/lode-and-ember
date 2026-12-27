@@ -10,7 +10,7 @@ import io.worxbend.lodeember.core.phys.Body;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Chests, shrines and glow caps. */
+/** Chests, shrines, glow caps, and the signs at the short ways. */
 final class Pois {
     private static final int GLOWCAP_HEAL = 20;
     private static final int REACH = 14;
@@ -44,7 +44,7 @@ final class Pois {
                     ContractTypes.Quota ore = Caches.ore(p.tier());
                     all.add(new Poi(id++, p, ore.resourceId(), ore.units()));
                 }
-                case SHRINE, GLOWCAP -> all.add(new Poi(id++, p, null, 0));
+                case SHRINE, GLOWCAP, FORK -> all.add(new Poi(id++, p, null, 0));
                 default -> { }
             }
         }
@@ -75,6 +75,9 @@ final class Pois {
                         p.spent ? null : "Open"), REACH, () -> open(p, Caches.ORE)));
                 case SHRINE -> out.add(new Spot(new Prop(p.id, "poi.shrine", null, at.x(), at.y(), 24, 32, state, 0,
                         p.spent ? null : warded(p) ? "The guardian wards it" : "Touch the shrine"), 16, () -> pray(p)));
+                // The part after "fork." tells the picture.
+                case FORK -> out.add(Spot.scenery(new Prop(p.id, "prop.fork", at.ref(), at.x(), at.y(), at.w(), 26,
+                        at.ref().substring(at.ref().indexOf('.') + 1), 0, null)));
                 default -> out.add(Spot.scenery(new Prop(p.id, "prop.glowcap", null, at.x(), at.y(), 12, 10, state, 0, null)));
             }
         }

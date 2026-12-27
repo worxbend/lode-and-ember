@@ -33,8 +33,9 @@ final class Links {
     private record Meeting(int length, int a, int b) {}
 
     /** @return how many tunnels it dug */
-    int join(List<Room> rooms) {
-        WalkGrid grid = new WalkGrid(brush.world);
+    int join(Plan plan) {
+        List<Room> rooms = plan.rooms;
+        WalkGrid grid = new WalkGrid(brush.world).without(plan.branches);
         int n = grid.w * grid.h;
         int[] label = new int[n];
         int[] from = new int[n];
@@ -110,7 +111,7 @@ final class Links {
 
     /** Reserves a way from every needed room to the route, with places to rest, so that nothing later blocks it. */
     void protect(Plan plan) {
-        WalkGrid grid = new WalkGrid(brush.world);
+        WalkGrid grid = new WalkGrid(brush.world).without(plan.branches);
         int[] from = new int[grid.w * grid.h];
         Arrays.fill(from, -2);
         int[] queue = new int[from.length];

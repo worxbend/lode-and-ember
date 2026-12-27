@@ -16,6 +16,7 @@ final class Texts {
             Map.entry("msg.bag_full", "Bag full"),
             Map.entry("msg.cannot_pay", "Not enough ore"),
             Map.entry("msg.joy.lodeback", "The lodeback carried something rare"),
+            Map.entry("msg.bedrock", "Bedrock. No drill gets through"),
             Map.entry("msg.no_room", "No room here"),
             Map.entry("msg.limit_reached", "Limit reached"),
             Map.entry("msg.wake_warning", "Finishing this will wake the Deep"),

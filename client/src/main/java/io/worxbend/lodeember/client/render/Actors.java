@@ -240,6 +240,7 @@ final class Actors {
                     out.add(p.x(), p.y() - 7, 24, Palette.FUNGUS[4], 0.3f, 0.6f);
                 }
             }
+            case "prop.fork" -> out.add(p.x(), p.y() - 20, 34, Palette.danger(p.state())[4], 0.35f, 0.7f);
             case "poi.shrine" -> {
                 if (!gone(p)) {
                     out.add(p.x(), p.y() - 24, 60, Palette.EMBER[5], 0.45f, 1);

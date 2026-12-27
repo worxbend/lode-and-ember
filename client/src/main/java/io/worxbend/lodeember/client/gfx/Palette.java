@@ -29,6 +29,16 @@ public final class Palette {
     /** Hostile eyes only. */
     public static final int HOSTILE = 0xff5fa8;
 
+    /** The colour of a danger, on the sign and on the map. */
+    public static int[] danger(String danger) {
+        return switch (danger) {
+            case "sand" -> SAND;
+            case "oil" -> BRASS;
+            case "water" -> WATER;
+            default -> EMBER;
+        };
+    }
+
     private Palette() {}
 
     private static int[] ramp(String hex) {

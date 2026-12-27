@@ -1,6 +1,8 @@
 package io.worxbend.lodeember.core.gen;
 
+import io.worxbend.lodeember.core.cell.Kind;
 import io.worxbend.lodeember.core.cell.Mat;
+import io.worxbend.lodeember.core.cell.Materials;
 
 /** Step 5: floors, plinths, closed rooms and everything else about a room that must be exact. */
 final class Builder {
@@ -43,6 +45,7 @@ final class Builder {
             case CACHE, SHRINE, CRUCIBLE, BOILER -> hall(r);
             case POCKET -> pocket(r);
             case ARENA -> arena(r);
+            case FORK -> fork(r);
             case LAKE, DOME -> { }
         }
         if (r.kind() == Room.Kind.LAKE) {
@@ -88,7 +91,7 @@ final class Builder {
 
     /** Closes what a tunnel took from a room's floor. */
     void mendFloor(Room r) {
-        if (r.kind() == Room.Kind.LAKE || r.kind() == Room.Kind.DOME) {
+        if (r.kind() == Room.Kind.LAKE || r.kind() == Room.Kind.DOME || r.kind() == Room.Kind.FORK) {
             return;
         }
         for (int y = r.y(); y < r.y() + 5; y++) {
@@ -149,6 +152,81 @@ final class Builder {
                 }
             }
         }
+    }
+
+    /** The hall of a short way: a level passage from side to side, with the danger of the layer in its middle. */
+    private void fork(Room r) {
+        int level = r.y() - Branch.PIT;
+        int m = r.shell();
+        for (int x = r.left() - m; x < r.right() + m; x++) {
+            // Along the way, 0 where one comes in from above.
+            int u = (x - r.x()) * r.side() + r.w() / 2;
+            for (int y = r.top() - m; y < r.y() + m; y++) {
+                int here = inFork(r.fill(), u, y - level, x);
+                if (here >= 0) {
+                    brush.put(x, y, here);
+                } else {
+                    // Its own rock behind a lining, and nothing loose.
+                    int host = rock.host(r.tier(), x, y, 9);
+                    boolean edge = lining(r.fill(), u, y - level, x);
+                    brush.put(x, y, edge || Materials.KIND[host] != Kind.SOLID ? wall(r.tier()) : host);
+                }
+            }
+        }
+    }
+
+    private boolean lining(int fill, int u, int v, int x) {
+        return inFork(fill, u - 4, v, x - 4) >= 0 || inFork(fill, u + 4, v, x + 4) >= 0 || inFork(fill, u, v - 4, x) >= 0
+                || inFork(fill, u, v + 4, x) >= 0;
+    }
+
+    /** What is at a spot of the hall, or -1 for rock. @param u from one end to the other @param v down from the walking level */
+    private int inFork(int fill, int u, int v, int x) {
+        float bump = 1.5f + 1.5f * rough.at(x / 8f, fill);
+        int mid = Math.abs(2 * u - Branch.W) / 2;
+        boolean open = v < 0 && v >= -Branch.DOOR + bump;
+        if (u < 0 || u >= Branch.W) {
+            return open ? Mat.AIR : -1;
+        }
+        return switch (fill) {
+            case Mat.SAND -> {
+                // A hopper of loose sand over a crust of 3 px.
+                int high = Math.min(16, (52 - mid) / 2);
+                if (v < -Branch.DOOR - 2) {
+                    yield v >= -Branch.DOOR - 2 - high ? Mat.SAND : -1;
+                }
+                // Earth holds it, which a shot breaks.
+                yield v < -Branch.DOOR + 1 ? mid < 52 ? Mat.LOAM : -1 : v < 0 ? Mat.AIR : -1;
+            }
+            case Mat.OIL -> {
+                float dome = mid >= 60 ? 0 : 6 + 22 * (float) Math.sqrt(1 - mid * mid / 3600f);
+                // Wooden gutters with a little oil hang between the gas and the trough: they carry the fire down.
+                if (mid >= 44 && mid < 60 && v >= -Branch.DOOR - 8 && v < -Branch.DOOR) {
+                    yield mid < 46 || v >= -Branch.DOOR - 2 ? Mat.ROOT : v >= -Branch.DOOR - 7 ? Mat.OIL : Mat.METHANE;
+                }
+                if (v < -Branch.DOOR - 2) {
+                    yield v >= -Branch.DOOR - 2 - dome ? Mat.METHANE : -1;
+                }
+                yield v >= 0 && v < Math.min(12 - bump, (57 - mid) * 1.6f) ? Mat.OIL : open || v < 0 && mid < 60 ? Mat.AIR : -1;
+            }
+            case Mat.WATER -> {
+                // The ceiling comes down below the surface: whoever wants to pass must dive.
+                // Slopes at both ends, to walk in and out.
+                boolean basin = v < Math.min(38 - bump, (67 - mid) * 1.6f);
+                if (mid < 34 && v < 12 - Math.max(0, mid - 26)) {
+                    yield -1;
+                }
+                yield v >= 1 && basin ? Mat.WATER : v >= 0 && basin || open ? Mat.AIR : -1;
+            }
+            default -> {
+                if (v >= 0) {
+                    boolean rockInside = mid < 9 + v / 6 && v >= 1;
+                    yield mid >= 60 - v / 4 || v >= 26 - bump - Math.max(0, mid - 48) || rockInside ? -1 : v >= 10 ? Mat.LAVA : Mat.AIR;
+                }
+                float dome = mid >= 80 ? 0 : 22 * (float) Math.sqrt(1 - mid * mid / 6400f);
+                yield v >= -Branch.DOOR + bump - dome ? Mat.AIR : -1;
+            }
+        };
     }
 
     private static float arch(Room r, int x) {
@@ -274,6 +352,15 @@ final class Builder {
             }
         }
         return false;
+    }
+
+    /** A rock in mid-air right beside a way, where nothing else will do. */
+    void island(int x, int y) {
+        int side = wallDistance(x, y, -1) > wallDistance(x, y, 1) ? -1 : 1;
+        for (int k = 12; k < 34; k++) {
+            int thick = 5 + Math.min(4, Math.min(k - 12, 33 - k) / 2) + Math.round(rough.at(k / 5f, y));
+            brush.rect(x + side * k, y + 10, 1, thick, wall(Biomes.at(y).tier()));
+        }
     }
 
     void ledge(int x, int y) {

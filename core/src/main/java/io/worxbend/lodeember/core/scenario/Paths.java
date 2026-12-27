@@ -4,9 +4,11 @@ import io.worxbend.lodeember.core.cell.CellWorld;
 import io.worxbend.lodeember.core.cell.Kind;
 import io.worxbend.lodeember.core.cell.Mat;
 import io.worxbend.lodeember.core.cell.Materials;
+import io.worxbend.lodeember.core.gen.Fork;
 import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.Deque;
+import java.util.List;
 
 /**
  * Ways for {@link Miner} on squares of 8 px, through caves where there are some and through rock where that is quicker.
@@ -27,10 +29,15 @@ final class Paths {
     private int[] heap = new int[4096];
     private float[] keys = new float[4096];
     private int size;
+    /** Halls of the short ways: open, but not for somebody this clumsy. */
+    private final List<Fork> forks;
+    /** What a square of such a hall costs more. The long way is about 100 squares longer. */
+    private static final float DANGER = 40;
     /** Rows below this are lava, or soon will be. */
     int floor;
 
-    Paths(CellWorld world) {
+    Paths(CellWorld world, List<Fork> forks) {
+        this.forks = forks;
         this.world = world;
         w = world.w / G;
         h = world.h / G;
@@ -131,6 +138,11 @@ final class Paths {
                 sum += Materials.is(m, Materials.HOT) ? 40 : m == Mat.ACID ? 12 : m == Mat.BUILT_METAL ? 30
                         : m == Mat.BLASTSPAR ? 20 : Materials.is(m, Materials.CHOKES) || Materials.KIND[m] == Kind.LIQUID ? 0.6f
                         : Materials.DIG_E16[m] / 16f * DIG;
+            }
+        }
+        for (Fork f : forks) {
+            if (f.inHall(x * G + 4, y * G + 4)) {
+                sum += 30 * DANGER;
             }
         }
         return sum / 30 + scorch(x, y) + ((y + 1) * G > floor ? 200 : 0);

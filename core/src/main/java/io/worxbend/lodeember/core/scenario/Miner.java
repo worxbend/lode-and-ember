@@ -39,6 +39,7 @@ final class Miner implements Scenario.Script {
     private static final int SIGHT = 190;
     private static final int REACH = 24;
     private static final int LOOK = 220;
+    private static final int SAME_ORE = 70;
 
     private RunView run;
     private Paths paths;
@@ -70,6 +71,13 @@ final class Miner implements Scenario.Script {
     /** Places that gave nothing for a long time. */
     private final Deque<Place> empty = new ArrayDeque<>();
     private Place vein;
+    /** Ore it could not get at, as x, y and the tick from which it may be tried again. */
+    private final Deque<int[]> shunned = new ArrayDeque<>();
+    /** The ore it is at now, or null, since when, and what was in the bag then. */
+    private int[] tried;
+    private long triedAt;
+    private long triedLast;
+    private int triedBag;
     private long veinSince;
     /** Where to stay while something needs that, or 0. */
     private int holdX;
@@ -115,7 +123,7 @@ final class Miner implements Scenario.Script {
     public PlayerInput input(long tick, RunView view) {
         if (view != run) {
             run = view;
-            paths = new Paths(view.world());
+            paths = new Paths(view.world(), view.layout().forks());
             way.clear();
             empty.clear();
             planAt = 0;
@@ -127,6 +135,8 @@ final class Miner implements Scenario.Script {
             wasAt = 0;
             nudgeUntil = 0;
             oreAt = 0;
+            shunned.clear();
+            tried = null;
             veinSince = 0;
             over = 0;
             exitAt = 0;
@@ -244,6 +254,10 @@ final class Miner implements Scenario.Script {
             ore = nearestCell(wanted, LOOK);
             oreAt = now + 30;
         }
+        if (ore != null && hopeless()) {
+            ore = null;
+            oreAt = now;
+        }
         if (ore != null) {
             dig(ore[0], ore[1]);
             return;
@@ -266,6 +280,41 @@ final class Miner implements Scenario.Script {
             }
         }
         empty.clear();
+    }
+
+    /**
+     * Ten seconds at the same ore and next to nothing in the bag: under a high ceiling the tank gives out before the work is
+     * done, and it would go up and down for ever. Leaves it alone for two minutes.
+     */
+    private boolean hopeless() {
+        if (tried == null || now - triedLast > 60 || Math.abs(ore[0] - tried[0]) + Math.abs(ore[1] - tried[1]) > SAME_ORE) {
+            tried = ore;
+            triedAt = now;
+            triedBag = run.bag().used();
+        }
+        triedLast = now;
+        if (now - triedAt < 600) {
+            return false;
+        }
+        boolean idle = run.bag().used() - triedBag < 6;
+        if (idle) {
+            shunned.add(new int[] {tried[0], tried[1], (int) now + 7200});
+            if (vein != null && Math.abs(vein.x() - tried[0]) + Math.abs(vein.y() - tried[1]) < 2 * SAME_ORE) {
+                empty.add(vein);
+                vein = null;
+            }
+        }
+        tried = null;
+        return idle;
+    }
+
+    private boolean shunned(int x, int y) {
+        for (int[] s : shunned) {
+            if (now < s[2] && Math.abs(x - s[0]) + Math.abs(y - s[1]) <= SAME_ORE) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private Place nearestVein(String mat) {
@@ -292,7 +341,7 @@ final class Miner implements Scenario.Script {
         for (int dy = -reach; dy <= reach; dy += 2) {
             for (int dx = -reach; dx <= reach; dx += 2) {
                 float d = (float) Math.sqrt(dx * dx + dy * dy) + (dy < -20 ? 30 : 0);
-                if (d < least && wanted.test(world.mat(cx + dx, cy + dy))) {
+                if (d < least && wanted.test(world.mat(cx + dx, cy + dy)) && !shunned(cx + dx, cy + dy)) {
                     least = d;
                     best = new int[] {cx + dx, cy + dy};
                 }

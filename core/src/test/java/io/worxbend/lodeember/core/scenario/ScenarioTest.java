@@ -62,6 +62,10 @@ class ScenarioTest {
             float x = run.player().body().x;
             Scenario s = Scenarios.all().get("descend");
             for (int i = 0; i < 300; i++) {
+                // Ore in the way brings a level, and the run waits for its card.
+                while (run.paused()) {
+                    run.command(new Command.SkipCards());
+                }
                 run.tick(s.script().input(run.tick(), run));
             }
             assertTrue(run.player().body().x > x + 40, "the drill opens a way, moved " + (run.player().body().x - x));

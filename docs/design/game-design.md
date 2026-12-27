@@ -7,7 +7,7 @@ Status: design baseline for the first build. All numbers are starting values to 
 ## 0. Conventions
 
 - 1 cell = 1 px. Distances in px, time in seconds, speeds in px/s. Tick is 60 Hz. World is 2048 x 6144; **y grows downward** in this document, y = 0 is the top of the sky.
-- **Dig energy (E)**: every solid cell has a cost in E. Tools and hits spend E, nearest cells first. There are no tool-tier locks: a weak drill is slow, never blocked.
+- **Dig energy (E)**: every solid cell has a cost in E. Tools and hits spend E, nearest cells first. There are no tool-tier locks: a weak drill is slow, never blocked. Only bedrock never gives way; it answers with sparks, a dull clang and, at most every 12 s, words.
 - **Units**: 16 ore cells = 1 unit of resource. Remainders accumulate per resource, so no ore is lost to rounding.
 - Percent bonuses of the same stat add together, then multiply the base value.
 - "Biome tier" T1 to T4 is the depth layer, top to bottom.
@@ -171,6 +171,23 @@ These also interlock across depths: T2 blastspar opens T3 quartz, T3 rimeglass a
 
 The first step into a changed layer says what it is.
 
+**Two ways down.** Below its first gate the main route of every layer swings far out and back. A short way goes straight on, at least a fifth
+shorter (on average about a third), through a hall of 200 x 100 px with the danger of the layer. It is open and at rest; whoever knows it passes without a scratch.
+
+| Layer | In the hall | Set off by | Then |
+|---|---|---|---|
+| T1 | a hopper of about 1000 loose sand cells over 3 px of earth | a shot or the drill at the ceiling | sand runs out until a heap closes the hole; the wider the hole, the higher the heap in the way |
+| T2 | a trough of oil 110 px long under a dome of methane, two wooden gutters with oil between them | any spark in the gas, any fire on the oil | flash, burning gutters, 8 s of fire in the trough; burnt out it is safe |
+| T3 | a basin of water, the ceiling reaches 12 px below its surface | - | a dive of about 2 s, chilled in this layer |
+| T4 | a pit of lava 120 px wide with a rock in its middle | - | one flight, or two hops |
+
+- The changed layers keep the danger of their tier: loose roof, gas, water and lava are what they are about. With `cond.flooded` the short way of the contract's layer is
+  under water, whichever layer that is.
+- One vein of the layer's best ore (iron, gold, rimeglass, ember) stands beside the way on either side of the hall, out of the layer's usual count.
+- A post with a picture (falling grains, flame, drop, bubbling waves) stands at both ends, and what has been seen of the way is a dashed line on the map in the same colour.
+- On the first expedition T1 has no short way.
+- None of the guarantees below may use a short way: the checks see its hall as solid rock. Enemies use both; what cannot cross takes the main route.
+
 Generation guarantees (checked by tests over many seeds):
 
 - One open main route from the shaft mouth (x = 1290, 26 px wide, just outside the base) to the bottom of T4, at least 20 px wide, never blocked by liquid deeper than 60 px in T1 to T3. In T4 it may cross lava but always with a dry line reachable by a full jetpack tank.
@@ -221,7 +238,7 @@ The board at the Hearth shows 3 contracts, rerolled after every expedition. High
 
 | Parameter | T1 | T2 | T3 | T4 |
 |---|---|---|---|---|
-| Haul: ore and quota (pick one) | 300 Fe or 220 Co | 190 Bs or 180 Au | 220 Rg or 190 Au | 120 Em |
+| Haul: ore and quota (pick one) | 300 Fe or 220 Co | 190 Bs or 180 Au | 220 Rg or 190 Au | 120 Em or 170 Au |
 | Haul: guaranteed supply in the biome | 3x quota | 3x | 3x | 3x |
 | Crucible: molten gold cells needed | - | 900 | 1200 | 1400 |
 | Crucible: guaranteed gold cells in the biome | - | 2.5x | 2.5x | 2.5x |
@@ -235,7 +252,7 @@ The table is what a haul pays, whose ore the player keeps. The contracts that ta
 | Id | Name | Tiers | What is different | Pay | Director budget |
 |---|---|---|---|---|---|
 | `cond.gassy` | Gassy | 1, 2 | 3 more domes of methane in the contract's layer | x1.25 | x1 |
-| `cond.flooded` | Flooded | 1 to 3 | 3 more lakes of water in the layer | x1.15 | x1 |
+| `cond.flooded` | Flooded | 1 to 3 | the short way of the layer is under water (section 5), and up to 3 more lakes | x1.15 | x1 |
 | `cond.rich` | Rich veins | all | veins of the layer hold 40% more ore | x1 | x1.2 |
 | `cond.quiet` | Quiet mountain | all | no side job | x0.8 | x0.75 |
 | `cond.broken_gates` | Broken network | all | gates take no fuel, see section 14 | x1.4 | x1 |
@@ -570,6 +587,7 @@ One line at a time, bottom centre, never pausing. Each is shown until done, then
 |---|---|---|---|
 | `hint.move` | first spawn | A/D to walk, Space to jump, hold Space to fly | flew 40 px |
 | `hint.drill` | near the shaft | Hold right mouse to drill | 100 cells dug |
+| `hint.fork` | a sign of a short way within 170 px | Two ways: the one with the sign is shorter, and dangerous | that sign left behind |
 | `hint.ore` | iron within 80 px | Ore glints. Drill it, then walk over the nuggets | 5 units carried |
 | `hint.shoot` | first enemy on screen | Left mouse to fire | first kill |
 | `hint.gate` | first gate found | Feed it ore, or stand by and crank it. Cranking is loud (in a broken network or once the Deep is awake: Stand by the gate to crank it. Cranking is loud) | gate powered |

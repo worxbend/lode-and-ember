@@ -113,6 +113,9 @@ final class Caves {
             }
         }
         float route = 32f * plan.route.length() * (b.y1() - b.y0()) / (Plan.ROUTE_END - Plan.GROUND);
+        for (Branch way : plan.branches) {
+            route += way.hall().tier() == tier ? 32 * (way.in().length() + way.out().length()) : 0;
+        }
         // Rooms and route overlap with caves that would be there anyway.
         float extra = (rooms + route) * (1 - b.openShare()) / (STEP * STEP);
         int[] histogram = new int[512];
@@ -201,6 +204,10 @@ final class Caves {
             float r = 19 + 9 * fine.at(k / 13f, 3.3f);
             stamp(x + aside, y + 8 * fine.at(k / 15f, 21.7f), Math.max(r, 12));
         }
+        for (Branch b : plan.branches) {
+            narrow(b.in());
+            narrow(b.out());
+        }
         // It widens into a low hall at some of its bends.
         for (int k = 60; k < route.size(); k += 62) {
             float want = fine.at(k * 0.37f, 55.5f);
@@ -210,6 +217,12 @@ final class Caves {
                     (int) x + 90, (int) y + 40, r.shell()))) {
                 hollow(x, y, 48 + 50 * want, 26 + 18 * want);
             }
+        }
+    }
+
+    private void narrow(Tube t) {
+        for (int k = 0; k < t.size(); k += 2) {
+            stamp(t.x()[k], t.y()[k], 15 + 3 * fine.at(k / 13f, 71.3f + t.y()[0]));
         }
     }
 

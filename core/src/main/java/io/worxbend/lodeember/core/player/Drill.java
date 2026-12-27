@@ -43,6 +43,8 @@ final class Drill {
     private static final int BURST_RADIUS = 10;
     private static final float HIT_EVERY = 0.1f;
     private static final int TRIM = 1 << 28;
+    private static final float CLANG_EVERY = 0.35f;
+    private static final float TELL_EVERY = 12;
 
     private final RunContext ctx;
     private final Body body;
@@ -59,6 +61,9 @@ final class Drill {
     private int ember;
     private int rimeglass;
     private float hitWait;
+    /** Seconds until bedrock may clang, and until it may be put in words, again. Neither changes the run. */
+    private float clang;
+    private float told;
 
     /** @param effects gives its owner {@link Status} bits: the cold burst reaches his hands */
     Drill(RunContext ctx, Body body, IntConsumer effects) {
@@ -76,6 +81,8 @@ final class Drill {
     void rest(float dt) {
         sparHeat = Math.max(0, sparHeat - SPAR_COOLING * dt);
         hitWait = Math.max(0, hitWait - dt);
+        clang = Math.max(0, clang - dt);
+        told = Math.max(0, told - dt);
     }
 
     /** @return cells dug */
@@ -84,6 +91,8 @@ final class Drill {
         float reach = Math.min(aim.distance(), REACH);
         int n = survey(aim, reach, radius);
         all.clear();
+        clang = Math.max(0, clang - dt);
+        told = Math.max(0, told - dt);
         float energy = ctx.stats().get(Stat.DRILL_POWER) * dt;
         boolean spar = false;
         for (int i = 0; i < n && energy > 0; i++) {
@@ -105,6 +114,9 @@ final class Drill {
             }
         }
         collect();
+        if (all.total() == 0) {
+            refuse(aim, radius);
+        }
         react(spar, dt);
         bite(aim, reach + radius, dt);
         return all.total();
@@ -148,6 +160,31 @@ final class Drill {
         }
         Arrays.sort(order, 0, n);
         return n;
+    }
+
+    /** Bedrock right in front answers with sparks and a clang, and now and then with words. */
+    private void refuse(Aim aim, int radius) {
+        if (clang > 0) {
+            return;
+        }
+        for (int k = 0; k <= aim.distance() && k <= REACH + radius; k += 2) {
+            int x = (int) Math.floor(aim.x() + aim.dx() * k);
+            int y = (int) Math.floor(aim.y() + aim.dy() * k);
+            int mat = ctx.world().mat(x, y);
+            if (mat == Mat.BEDROCK) {
+                clang = CLANG_EVERY;
+                ctx.events().cue("sfx.bedrock", x, y);
+                ctx.events().cue("vfx.spark", x, y);
+                if (told <= 0) {
+                    ctx.events().emit(new GameEvent.Notice("msg.bedrock"));
+                    told = TELL_EVERY;
+                }
+                return;
+            }
+            if (Materials.blocks(mat)) {
+                return;
+            }
+        }
     }
 
     /** One pile of loot and one puff of dust per material, where its last cell broke. */

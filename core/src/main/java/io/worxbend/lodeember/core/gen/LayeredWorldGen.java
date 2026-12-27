@@ -18,6 +18,8 @@ public final class LayeredWorldGen implements WorldGen {
     static final int GLOWCAPS = 14;
     private static final int ATTEMPTS = 5;
     private static final int REPAIR_ROUNDS = 10;
+    /** Points from the end of a short way to its sign. */
+    private static final int SIGN = 11;
 
     @Override
     public Result generate(RunSpec spec, DoubleConsumer progress) {
@@ -40,7 +42,7 @@ public final class LayeredWorldGen implements WorldGen {
                     continue;
                 }
                 steady.accept(1);
-                return new Result(made.world, new Surface(spec, List.copyOf(made.places)),
+                return new Result(made.world, new Surface(spec, List.copyOf(made.places), made.plan.branches.stream().map(Branch::fork).toList()),
                         new Report(attempt, List.copyOf(report), System.nanoTime() - start));
             } catch (Plan.Failed e) {
                 report.add("attempt " + attempt + ": " + e.getMessage());
@@ -49,7 +51,7 @@ public final class LayeredWorldGen implements WorldGen {
         throw new IllegalStateException("No world for seed " + spec.seed() + ": " + report);
     }
 
-    record Surface(RunSpec spec, List<Place> places) implements Layout {
+    record Surface(RunSpec spec, List<Place> places, List<Fork> forks) implements Layout {
         @Override
         public int baseX() {
             return Plan.BASE_X;
@@ -102,14 +104,25 @@ public final class LayeredWorldGen implements WorldGen {
             brush = new Brush(world);
             builder = new Builder(brush, plan, rock, seed);
             builder.carve(plan.route, 15, Brush.ROUTE);
+            for (Branch b : plan.branches) {
+                builder.carve(b.in(), 13, Brush.TUNNEL);
+                builder.carve(b.out(), 13, Brush.TUNNEL);
+            }
             for (Room r : plan.rooms) {
                 builder.build(r);
             }
             builder.base();
             builder.ledges(plan.route);
+            for (Branch b : plan.branches) {
+                builder.ledges(b.in());
+                builder.ledges(b.out());
+                // For the signs.
+                shelf(b.in(), SIGN);
+                shelf(b.out(), b.out().size() - 1 - SIGN);
+            }
             Links links = new Links(brush, builder, rng);
             // Again and again, because mending a floor may close the way that had cut it.
-            for (int round = 0; round < 5 && links.join(plan.rooms) > 0; round++) {
+            for (int round = 0; round < 5 && links.join(plan) > 0; round++) {
                 plan.rooms.forEach(builder::mendFloor);
             }
             links.protect(plan);
@@ -172,6 +185,15 @@ public final class LayeredWorldGen implements WorldGen {
                 brush.disc(x[0], y[0], 15, Mat.AIR);
                 changed = true;
             }
+            for (int[] at : found.blockedForks()) {
+                Branch b = plan.branches.get(at[0]);
+                Tube t = at[1] == 0 ? b.in() : b.out();
+                float[] x = {t.x()[at[2]]};
+                float[] y = {t.y()[at[2]]};
+                builder.line(new Tube(x, y), 13, b.hall().tier());
+                brush.disc(x[0], y[0], 13, Mat.AIR);
+                changed = true;
+            }
             if (changed) {
                 report.add("route cleared");
                 return true;
@@ -185,6 +207,16 @@ public final class LayeredWorldGen implements WorldGen {
                 brush.disc(plan.route.x()[stuck], y, 17, Mat.AIR);
                 builder.ledge(Math.round(plan.route.x()[stuck]), y);
                 return true;
+            }
+            for (Branch b : plan.branches) {
+                for (Tube t : List.of(b.in(), b.out())) {
+                    if (!found.climbs(t, t == b.in())) {
+                        report.add("a rest in the short way of layer " + b.hall().tier());
+                        int i = t.size() * (2 + round % 3) / 5;
+                        builder.island(Math.round(t.x()[i]), Math.round(t.y()[i]));
+                        changed = true;
+                    }
+                }
             }
             for (Room r : plan.rooms) {
                 if (!r.kind().mustReach()) {
@@ -314,7 +346,7 @@ public final class LayeredWorldGen implements WorldGen {
                     case BOILER -> Place.Type.BOILER;
                     case ARENA -> Place.Type.BOSS_ARENA;
                     case POCKET -> Place.Type.WATER_POCKET;
-                    case LAKE, DOME -> null;
+                    case LAKE, DOME, FORK -> null;
                 };
                 if (type != null) {
                     places.add(new Place(type, r.ref(), r.tier(), r.x(), r.y(), r.w(), r.h()));
@@ -324,9 +356,41 @@ public final class LayeredWorldGen implements WorldGen {
                 }
             }
             places.addAll(veins.places);
+            for (Branch b : plan.branches) {
+                sign(b, b.in(), true);
+                sign(b, b.out(), false);
+            }
             for (int tier = 1; tier <= 4; tier++) {
                 caps(found.grid, found.reached, tier, caps);
             }
+        }
+
+        private void shelf(Tube t, int i) {
+            builder.ledge(Math.round(t.x()[i]), Math.round(t.y()[i]));
+        }
+
+        /** A post at one end of a short way, on the first floor inside. */
+        private void sign(Branch b, Tube t, boolean upper) {
+            int n = t.size();
+            for (int k = SIGN - 6; k < SIGN + 10; k++) {
+                int i = upper ? k : n - 1 - k;
+                int x = Math.round(t.x()[i]);
+                int y = Math.round(t.y()[i]);
+                for (int dx : new int[] {0, -9, 9, -16, 16, -20, 20, -24, 24}) {
+                    int floor = y;
+                    while (floor < y + 26 && !brush.solid(x + dx, floor)) {
+                        floor++;
+                    }
+                    if (floor < y + 26 && floor > y + 4 && brush.solid(x + dx - 3, floor + 2) && brush.solid(x + dx + 3, floor + 2)) {
+                        places.add(new Place(Place.Type.FORK, b.hall().ref(), b.hall().tier(), x + dx, floor, 16, 26));
+                        return;
+                    }
+                }
+            }
+            // Wide open here: then at the mouth of the hall, where there is always a floor.
+            int out = Branch.W / 2 + Branch.SHELL / 2;
+            places.add(new Place(Place.Type.FORK, b.hall().ref(), b.hall().tier(), b.hall().x() + (upper ? -out : out) * b.hall().side(), b.floor(),
+                    16, 26));
         }
 
         /** Glow caps stand on dry, natural floors that can be walked to, spread over the whole layer. */

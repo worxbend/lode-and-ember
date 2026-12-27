@@ -18,6 +18,9 @@ final class Veins {
     /** Extra coal in the Blackdamp Works, as far as there is room. */
     private static final int MORE_COAL = 7;
 
+    /** What lies in the short way, by tier. */
+    static final int[] BEST = {0, Mat.IRON, Mat.GOLD, Mat.RIMEGLASS, Mat.EMBER};
+
     private final Brush brush;
     private final Caves caves;
     private final Plan plan;
@@ -41,6 +44,7 @@ final class Veins {
                     // One of each within sight of the shaft.
                     left -= near(vein, tier, Plan.SHAFT_X, Plan.GROUND, 90, 235, 466, 1);
                 }
+                left -= vein.mat() == BEST[tier] ? bait(vein, tier) : 0;
                 if (vein.mat() == Mat.GOLD) {
                     for (Room r : plan.rooms(Room.Kind.CRUCIBLE)) {
                         left -= r.tier() == tier ? near(vein, tier, r.x(), r.y(), 130, 270, 0, 2) : 0;
@@ -70,6 +74,28 @@ final class Veins {
                 }
             }
         }
+    }
+
+    /** Two veins beside the short way, one on each side of what makes it dangerous. */
+    private int bait(BiomeDef.Vein vein, int tier) {
+        int placed = 0;
+        for (Branch b : plan.branches) {
+            if (b.hall().tier() != tier) {
+                continue;
+            }
+            for (Tube t : List.of(b.in(), b.out())) {
+                for (int tries = 0; tries < 600; tries++) {
+                    int i = rng.below(t.size());
+                    int x = Math.round(t.x()[i]) + (rng.chance(0.5f) ? 1 : -1) * rng.between(20, 34);
+                    int y = Math.round(t.y()[i]) + rng.between(-24, 24);
+                    if (one(vein.mat(), Math.round(vein.cells() * more(tier)), tier, x, y, 50)) {
+                        placed++;
+                        break;
+                    }
+                }
+            }
+        }
+        return placed;
     }
 
     /** Extra veins until a layer holds {@code cells} of an ore. Returns how many it took. */

@@ -66,7 +66,7 @@ final class WorldPicture {
         List<String> repairs = new ArrayList<>();
         LayeredWorldGen.Attempt attempt = new LayeredWorldGen.Attempt(spec, seed, repairs, _ -> {});
         System.out.println((System.nanoTime() - start) / 1_000_000 + " ms\nrepairs " + repairs + "\nproblems " + attempt.problems);
-        WorldGen.Result made = new WorldGen.Result(attempt.world, new LayeredWorldGen.Surface(spec, attempt.places), null);
+        WorldGen.Result made = new WorldGen.Result(attempt.world, new LayeredWorldGen.Surface(spec, attempt.places, attempt.plan.branches.stream().map(Branch::fork).toList()), null);
         for (int t = 1; t <= 4; t++) {
             BiomeDef b = Biomes.BY_TIER.get(t);
             System.out.printf("layer %d: open %.3f, liquid %.3f, lakes %s%n", t, share(made.world(), b, Kind.EMPTY, Kind.GAS),
@@ -75,6 +75,9 @@ final class WorldPicture {
         String name = args[2] + tier + "-" + seed;
         for (int half = 0; half < 2; half++) {
             draw(made, 0, half * 3072, 2048, 3072, 2, new File(folder, name + "-" + (half == 0 ? "top" : "bottom") + ".png"));
+        }
+        for (Fork f : made.layout().forks()) {
+            draw(made, Math.clamp(f.left() - 330, 0, 1188), f.top() - 170, 860, 480, 1, new File(folder, name + "-fork" + f.tier() + ".png"));
         }
         for (int i = 4; i < args.length; i++) {
             int[] c = Arrays.stream(args[i].split(",")).mapToInt(Integer::parseInt).toArray();

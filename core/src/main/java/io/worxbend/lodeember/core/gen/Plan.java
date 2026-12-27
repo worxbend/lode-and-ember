@@ -24,6 +24,11 @@ final class Plan {
     /** Rock between the route and a gate room beside it. */
     private static final int GATE_ASIDE = 66;
     static final int ARENA_FLOOR = 5800;
+    /** The route stays this far from the sides. */
+    private static final int MARGIN = 230;
+    /** Depth in its layer at which the route forks, unless the first gate is too near. */
+    private static final float FORK_DEPTH = 0.38f;
+    private static final float FORK_DEPTH_LAST = 0.3f;
 
     /** px between the first gate and the first chest at most. */
     static final int CHEST_NEAR = 330;
@@ -41,16 +46,31 @@ final class Plan {
     private final Rng rng;
     private final List<Room> firstGates = new ArrayList<>();
     private boolean arenaLeft;
+    /** The short ways, from the top down. */
+    final List<Branch> branches = new ArrayList<>();
+    private final List<Start> starts = new ArrayList<>();
+
+    /** Where a short way leaves the route. @param dir where the route swings to */
+    private record Start(int tier, float x, int y, int dir) {}
 
     Plan(RunSpec spec, long seed) {
         this.spec = spec;
         rng = Rng.of(seed, "gen.route");
         route = route();
+        for (Start s : starts) {
+            branches.add(Branch.between(route, s.tier, Fork.hazard(spec, s.tier), s.x, s.y, s.dir));
+        }
         rooms.addAll(firstGates);
         for (Room gate : rooms) {
             if (clearance(gate) < 24) {
                 throw new Failed(gate.ref());
             }
+        }
+        for (Branch b : branches) {
+            if (clearance(route, b.hall()) < Branch.SHELL + 24) {
+                throw new Failed("the short way of layer " + b.hall().tier());
+            }
+            rooms.add(b.hall());
         }
         rng.reseed(Rng.of(seed, "gen.rooms").next());
         if (spec.contractId().equals("msn.queen")) {
@@ -114,6 +134,9 @@ final class Plan {
             int side = first ? -dir : dir;
             firstGates.add(new Room(Room.Kind.GATE, "gate.t" + tier + "_a", tier, Math.round(x) + side * GATE_ASIDE, gateY,
                     64, 64, 16, -side, 0));
+            if (Fork.in(spec, tier)) {
+                dir = fork(points, tier, Math.max(b.y0() + Math.round(height * (tier == 4 ? FORK_DEPTH_LAST : FORK_DEPTH)), gateY + 166), dir);
+            }
         }
         wander(points, ROUTE_END, dir);
         points.add(new float[] {points.getLast()[0], ROUTE_END});
@@ -124,6 +147,28 @@ final class Plan {
             py[i] = points.get(i)[1];
         }
         return Tube.through(px, py, 3);
+    }
+
+    /** The route swings far out and back, so that a way straight on is much shorter. Returns where it is heading then. */
+    private int fork(List<float[]> points, int tier, int y, int dir) {
+        dir = wander(points, y - 130, dir);
+        int reach = rng.between(310, 370);
+        float x = points.getLast()[0];
+        // To the side with more room.
+        float right = Math.clamp(x, MARGIN + Branch.ASIDE, CellWorld.DEFAULT_W - MARGIN - reach);
+        float left = Math.clamp(x, MARGIN + reach, CellWorld.DEFAULT_W - MARGIN - Branch.ASIDE);
+        int out = Math.abs(right - x) == Math.abs(left - x) ? -dir : Math.abs(right - x) < Math.abs(left - x) ? 1 : -1;
+        x = out > 0 ? right : left;
+        points.add(new float[] {x, y});
+        points.add(new float[] {x + out * reach, y + 130});
+        points.add(new float[] {x + out * reach, y + 190});
+        int end = y + Branch.DROP;
+        points.add(new float[] {x - out * Branch.ASIDE, end});
+        if (y < 5200 && end >= 5200) {
+            arenaLeft = points.getLast()[0] > CellWorld.DEFAULT_W / 2f;
+        }
+        starts.add(new Start(tier, x, y, out));
+        return -out;
     }
 
     /** Adds turns until less than 60 px of height are left above {@code goalY}. */
@@ -150,8 +195,8 @@ final class Plan {
 
     private float clampX(float x, float y) {
         boolean boss = spec.contractId().equals("msn.queen") && y >= 5200;
-        float lo = boss && arenaLeft ? 800 : 230;
-        float hi = CellWorld.DEFAULT_W - (boss && !arenaLeft ? 800 : 230);
+        float lo = boss && arenaLeft ? 800 : MARGIN;
+        float hi = CellWorld.DEFAULT_W - (boss && !arenaLeft ? 800 : MARGIN);
         return Math.clamp(x, lo, hi);
     }
 
@@ -290,12 +335,20 @@ final class Plan {
         return clearance(r) >= r.shell() + 24;
     }
 
-    /** Distance from the edge of a room to the middle of the route. */
+    /** Distance from the edge of a room to the middle of the route or of a short way. */
     float clearance(Room r) {
+        float best = clearance(route, r);
+        for (Branch b : branches) {
+            best = Math.min(best, Math.min(clearance(b.in(), r), clearance(b.out(), r)));
+        }
+        return best;
+    }
+
+    private static float clearance(Tube t, Room r) {
         float best = Float.MAX_VALUE;
-        for (int i = 0; i < route.size(); i++) {
-            float dx = Math.max(0, Math.max(r.left() - route.x()[i], route.x()[i] - r.right()));
-            float dy = Math.max(0, Math.max(r.top() - route.y()[i], route.y()[i] - r.y()));
+        for (int i = 0; i < t.size(); i++) {
+            float dx = Math.max(0, Math.max(r.left() - t.x()[i], t.x()[i] - r.right()));
+            float dy = Math.max(0, Math.max(r.top() - t.y()[i], t.y()[i] - r.y()));
             best = Math.min(best, Tube.dist(dx, dy));
         }
         return best;
@@ -319,17 +372,7 @@ final class Plan {
 
     /** First route point at or below a row. */
     int routeIndex(float y) {
-        int lo = 0;
-        int hi = route.size() - 1;
-        while (lo < hi) {
-            int mid = lo + hi >>> 1;
-            if (route.y()[mid] < y) {
-                lo = mid + 1;
-            } else {
-                hi = mid;
-            }
-        }
-        return lo;
+        return route.routeIndex(y);
     }
 
     List<Room> rooms(Room.Kind kind) {

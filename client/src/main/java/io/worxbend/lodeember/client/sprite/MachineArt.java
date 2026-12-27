@@ -44,6 +44,9 @@ final class MachineArt {
         }
         book.still("poi.shrine", "", 8, 8, f -> shrine(f, true));
         book.still("poi.shrine", "open", 8, 1, f -> shrine(f, false));
+        for (String danger : new String[] {"sand", "oil", "water", "lava"}) {
+            book.still("prop.fork", danger, 60, 1, _ -> sign(danger));
+        }
         book.still("prop.ascender", "", 60, 1, _ -> tower());
         book.still("prop.ascender.lift", "", 60, 1, _ -> lift());
         book.still("prop.counterweight", "", 60, 1, _ -> weight(false));
@@ -426,6 +429,35 @@ final class MachineArt {
                 }
             }
         }
+        return r;
+    }
+
+    /** A post with a picture of what waits on the short way: falling grains, a flame, a drop, waves with bubbles. */
+    private static Raster sign(String danger) {
+        Raster r = new Raster(20, 30);
+        r.rect(8, 16, 4, 14, Palette.TIMBER, 3, true);
+        r.rect(1, 1, 18, 17, Palette.TIMBER, 4, true);
+        r.rect(3, 3, 14, 13, Palette.INK, 1, false);
+        String[] rows = switch (danger) {
+            case "sand" -> new String[] {"aaaaaaaaaaaa", ".aaaa..aaaa.", "............", "...b.....b..", ".b.....b....", "....b.....b.",
+                "............", "....bbbb....", "..bbbbbbbb..", "bbbbbbbbbbbb"};
+            case "oil" -> new String[] {".....b......", ".....bb.....", "....bbb.b...", "...bbbbbb...", "..bbbabbbb..", "..bbaaabbb..",
+                "..bbaaaabb..", "...baaaab...", "....aaaa....", "............"};
+            case "water" -> new String[] {".....a......", ".....aa.....", "....abb.....", "....bbbb....", "...bbbbbb...", "..babbbbbb..",
+                "..babbbbbb..", "..bbabbbbb..", "...bbbbbb...", "....bbbb...."};
+            default -> new String[] {"...b........", "........b...", "....b.......", "............", ".bb...bb...b", "bbbb.bbbb.bb",
+                "aabbbaabbbaa", "aaaaaaaaaaaa", "bbaaaabbaaaa", "aaaaaaaaaaaa"};
+        };
+        int[] ramp = Palette.danger(danger);
+        for (int y = 0; y < rows.length; y++) {
+            for (int x = 0; x < rows[y].length(); x++) {
+                char c = rows[y].charAt(x);
+                if (c != '.') {
+                    r.lit(4 + x, 5 + y, ramp[c == 'a' ? ramp.length - 1 : ramp.length - 3]);
+                }
+            }
+        }
+        r.outline();
         return r;
     }
 

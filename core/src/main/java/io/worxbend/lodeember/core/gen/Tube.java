@@ -14,6 +14,21 @@ record Tube(float[] x, float[] y) {
         return sum;
     }
 
+    /** First point at or below a row, on a line that only goes down. */
+    int routeIndex(float row) {
+        int lo = 0;
+        int hi = size() - 1;
+        while (lo < hi) {
+            int mid = lo + hi >>> 1;
+            if (y[mid] < row) {
+                lo = mid + 1;
+            } else {
+                hi = mid;
+            }
+        }
+        return lo;
+    }
+
     /** Rounds the corners of a polyline and spaces its points evenly. Keeps the ends, and y stays monotonic. */
     static Tube through(float[] px, float[] py, int rounds) {
         for (int r = 0; r < rounds && px.length > 2; r++) {
