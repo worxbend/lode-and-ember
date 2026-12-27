@@ -118,14 +118,18 @@ final class GateSystem implements Gates {
         hurt = false;
     }
 
-    /** Somebody has told where a gate is, and it was left half cranked. */
-    void chart(String id) {
+    /** Somebody has told where a gate is, and it was left half cranked. @return false if that is no help any more */
+    boolean chart(String id) {
         Gate g = find(id);
-        if (g != null && !g.dead && !g.powered) {
+        if (g == null || g.dead || g.powered || g.found && g.progress >= Surveys.CRANKED) {
+            return false;
+        }
+        g.progress = Math.max(g.progress, Surveys.CRANKED);
+        if (!g.found) {
             g.found = true;
-            g.progress = Math.max(g.progress, Surveys.CRANKED);
             run.events().emit(new GameEvent.GateFound(g.id));
         }
+        return true;
     }
 
     private void drown(Gate g) {

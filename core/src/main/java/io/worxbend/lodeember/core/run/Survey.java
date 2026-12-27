@@ -43,9 +43,10 @@ final class Survey {
         return here ? resourceId : Caches.ore(tier).resourceId();
     }
 
-    /** @param at the lectern @param shut chests and shrines that still hold something */
-    void tell(Place at, int choice, List<Place> shut) {
+    /** @param at the lectern @param shut chests and shrines that still hold something @return false if there was nothing new */
+    boolean tell(Place at, int choice, List<Place> shut) {
         int tier = at.tier();
+        int before = known.size();
         switch (choice) {
             case Surveys.FINDS -> {
                 nearest(at, shut, Place.Type.CACHE, "cache");
@@ -54,12 +55,15 @@ final class Survey {
             case Surveys.ORE -> {
                 String mat = Materials.id(Resources.ALL.get(wanted(run.spec().resourceId(), tier)).ore());
                 int id = Materials.byId(mat);
-                run.layout().places(Place.Type.VEIN).stream().filter(p -> p.tier() == tier && p.ref().equals(mat))
+                run.layout().places(Place.Type.VEIN).stream().filter(p -> p.tier() == tier && p.ref().equals(mat) && cells(p, id) > 0)
                         .sorted(Comparator.comparingInt((Place p) -> -cells(p, id))).limit(Surveys.VEINS)
                         .forEach(p -> known.add(new Marker("lode", p.x(), p.y() - p.h() / 2)));
             }
-            default -> run.gateSystem().chart("gate.t" + tier + "_b");
+            default -> {
+                return run.gateSystem().chart("gate.t" + tier + "_b");
+            }
         }
+        return known.size() > before;
     }
 
     private void nearest(Place from, List<Place> shut, Place.Type type, String name) {

@@ -21,3 +21,6 @@ captures/
 
 # Packages made by scripts/package.sh
 /dist/
+
+# Native libraries LWJGL unpacks where it cannot use the temp folder
+.lwjgl/

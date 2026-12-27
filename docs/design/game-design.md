@@ -212,6 +212,7 @@ leaving without a choice keeps it. It tells one of three things about its layer,
 - *Second gate*: it counts as found and is half cranked.
 
 What it told stands on the map until the player comes within 60 px; the nearest has a small arrow while there is no other find to point at. Reading makes 8 points of noise.
+A page with nothing new (every cache and shrine used, the veins gone, the gate cranked, awake or drowned) says so and leaves the choice open.
 
 Generation guarantees (checked by tests over many seeds):
 

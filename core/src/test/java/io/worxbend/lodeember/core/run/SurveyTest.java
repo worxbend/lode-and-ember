@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.worxbend.lodeember.core.api.Command;
+import io.worxbend.lodeember.core.api.GameEvent;
 import io.worxbend.lodeember.core.api.GateView;
 import io.worxbend.lodeember.core.api.Marker;
 import io.worxbend.lodeember.core.api.PlayerInput;
@@ -12,6 +13,7 @@ import io.worxbend.lodeember.core.api.Prop;
 import io.worxbend.lodeember.core.gen.Place;
 import io.worxbend.lodeember.core.meta.Surveys;
 import io.worxbend.lodeember.core.scenario.Scenarios;
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.ResourceLock;
@@ -69,6 +71,29 @@ class SurveyTest {
             GateView g = run.gates().stream().filter(v -> v.id().equals("gate.t2_b")).findFirst().orElseThrow();
             assertTrue(g.found() && !g.powered());
             assertEquals(Surveys.CRANKED, g.crank01(), 0.001f);
+        }
+    }
+
+    /** A page without news must not use up the lectern. */
+    @Test
+    void aPageThatTellsNothingNewCostsNothing() {
+        try (Expedition run = Scenarios.all().get("landing2").start(5)) {
+            List<String> heard = new ArrayList<>();
+            Prop at = lectern(run);
+            GateView g = run.gates().stream().filter(v -> v.id().equals("gate.t2_b")).findFirst().orElseThrow();
+            run.player().teleport(g.x(), g.y());
+            for (int i = 0; i < 60 * 40 && run.gates().stream().noneMatch(v -> v.id().equals(g.id()) && v.powered()); i++) {
+                run.tick(IDLE);
+            }
+            assertTrue(run.gates().stream().anyMatch(v -> v.id().equals(g.id()) && v.powered()));
+            run.player().teleport(at.x(), at.y());
+            run.drain(_ -> { });
+            read(run, Surveys.GATE);
+            run.drain(e -> heard.add(e instanceof GameEvent.Notice n ? n.id() : e instanceof GameEvent.GateFound ? "found" : ""));
+            assertEquals("idle", lectern(run).state(), "still to be read");
+            assertTrue(heard.contains("msg.survey_old") && !heard.contains("found") && !heard.contains("msg.joy.survey"), heard.toString());
+            read(run, Surveys.ORE);
+            assertEquals(3, run.known().size());
         }
     }
 }

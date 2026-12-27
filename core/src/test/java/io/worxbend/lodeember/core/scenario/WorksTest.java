@@ -133,6 +133,18 @@ class WorksTest {
             tick(PlayerInput.DRILL | (along() < 48 == dir > 0 ? PlayerInput.RIGHT : along() > 52 == dir > 0 ? PlayerInput.LEFT : 0), x(50), sign.y() + 60);
         }
         assertTrue(count(Mat.WATER, 10, 140, 0, 28) <= 250, "left: " + count(Mat.WATER, 10, 140, 0, 28));
+        // Up through the hole again, if one has dropped into the sump.
+        for (int i = 0; i < 600 && run.player().body().footY() > sign.y() + 26; i++) {
+            tick((along() < 50 == dir > 0 ? PlayerInput.RIGHT : PlayerInput.LEFT) | (i % 90 < 60 ? PlayerInput.JUMP : 0), x(50), sign.y());
+        }
+        for (int i = 0; i < 400 && Math.abs(along() - 74) > 6; i++) {
+            tick((along() < 74 == dir > 0 ? PlayerInput.RIGHT : PlayerInput.LEFT), prize.x(), prize.y());
+        }
+        for (int i = 0; i < 60; i++) {
+            tick(0, prize.x(), prize.y());
+        }
+        openChest();
+        solved();
     }
 
     /** Or dive for it. */

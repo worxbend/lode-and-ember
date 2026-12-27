@@ -118,8 +118,11 @@ final class Pois {
             if (p.id == id && p.place.type() == Place.Type.LANDING && !p.spent && !run.player().dead() && !run.phase().ended()
                     && choice >= 0 && choice < Surveys.CHOICES && Math.abs(b.centerX() - p.place.x()) <= REACH + 4
                     && Math.abs(b.footY() - p.place.y()) <= 24) {
+                if (!survey.tell(p.place, choice, all.stream().filter(o -> !o.spent).map(o -> o.place).toList())) {
+                    run.notice("msg.survey_old");
+                    return;
+                }
                 p.spent = true;
-                survey.tell(p.place, choice, all.stream().filter(o -> !o.spent).map(o -> o.place).toList());
                 run.director().noise(Surveys.NOISE);
                 run.events().cue("sfx.cache_open", p.place.x(), p.place.y() - 12);
                 run.notice("msg.joy.survey");
