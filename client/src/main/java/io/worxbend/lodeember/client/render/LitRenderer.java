@@ -17,6 +17,10 @@ import io.worxbend.lodeember.core.phys.Body;
 final class LitRenderer implements GameRenderer {
     /** Light above this makes a place known. */
     private static final float SEEN = 0.12f;
+    /** With the lights out so much is left of the light that is everywhere; lamps, lava and glowing eyes keep theirs. */
+    private static final float GLOOM = 0.4f;
+    /** px of way down over which the lights go out. */
+    private static final float DUSK = 120;
     private static final int LIGHT_ROUNDS = 4;
 
     private final Settings settings;
@@ -174,6 +178,12 @@ final class LitRenderer implements GameRenderer {
                 run.stats().rank("up.prospector") > 0 || Conditions.is(run.spec(), Conditions.LIGHTS_OUT), b.centerX(), b.centerY());
     }
 
+    /** The surface keeps its evening; below it the dark comes step by step, not from one frame to the next. */
+    static float gloom(int below, boolean brighter) {
+        float least = GLOOM * (brighter ? 1.6f : 1);
+        return 1 - (1 - least) * Math.clamp(below / DUSK, 0, 1);
+    }
+
     private void describe(RunView run, int left, int top) {
         PlayerView p = run.player();
         int ground = run.layout().groundY();
@@ -184,12 +194,13 @@ final class LitRenderer implements GameRenderer {
         BiomeLook.ambient(ground, top, variants, look.ambientTop);
         BiomeLook.ambient(ground, top + WorldPainter.H, variants, look.ambientBottom);
         float bright = settings.brighterCaves ? 1.6f : 1;
+        look.gloom = Conditions.is(run.spec(), Conditions.LIGHTS_OUT) ? gloom(top - ground, settings.brighterCaves) : 1;
         float dusk = 1 - 0.09f * Math.clamp((int) (run.director().minute() / 4), 0, 3);
         for (int k = 0; k < 3; k++) {
-            look.ambientTop[k] *= bright * (top < ground ? dusk : 1);
-            look.ambientBottom[k] *= bright;
+            look.ambientTop[k] *= bright * look.gloom * (top < ground ? dusk : 1);
+            look.ambientBottom[k] *= bright * look.gloom;
         }
-        // The deep glows red before the tide is in sight.
+        // The deep glows red before the tide is in sight, also with the lights out: it is a warning.
         float gap = run.tideY() == Integer.MAX_VALUE ? 1e6f : Math.max(0, run.tideY() - p.body().footY());
         float dread = Math.clamp(1 - gap / 500, 0, 1);
         look.ambientTop[0] += 0.10f * dread;

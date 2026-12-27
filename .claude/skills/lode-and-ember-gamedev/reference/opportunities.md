@@ -21,13 +21,13 @@ seen in the code, "measured" means a run, "idea" is a judgement. The last measur
   watch whether a player without them finds the fight fair.
 - **The loose roof** of the short way in layer 1 is the mildest hazard: a small heap that hurt nobody in play.
 
-- **Choke the Vents** can be done lazily: with the siphon a vent is out in 12 to 24 s, and standing beside it lets water condense
-  until it is out in about 75 s (measured in the test yard). Whether twice the pay fits needs a person.
-- **The lava in tiers 3 and 4** now comes close: 31 to 360 px in ten flights of the bot, and it caught it twice in the last reference.
-  Whether that is a chase or a punishment for shards needs a person. `Tide.DEEP_SPEED` and `Tide.WANTED` are the numbers.
-- **The queen's cracks** (`MotherFurnace.WEAR`) come after every vent, also if nobody hurt her: waiting out seven of them may be the lazy way (read).
-- **Lights out** darkens the rock near the player by only 5 to 15% (measured in one scene) and still pays a fifth more.
-- **The dam**, the old work of layer 4: flying across is easy and pays the same as the careful answer.
+- **Choke the Vents** still goes out by itself for whoever stands beside it for 67 s (the soft-lock rule, measured in the test yard). Three of them are
+  slower than any other way, but safe. The siphon no longer carries the lava away.
+- **The lava in tiers 3 and 4** comes under 300 px for 42 s of a flight in the median and caught 1 of 14 bots (`docs/testing.md`). Whether 2 px/s at the
+  heels still frightens needs a person. `Tide.SLOWEST`, `CLOSE` and `CREEP` are the numbers.
+- **Lights out** takes 25 to 35% of the light of the whole picture in layers 2 to 4 (measured on `dark_tier2` to `dark_tier4`). Whether that is worth a fifth more pay
+  needs a person.
+- **Haul of tier 3** was won 8 of 8 times by the bot on fresh seeds: soft, if anything.
 
 ## Reading the picture
 

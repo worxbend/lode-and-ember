@@ -96,6 +96,7 @@ final class ScreenShaders {
             uniform vec3 u_ambientBottom;
             uniform vec4 u_lampAt;
             uniform float u_lampReach;
+            uniform float u_gloom;
             uniform vec3 u_lampColor;
             uniform float u_time;
             uniform float u_shimmer;
@@ -155,7 +156,7 @@ final class ScreenShaders {
                 }
                 vec3 halo = texture(u_halo, vec2(v_uv.x, 1.0 - v_uv.y)).rgb;
                 vec3 ambient = mix(u_ambientTop, u_ambientBottom, v_uv.y) * mix(0.52, 1.0, known);
-                ambient = max(ambient, vec3(0.085, 0.10, 0.125) * known);
+                ambient = max(ambient, vec3(0.085, 0.10, 0.125) * known * u_gloom);
                 float ahead = clamp(1.0 - (u_tide - world.y) / 46.0, 0.0, 1.0);
                 vec3 light = ambient + min(vec3(1.2), grid.rgb * 1.8) + lamp(world) * u_lampColor + halo * 1.1
                         + vec3(1.0, 0.42, 0.12) * ahead * ahead * 0.9 + dither(p) * 0.035;

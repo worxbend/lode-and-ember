@@ -9,6 +9,7 @@ import io.worxbend.lodeember.core.api.Damage;
 import io.worxbend.lodeember.core.api.GameEvent;
 import io.worxbend.lodeember.core.cell.Mat;
 import io.worxbend.lodeember.core.gen.Place;
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -109,14 +110,36 @@ class MotherFurnaceTest {
     }
 
     @Test
-    void every_vent_leaves_cracks_so_that_no_fight_goes_on_for_ever() {
+    void waiting_beside_her_does_not_crack_her() {
         try (Cave c = cave()) {
             MotherFurnace m = wake(c);
+            float whole = m.toll(Damage.Kind.BULLET, 0);
+            for (int k = 0; k < 3; k++) {
+                // Water of her own steam may quench her as well.
+                for (int i = 0; i < 40 * 60 && m.variant() == 0; i++) {
+                    c.safeTicks(1);
+                }
+                assertTrue(m.variant() != 0, "she vents");
+                for (int i = 0; i < 30 * 60 && m.variant() != 0; i++) {
+                    c.safeTicks(1);
+                }
+            }
+            assertEquals(whole, m.toll(Damage.Kind.BULLET, 0), 0.001f);
+        }
+    }
+
+    @Test
+    void every_vent_in_which_she_is_hurt_leaves_cracks_so_that_no_fight_goes_on_for_ever() {
+        try (Cave c = cave()) {
+            MotherFurnace m = wake(c);
+            List<String> said = new ArrayList<>();
+            c.run.events().on(GameEvent.Notice.class, n -> said.add(n.id()));
             float last = m.toll(Damage.Kind.BULLET, 0);
             for (int k = 0; k < 9; k++) {
                 for (int i = 0; i < 40 * 60 && m.variant() == 0; i++) {
                     c.safeTicks(1);
                 }
+                c.hit(m, 100, Damage.Kind.BULLET);
                 for (int i = 0; i < 10 * 60 && m.variant() != 0; i++) {
                     c.safeTicks(1);
                 }
@@ -125,6 +148,11 @@ class MotherFurnaceTest {
                 last = now;
             }
             assertEquals(1, last, 0.001f);
+            assertEquals(7, said.stream().filter("msg.joy.queen_cracks"::equals).count(), "a line for each crack");
+            for (int i = 0; i < 60 * 60; i++) {
+                c.safeTicks(1);
+            }
+            assertFalse(said.contains("msg.queen_whole"), "nothing is asked for any more once she has all of them");
             bring(m, 0.9f);
             float worn = m.health;
             m.recover();

@@ -27,6 +27,8 @@ final class Pipeline implements Disposable {
         final float[] ambientTop = new float[3];
         final float[] ambientBottom = new float[3];
         float lampPower = 1;
+        /** Factor on the least light of known places; the ambient light has it already. */
+        float gloom = 1;
         boolean shimmer = true;
         /** 0 to 1, head under a liquid. */
         float under;
@@ -144,6 +146,7 @@ final class Pipeline implements Disposable {
         compose.setUniform3fv("u_ambientTop", look.ambientTop, 0, 3);
         compose.setUniform3fv("u_ambientBottom", look.ambientBottom, 0, 3);
         compose.setUniformf("u_lampReach", beam.reach);
+        compose.setUniformf("u_gloom", look.gloom);
         compose.setUniformf("u_lampAt", beam.x, beam.y, beam.aim, look.lampPower);
         compose.setUniformf("u_lampColor", 1.28f, 1.14f, 0.90f);
         compose.setUniformf("u_time", look.tick % 100_000);
