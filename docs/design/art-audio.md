@@ -1,6 +1,6 @@
 # Lode & Ember: Art and Audio Direction
 
-Status: baseline for the first build. Names, ids and sizes follow `game-design.md`; where the two disagree on rules, that document wins, and on looks, this one does.
+Status: how the game on `main` looks and sounds. Names, ids and sizes follow `game-design.md`; where the two disagree on rules, that document wins, and on looks, this one does.
 
 | Proof | Shows |
 |---|---|

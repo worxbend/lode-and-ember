@@ -79,8 +79,8 @@ and captions, and assists: less damage taken and a slower game. Assists cost not
 ## Install
 
 Get the newest version from the [releases page](https://github.com/worxbend/lode-and-ember/releases/latest);
-[CHANGELOG.md](CHANGELOG.md) says what is new, and what will come with the next one: this page describes `main`. The packages bring their own Java. They need a graphics driver with OpenGL
-3.2. Pick `amd64` for Intel and AMD, `arm64` for ARM.
+[CHANGELOG.md](CHANGELOG.md) says what is new, and what will come with the next one: this page describes `main`. The packages
+bring their own Java. They need a graphics driver with OpenGL 3.2. Pick `amd64` for Intel and AMD, `arm64` for ARM.
 
 | File | How to start it |
 |---|---|

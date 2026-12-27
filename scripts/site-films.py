@@ -42,9 +42,9 @@ def film(name):
     settings = s.dir / "data/share/lode-and-ember/settings.json"
     settings.parent.mkdir(parents=True, exist_ok=True)
     settings.write_text(json.dumps({"format": "lode-ember-settings", "version": 1, "settings": {"hints": False}}))
-    s.start(scenario, seed, "auto", "960x540", True)
     shots = []
     try:
+        s.start(scenario, seed, "auto", "960x540", True)
         if before:
             s.order("step", ticks=before, bot=True)
         for i, order in enumerate(orders):
@@ -61,6 +61,8 @@ def film(name):
                         "-preset", "slow", "-crf", str(crf), "-pix_fmt", "yuv420p", "-movflags", "+faststart", out], check=True)
         if out.stat().st_size <= LARGEST:
             break
+    else:
+        raise Trouble(f"{out} stays above {LARGEST} bytes")
     subprocess.run([*LIMIT, "magick", shots[int(poster * 60 / EVERY)], "-quality", "80", MEDIA / f"{name}.webp"], check=True)
     print(f"{name}: {len(shots)} pictures, {out.stat().st_size} bytes at crf {crf}", flush=True)
 

@@ -23,7 +23,7 @@ Saves from 0.1.0 go on as they are.
   for more pay. Each makes your tank smaller, calls enemies and has the lava climb faster. The nearest gate is still the safe
   way, and leaves them behind.
 - **Counterweights.** Two hang beside the Ascender, and in each act of the siege one sticks and halves its speed. Stand by it for
-  three seconds and it falls, on whoever is below. The first expedition has only one, and the guide explains it.
+  three seconds and it falls, on whoever is below. On the first expedition it happens only once, and the guide explains it.
 - **No two sieges alike.** Two of the three acts are drawn from five kinds. New are nests on the roofs, sappers that run for your
   walls and turrets, and lines of balloons. The plan is told when the Deep wakes and stays on the screen. Overtime draws from
   all of them too.
@@ -35,8 +35,8 @@ Saves from 0.1.0 go on as they are.
 
 - **Choke the Vents**, a new contract from tier 2 on: three bowls of lava to put out. Break the water above them, spray, freeze, or
   cut the grate and let the lava run into the sump below. A vent that is out stays out.
-- **Four conditions that change a rule.** Brittle rock: blasts dig twice as wide. Lights out: half the lamp, but ore glows. Heavy
-  ore: a full bag slows you, and the Vault adds a quarter. Restless: waves without a lull, but no weight sticks in the siege.
+- **Four conditions that change a rule.** Brittle rock: blasts dig twice as wide, yours and theirs. Lights out: half the lamp, but
+  ore glows. Heavy ore: a full bag slows you, and the Vault adds a quarter. Restless: waves without a lull, but no weight sticks in the siege.
 - **Mother Furnace.** The ice over her can be shot down: it drips while her plates are hot, and the nearest block is marked when
   the fight begins and after she vents. Every vent and every quenching leaves cracks in her plates, so long fights come to an end.
 - The water of the three boilers lies in different places: beside, above behind a shaft of sand, or below the floor.
@@ -56,7 +56,7 @@ Saves from 0.1.0 go on as they are.
 - **Five pair cards.** Own both halves and the next hand has their pair: Steam Burst, Live Water, Quarryman, Scorched Soles or Deep
   Charge. A card says what it belongs with.
 - Rivets add up: a body that carries five takes half as much again from every further one. On the Mother Furnace they melt.
-- The Cinder Sprayer does less damage and spares those behind the first three, though all still catch fire.
+- The Cinder Sprayer does less damage, and less than half of it to those behind the first three. All still catch fire.
 
 ### Smaller changes and fixes
 

@@ -18,6 +18,8 @@
 
 4. **Afterwards, on the website:** as soon as the release page is up, delete the line `<p class="soon">` and the comment above it in
    `site/index.html` and push that. It says that the films show more than the download has, which is then no longer true.
+   In the same change, name the vents in the list "One expedition" of that page: "restart dead boilers, choke lava vents, or go for
+   the Furnace". They are left out there because 0.1.0 does not have them.
    (Not before: the site goes online with every push to `main`, while its downloads stay the last release.) When `main` again
    shows something on the site that the last release lacks, put the line back.
 

@@ -1,6 +1,6 @@
 # Lode & Ember: Engine Design
 
-Status: baseline for the first build. Companion to `game-design.md` (rules, ids, numbers) and `art-audio.md` (look, light, sound). Where this file and those disagree about *what the game does*, they win; about *how the code does it*, this file wins.
+Status: how the code on `main` works. Companion to `game-design.md` (rules, ids, numbers) and `art-audio.md` (look, light, sound). Where this file and those disagree about *what the game does*, they win; about *how the code does it*, this file wins.
 
 **Evidence labels.** *Measured* = run in a throwaway prototype on this machine. *Checked* = read from the real file or a real run. Everything else is design and still has to be proven by the tests in section 15.
 
