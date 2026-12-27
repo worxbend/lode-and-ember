@@ -81,6 +81,52 @@ final class SpriteTables {
             ll.sss.bbbbbb.ss..
             l..ll.............
             """);
+        // The same weapons with their part from the Forge: a changed detail of a few px.
+        GRIDS.put("wpn.rivet_gun@1", """
+            ....bbbb..........
+            .ssssssssssssssSS.
+            sssKEKEKsssssssSSS
+            .lllssssssbbb..SS.
+            .ll..ll...........
+            .l................
+            """);
+        GRIDS.put("wpn.scattergun@1", """
+            .......ssssssssss.
+            ..ssssssKKKKKKKKSb
+            lllsssbbssssssssSb
+            lll.ll.ttttKKKKKSb
+            ll...l............
+            """);
+        GRIDS.put("wpn.mortar@1", """
+            ...bB.sssssssssss
+            ..bYYbssYssssssKS
+            .bbYbbssssssssKKS
+            lllbbbssssssssssS
+            ll.ll..tt........
+            l...l............
+            """);
+        GRIDS.put("wpn.flamer@1", """
+            ....bbbbbbsss.....
+            .sssbbbbbbssssssbb
+            lsssKKKKKsssssssbK
+            ll.oooooooo....sbb
+            l..oooooooo.....Y.
+            ....llll..........
+            """);
+        GRIDS.put("wpn.cryo_lance@1", """
+            ...ssss...........
+            .ssCCCCssssss.S...
+            lssCiiCsswwwssSiCC
+            ll.CCCC..ssss.S...
+            l...ll............
+            """);
+        GRIDS.put("wpn.arc_coil@1", """
+            ....ss.C.C.C..bb..
+            ..sssssbCbCbCbsbb.
+            llssGGsssssssssssS
+            ll.sss.bbbbbb.sbb.
+            l..ll.........bb..
+            """);
         GRIDS.put("tool.drill", """
             ...ssss.......
             .bbssssbSs....
@@ -347,6 +393,19 @@ final class SpriteTables {
             """);
         GRIDS.put("shot.rivet", """
             YYWW
+            """);
+        GRIDS.put("shot.bolt", """
+            sSSSSYW
+            sSSSSYW
+            """);
+        GRIDS.put("shot.ice_bolt", """
+            ..CCCii..
+            CCCCiiiiW
+            ..CCCii..
+            """);
+        GRIDS.put("shot.rod", """
+            bssssC
+            bssssC
             """);
         GRIDS.put("shot.pellet", """
             YW

@@ -37,6 +37,11 @@ public final class Lightning {
     /** A bolt to look at; lights gas on its way. */
     public void bolt(float x0, float y0, float x1, float y1) {
         ctx.events().emit(new GameEvent.Beam("vfx.arc", x0, y0, x1, y1));
+        burnGas(x0, y0, x1, y1);
+    }
+
+    /** What a current through the air does to it: methane on its way becomes flame. */
+    void burnGas(float x0, float y0, float x1, float y1) {
         CellWorld world = ctx.world();
         float dx = x1 - x0;
         float dy = y1 - y0;

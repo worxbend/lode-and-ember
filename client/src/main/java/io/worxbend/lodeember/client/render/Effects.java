@@ -482,7 +482,7 @@ final class Effects {
         if (bolts.size() < 60) {
             bolts.add(new Bolt(b.id(), b.x0(), b.y0(), b.x1(), b.y1(), now, arc ? 5 : b.id().contains("siphon") ? 8 : 3));
         }
-        if (b.id().contains("siphon")) {
+        if (b.id().contains("siphon") || b.id().contains("fence")) {
             return;
         }
         if (arc) {
@@ -496,7 +496,7 @@ final class Effects {
     }
 
     static boolean cold(String beamId) {
-        return beamId.contains("cryo") || beamId.contains("frost") || beamId.contains("cold");
+        return beamId.contains("cryo") || beamId.contains("fence") || beamId.contains("frost") || beamId.contains("cold");
     }
 
     private void stream(Kind k, GameEvent.Beam b, int count, float spread) {

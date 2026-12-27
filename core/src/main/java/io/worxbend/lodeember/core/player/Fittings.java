@@ -13,17 +13,17 @@ public final class Fittings {
     public static final Registry<FittingDef> ALL = new Registry<>("fitting", FittingDef::id);
 
     static {
-        add("fit.bolts", "wpn.rivet_gun", "Through Bolts", "Heavy bolts that pass through two bodies", "Half as many shots", 2, 3,
+        add("fit.bolts", "wpn.rivet_gun", "Through Bolts", "Heavy bolts that pass through two bodies", "Half as many shots, so less for a single giant", 2, 3,
                 2, "120 Fe 60 Co");
         add("fit.double", "wpn.scattergun", "Double Trigger", "Both barrels at once. The kick throws you", "Three shots, then reload", 2,
                 0.75f, 2, "120 Fe 60 Co");
-        add("fit.air_fuse", "wpn.mortar", "Air Fuse", "Bursts wide in front of enemies, never hurts you", "Digs no rock", 1, 1,
+        add("fit.air_fuse", "wpn.mortar", "Air Fuse", "Bursts wide in the air, never hurts you", "Digs no rock", 1, 1,
                 2, "150 Fe 60 Co 20 Au");
-        add("fit.nozzle", "wpn.flamer", "Raw Nozzle", "Pours raw oil. Let go to light it", "No flame while it pours", 1, 10,
+        add("fit.nozzle", "wpn.flamer", "Raw Nozzle", "Pours raw oil. Let go to light it", "No flame while it pours. The oil burns you too", 1, 10,
                 3, "160 Fe 80 Co 30 Au");
-        add("fit.icicle", "wpn.cryo_lance", "Icicle Press", "Shoots icicles that freeze a pool from afar", "No stream", 8, 1.25f,
+        add("fit.icicle", "wpn.cryo_lance", "Icicle Press", "Shoots icicles that freeze a pool from afar", "No stream: weak against a crowd", 8, 1.25f,
                 3, "180 Fe 80 Co 40 Rg");
-        add("fit.fence", "wpn.arc_coil", "Fence Rods", "Shoot rock twice: a live fence between two rods", "Rock shots cost 5 rounds", 1, 3,
+        add("fit.fence", "wpn.arc_coil", "Fence Rods", "Shoot rock twice: a live fence between two rods", "A third fewer shots", 1, 2,
                 4, "220 Fe 100 Co 40 Rg");
     }
 

@@ -117,12 +117,12 @@ final class Crater {
                 }
                 yield true;
             }
-            case SOLID -> solid(x, y, c, m, rim, share, strength, dirX, dirY, out);
+            case SOLID -> solid(b, x, y, c, m, rim, share, strength, dirX, dirY, out);
         };
     }
 
-    private boolean solid(int x, int y, int c, int m, boolean rim, float share, float strength, float dirX, float dirY, Yield out) {
-        if (Materials.is(m, Materials.INDESTRUCTIBLE)) {
+    private boolean solid(Blast b, int x, int y, int c, int m, boolean rim, float share, float strength, float dirX, float dirY, Yield out) {
+        if (Materials.is(m, Materials.INDESTRUCTIBLE) || b.gentle() && (m == Mat.BLASTSPAR || strength * 16 < Materials.DIG_E16[m])) {
             return false;
         }
         if (m == Mat.BLASTSPAR && !Cell.wet(c)) {

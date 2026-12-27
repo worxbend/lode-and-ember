@@ -359,7 +359,7 @@ public final class StructureSystem implements Structures {
     /** The player's own explosions do as little to his structures as to him. */
     @Override
     public void blast(Blast blast) {
-        float own = blast.source() == PLAYER ? ctx.stats().get(Stat.SELF_BLAST) : 1;
+        float own = blast.source() == PLAYER ? blast.gentle() ? 0 : ctx.stats().get(Stat.SELF_BLAST) : 1;
         for (Built b : standing) {
             float share = Sweep.blastShare(b.box, blast);
             if (share <= 0) {

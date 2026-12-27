@@ -77,7 +77,7 @@ class IdsTest {
         all(find(CORE, "cue\\(\"(vfx\\.[a-z_]+)\""), id -> effects.contains("case \"" + id + "\""));
         // Lines are told apart by a word in the id.
         all(find(CORE, "Beam\\(\"(vfx\\.[a-z_]+)\""),
-                id -> Set.of("vfx.arc", "vfx.cryo", "vfx.flame", "vfx.flame_cone", "vfx.siphon").contains(id));
+                id -> Set.of("vfx.arc", "vfx.fence", "vfx.cryo", "vfx.flame", "vfx.flame_cone", "vfx.siphon").contains(id));
     }
 
     @Test
