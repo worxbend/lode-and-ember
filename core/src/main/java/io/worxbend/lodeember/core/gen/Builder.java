@@ -137,6 +137,8 @@ final class Builder {
             case 3 -> bell(cx, top);
             default -> face(cx, top);
         }
+        // No tunnel through what hangs there.
+        brush.flag(cx - 60, top - 16, 120, 88, Brush.SEALED | Brush.WALL);
         // Shoulders at both ends, out of the way of the route.
         int end = r.side() > 0 ? r.left() : r.right() - 1;
         for (int k = 0; k < 14; k++) {
