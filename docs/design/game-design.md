@@ -166,7 +166,7 @@ These also interlock across depths: T2 blastspar opens T3 quartz, T3 rimeglass a
 |---|---|---|---|---|
 | T1 | Dust Galleries | sandstone and stone, about 17% loose sand and gravel behind a 3 px crust, 40 px off the route and away from rooms; no roots | as usual | pale ochre |
 | T2 | Blackdamp Works | mostly stone | 11 oil and 11 gas pools (7 and 5), water in place of acid, up to 7 more coal veins | grey-green |
-| T3 | Drowned Halls | stone with more quartz, no ice, no falling icicles | 28 scattered waters (14) | deep teal |
+| T3 | Drowned Halls | stone with more quartz, no ice but in the landing and the foundry, no falling icicles | 28 scattered waters (14) | deep teal |
 | T4 | Glass Deep | obsidian from noise 0.35 (0.52): nearly twice as much | 11 scattered lavas (22), 10 small waters | violet black |
 
 The first step into a changed layer says what it is.

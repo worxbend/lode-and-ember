@@ -47,7 +47,7 @@ final class Pois {
         for (Place p : run.layout().places()) {
             switch (p.type()) {
                 case CACHE, STORE -> {
-                    if (!p.ref().equals("poi.cache")) {
+                    if (p.type() == Place.Type.STORE && !p.ref().equals("poi.cache")) {
                         continue;
                     }
                     ContractTypes.Quota ore = Caches.ore(p.tier());
