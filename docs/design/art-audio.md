@@ -364,7 +364,7 @@ Coordinates are on the 480x270 canvas, origin top left. **Panel style**: INK 0 o
 | Level | 5, 29 | "Lv 7" |
 | Kills in a row | 5, 42, 42, 13 | from 5 kills: "5 in a row" (large text "x5") and a bar with the time left for the next; what is below moves down. Gone without a word when the chain ends |
 | Air, status effects | 5, 41, 90, 9 | only while relevant: icon and shrinking bar |
-| Contract | 329, 6, 146, 33 | name, count, bar, "Wave in 0:42", "Wave" or, while the director is off, "Quiet for now"; depth. Directly below it the current step (guide panel, or task line: 10 s after a change, for The Pour, Cold Boilers and Choke the Vents always), then the side job, then one or two short tasks |
+| Contract | 329, 6, 146, 33 | name, count, bar, "Wave in 0:42", "Wave" or, while the director is off, "Quiet for now"; depth. Directly below it the current step (guide panel, or task line: 10 s after a change, for The Pour, Cold Boilers and Choke the Vents always), then, once the Deep is awake, the plan of the siege and the embershards, then the side job, then one or two short tasks |
 | News | 118 to 322, y 6, on a dark strip | at most 2 lines, warnings first (`Notices`); large text: at the left, below the vitals. Waits while a banner is up |
 | Task arrows | screen edge | at most 2, on a dark plate: the nearest with icon and distance, the next one small and dim without a number. Cold Boilers and Choke the Vents add "2 left" |
 | Gate compass | screen edge | teal arrow and distance, only with a bag 60% full, below half health or once the Deep is awake |
@@ -389,7 +389,7 @@ The centre 280 x 180 px stays clear apart from the hint line, damage numbers and
 
 | Screen | Layout |
 |---|---|
-| **Title** | live simulated cave behind (lava, rain, sand), logo at 240, 62, menu column at x = 40: Play, Upgrades and records, Settings, Quit. Embers react to the pointer. First start goes straight to Play |
+| **Title** | live simulated cave behind (lava, rain, sand), logo at 240, 62, menu column at x = 40: Play, Upgrades and records, Feats with their count, How to play, Settings, Quit; the version in the lower right corner. Embers react to the pointer. First start goes straight to Play |
 | **Cache** | the run dimmed 55%. Three cards 124 x 112 (large text 98 x 92) with an icon at double size: ore in brass, a card in rime, a rest in red; keys 1 to 3. Below "Opening it is loud" and "Leave it shut" |
 | **Contracts** | timber wall. Three paper cards, 146 x 184 at y = 34, pinned with ember tacks: name, biome strip painted with its real textures and a tag for the kind of work, objective, condition with a mark and a sentence, side job with what it pays, reward, tier, Hazard, Seals. Top right: Seals, seed, what the Vault holds. Below: tier of the last card, Hazard, "Start the expedition", and the nearest goal (`Goals.next`: "1 more Seal and 9 coal: Hearth 2"). Large text: cards 98 x 90 with names and numbers only, the sentence of the chosen one below them. "Commissions 4 of 12" opens a tab with the three active commissions on paper strips |
 | **Building** | panel on the right, 220 x 230 at 252, 20, so the building stays visible on the left. Level pips, what the next level changes as "1100 -> 1450", costs as icon with have / need. Missing amounts in FLESH 5 with a minus sign. Hold E 0.4 s to buy; the new part slams onto the building with dust |
@@ -418,7 +418,7 @@ The centre 280 x 180 px stays clear apart from the hint line, damage numbers and
 | Enemy outline: 1 px hot pink; ore outline: BONE | on / off each | off |
 | Brighter caves: ambient x 1.6 | on / off | off |
 | Reticle size and colour | 3 / 5 | 1 |
-| Sound captions: short text with a direction arrow for the horn, borer, cindertick fuse, tide | on / off | off |
+| Sound captions: short text with a direction arrow for whatever warns: horn, fuses, tells of creatures, lava, a scout, a weight that sticks | on / off | off |
 | Volumes: master, effects, music, ambience; mono | 0 to 100% | 80, 100, 70, 80 |
 
 No information is carried by colour alone. Even with flash reduction off, no full-screen flash repeats more than 3 times per second.
@@ -578,7 +578,5 @@ Intensity follows the director, not the raw enemy count, so it does not flutter.
 | Point | Who |
 |---|---|
 | Baked texture tiles must wrap, which the proof does not do (3.1) | rendering |
-| No one has listened to the sounds; levels and spectrograms were checked, taste was not | first playable |
+| No one has listened to the sounds; levels and spectrograms were checked, taste was not | a person |
 | Colour-blind safety rests on shape rules; no simulation was run | accessibility pass |
-| Biomes other than the cold and warm mix in the mock exist as numbers only | first captures |
-| First-build cut order for art: load stages of the lodeback, building levels 4 and 5 details, silhouettes' second layer, captions | scope |

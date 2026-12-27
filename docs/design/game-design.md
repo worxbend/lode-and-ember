@@ -1,6 +1,6 @@
 # Lode & Ember: Game Design
 
-Status: design baseline for the first build. All numbers are starting values to be tuned by play; ids are stable and must not be renamed once used in a save file.
+Status: the rules as they are on `main`. Everything here is built. Numbers are tuned by play and by the bot; where one was measured, the text says how. Ids are stable and must not be renamed once used in a save file.
 
 **Pitch.** You are a lone prospector with a jetpack, a drill and a base on the surface of a mountain that wants to burn. Every pixel is material. Dig down, exploit how each ore reacts, wire up teleporters, carry the loot home, build the base up, and get out before the Deep floods.
 
@@ -613,7 +613,7 @@ Run states: `BRIEF -> DEPLOY -> OBJECTIVE -> SURGE -> SIEGE -> EXTRACTED`, with 
 | `FAILED` | health 0 with no revive | bank, buildings, recipes | bag, mission crate (unless the siege is over), contract |
 | `ABANDONED` | "Leave early" at the Ascender, or quitting mid-run (with a warning) | bank, buildings, recipes; bag too if at the base | contract; the bag if not at the base |
 
-Expeditions are not resumable in the first build. The save is written on every banking, purchase and run end, so a crash counts as `ABANDONED`.
+Expeditions cannot be resumed. The save is written on every banking, purchase and run end, so a crash counts as `ABANDONED`.
 
 | Risk | Rule that prevents it |
 |---|---|
@@ -687,9 +687,9 @@ A tab of the settings, with the line "Nothing is locked or lost by using these":
 
 The summary names them in small print: "Assist: damage 50%, speed 80%". They change no reward.
 
-## 18. First-build cut line
+## 18. What must never go
 
-If time runs short, drop in this order; nothing else depends on these: `poi.shrine`, Hazard levels 2 and 3, `str.relay_gate`, `wpn.arc_coil` chaining through iron veins, `enm.rimeback` lake freezing, `msn.crucible`. Never drop: the ore reactions of section 4, gates, the tide, the siege, or any soft-lock rule.
+The ore reactions of section 4, the gates, the tide, the siege, and every soft-lock rule of section 16. The rest of the game leans on them. Nothing else depends on shrines, Hazard levels, the relay gate, the Arc Coil running through iron, rimebacks freezing lakes, The Pour, short ways, old works, landings, embershards or scouts.
 
 ## 19. Guild commissions
 
