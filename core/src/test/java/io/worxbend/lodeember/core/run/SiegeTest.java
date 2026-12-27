@@ -18,7 +18,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.Timeout;
 
 /** The three acts of the siege follow the charge of the Ascender. */
 class SiegeTest {
@@ -54,13 +53,11 @@ class SiegeTest {
         }
     }
 
-    /** Eight whole mountains, which take more than the usual limit on a busy machine. */
     @Test
-    @Timeout(240)
     void theSideIsDrawnFromTheSeed() {
         List<List<String>> said = new ArrayList<>();
         for (int seed = 1; seed <= 8; seed++) {
-            try (Expedition run = Scenarios.all().get("finale").start(seed)) {
+            try (Expedition run = Scenarios.all().get("finale").withWorld(new Arena()).start(seed)) {
                 said.add(hold(run, 240));
             }
         }
