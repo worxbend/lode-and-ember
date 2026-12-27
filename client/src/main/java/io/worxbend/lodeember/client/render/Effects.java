@@ -226,6 +226,9 @@ final class Effects {
         String id = c.id();
         switch (id) {
             case "sfx.rivet_shot" -> shot(c, 0.04f, 3);
+            case "sfx.bolt_shot", "sfx.rod_shot" -> shot(c, 0.07f, 3);
+            case "sfx.double_shot" -> shot(c, 0.26f, 6);
+            case "sfx.icicle_shot" -> shot(c, 0.08f, 2);
             case "sfx.turret_shot" -> shot(c, 0, 2);
             case "sfx.scatter_shot" -> shot(c, 0.16f, 5);
             case "sfx.mortar_shot" -> shot(c, 0.20f, 4);

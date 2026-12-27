@@ -6,6 +6,8 @@ import io.worxbend.lodeember.core.meta.BuildingDef;
 import io.worxbend.lodeember.core.meta.Buildings;
 import io.worxbend.lodeember.core.meta.Profile;
 import io.worxbend.lodeember.core.meta.Resources;
+import io.worxbend.lodeember.core.player.FittingDef;
+import io.worxbend.lodeember.core.player.Fittings;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -39,6 +41,10 @@ final class Goals {
         if (offer != null) {
             return offer;
         }
+        FittingDef part = part(profile);
+        if (part != null) {
+            return "You can afford " + part.name() + " at the Forge";
+        }
         BuildingDef best = nearest(profile);
         if (best == null) {
             return null;
@@ -57,7 +63,7 @@ final class Goals {
 
     /** How much of what {@link #next} speaks of is there already, 0 to 1. */
     static float share(Profile profile) {
-        BuildingDef d = affordable(profile) == null ? nearest(profile) : null;
+        BuildingDef d = affordable(profile) == null && part(profile) == null ? nearest(profile) : null;
         if (d == null) {
             return 1;
         }
@@ -90,12 +96,28 @@ final class Goals {
         return best;
     }
 
+    /**
+     * A fitting for a weapon in the loadout that can be paid right now, or null. Named only when no building can be bought, and
+     * never before there is a Medbay: that helps every weapon.
+     */
+    static FittingDef part(Profile profile) {
+        if (profile.level("bld.medbay") == 0 || affordable(profile) != null) {
+            return null;
+        }
+        return Fittings.ALL.all().stream().filter(f -> profile.loadout().containsValue(f.weapon()) && !profile.owns(f.id(), f.unlock())
+                && profile.level(f.unlock().buildingId()) >= f.unlock().level() && f.unlock().cost().coveredBy(profile.bank())).findFirst().orElse(null);
+    }
+
     /** What a building says when one stands before it: "Forge: level 2 ready", "Forge 2: after Hearth 2". */
     static String prompt(BuildingDef d, Profile profile) {
         int level = profile.level(d.id());
         String refusal = BuildingScreen.refusal(d, profile);
         if (refusal == null) {
             return d.name() + ": " + (level == 0 ? "ready to build" : "level " + (level + 1) + " ready");
+        }
+        FittingDef part = d.id().equals("bld.forge") ? part(profile) : null;
+        if (part != null) {
+            return d.name() + ": " + part.name() + " ready to make";
         }
         if (level >= d.maxLevel()) {
             return d.name() + ": fully upgraded";

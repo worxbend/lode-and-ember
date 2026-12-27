@@ -397,6 +397,18 @@ class PlayTextsTest {
     }
 
     @Test
+    void aFittingIsNamedOnlyWhenNoBuildingCanBeBought() {
+        Map<String, Integer> bank = Map.of("res.iron", 200, "res.coal", 90);
+        Map<String, Integer> built = new java.util.HashMap<>(Map.of("bld.hearth", 2, "bld.medbay", 2, "bld.forge", 2, "bld.vault", 2, "bld.workshop", 2,
+                "bld.drafting", 2, "bld.gatehouse", 2, "bld.ramparts", 2));
+        assertEquals("You can afford Through Bolts at the Forge", Goals.next(profile(bank, built, 2)));
+        assertEquals("Forge: Through Bolts ready to make", Goals.prompt(Buildings.ALL.get("bld.forge"), profile(bank, built, 2)));
+        assertNull(Goals.offer(profile(bank, built, 2)), "no arrow leads there");
+        built.put("bld.vault", 1);
+        assertTrue(Goals.next(profile(bank, built, 2)).contains("Vault"));
+    }
+
+    @Test
     void theNearestGoalIsNamed() {
         Map<String, Integer> most = Map.of("bld.medbay", 1, "bld.drafting", 1, "bld.ramparts", 1);
         assertEquals("1 more Seal and 9 coal: Hearth 2", Goals.next(profile(Map.of("res.iron", 200, "res.coal", 51), most, 1)));

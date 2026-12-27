@@ -44,6 +44,7 @@ import io.worxbend.lodeember.core.meta.Profile;
 import io.worxbend.lodeember.core.meta.Purchases;
 import io.worxbend.lodeember.core.meta.SaveStores;
 import io.worxbend.lodeember.core.phys.Body;
+import io.worxbend.lodeember.core.player.Loads;
 import io.worxbend.lodeember.core.run.Expedition;
 import io.worxbend.lodeember.core.run.RunSetup;
 import io.worxbend.lodeember.core.scenario.Arena;
@@ -51,6 +52,8 @@ import io.worxbend.lodeember.core.scenario.Scenario;
 import io.worxbend.lodeember.core.util.Registry;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -129,6 +132,13 @@ public final class UiScenarios {
         SCREENS.put("ui-recipe", "Forge panel, a recipe looked at");
         SCREENS.put("ui-recipe-far", "Forge panel, the mortar before it is open");
         SCREENS.put("ui-recipe-locked", "Workshop panel, a recipe that is not open yet");
+        SCREENS.put("ui-forge-new", "Forge panel at level 1, before there are loads");
+        SCREENS.put("ui-forge-parts", "Forge panel at level 2, a fitting for sale");
+        SCREENS.put("ui-forge-full", "Forge panel at level 5, a fitting in use");
+        SCREENS.put("ui-forge-early", "Forge panel at level 2, a fitting that is not open yet");
+        SCREENS.put("ui-pack", "Forge panel, packing magazines");
+        SCREENS.put("ui-built-forge", "The Forge, level 2 just paid for");
+        SCREENS.put("ui-lost-packed", "A lost run with packed magazines");
         SCREENS.put("ui-workshop", "Workshop panel");
         SCREENS.put("ui-medbay", "Medbay panel, not built yet");
         SCREENS.put("ui-built", "The Medbay, just paid for");
@@ -176,6 +186,9 @@ public final class UiScenarios {
                     new RunSummary(Map.of("DRILLED", 131, "BLASTED", 9), 7, 125, 96, Cost.of("40 Fe"), 1), Map.of(),
                     Profile.fresh(1).withBank(Map.of("res.iron", 225, "res.coal", 80)).withSeals(1), 60 * 402, null, 1, false, List.of(),
                     career(Set.of("feat.dig", "feat.bank", "feat.gate", "feat.win", "feat.level", "feat.pacifist"), Set.of()), Map.of("chain", 12, "veins", 2)));
+            case "ui-lost-packed" -> new SummaryScreen(services, new SummaryScreen.Outcome(RunPhase.FAILED, spec,
+                    new RunSummary(Map.of("DRILLED", 42), 0, 60, 30, Cost.FREE, 0, "enm.skitterling", Map.of("enm.skitterling", 64)),
+                    Map.of("res.iron", 41, "res.gold", 17, Loads.FIRE, 1, Loads.BURST, 1), veteran(), 60 * 731, null, 1, false, List.of(), Feats.all(veteran()), Map.of()));
             case "ui-lost-early" -> new SummaryScreen(services, new SummaryScreen.Outcome(RunPhase.ABANDONED, spec,
                     new RunSummary(Map.of("DRILLED", 12), 0, 0, 3, Cost.FREE, 0), Map.of("res.iron", 12),
                     Profile.fresh(1).withBank(Map.of("res.iron", 25, "res.coal", 20)), 60 * 95, null, 1, false, List.of(), Feats.all(Profile.fresh(1)), Map.of()));
@@ -564,6 +577,37 @@ public final class UiScenarios {
                 return screen;
             };
             case "ui-recipe" -> top = p -> looking(new BuildingScreen(services, p, "bld.forge"), "wpn.flamer");
+            case "ui-forge", "ui-forge-parts", "ui-pack", "ui-forge-full", "ui-forge-early", "ui-forge-new", "ui-built-forge" -> {
+                int level = switch (name) {
+                    case "ui-forge-new", "ui-built-forge" -> 1;
+                    case "ui-forge-full" -> 5;
+                    case "ui-forge", "ui-pack" -> 3;
+                    default -> 2;
+                };
+                boolean rich = level == 5;
+                Map<String, Integer> buildings = new HashMap<>(veteran().buildings());
+                buildings.put("bld.forge", level);
+                buildings.put("bld.hearth", Math.max(2, level));
+                Profile smith = veteran().withBuildings(buildings).withUnlocked(rich
+                        ? Set.of("wpn.scattergun", "wpn.mortar", "wpn.flamer", "wpn.cryo_lance", "wpn.arc_coil", "fit.bolts", "fit.air_fuse", "fit.fence")
+                        : name.equals("ui-forge-early") ? Set.of("wpn.scattergun", "wpn.flamer") : Set.of("wpn.scattergun", "wpn.mortar"));
+                s.with("profile", rich ? smith.withLoadout(Map.of("slot.0", "wpn.rivet_gun", "slot.1", "wpn.arc_coil", "fit.wpn.rivet_gun", "fit.bolts")) : smith);
+                s.with("player", packed(hero(real.player(), 0.72f, 0), level > 1, List.of(List.<String>of(), Arrays.asList(Loads.FIRE),
+                        Arrays.asList(Loads.FIRE, null), List.<String>of(), Arrays.asList(Loads.FIRE, Loads.BURST, null)).get(level - 1)));
+                top = p -> {
+                    BuildingScreen screen = new BuildingScreen(services, p, "bld.forge");
+                    if (name.equals("ui-built-forge")) {
+                        screen.built(1);
+                    }
+                    return switch (name) {
+                        case "ui-forge-parts" -> looking(screen, "fit.double");
+                        case "ui-forge-full" -> looking(screen, "fit.fence");
+                        case "ui-forge-early" -> looking(screen, "fit.nozzle");
+                        case "ui-pack" -> looking(screen, "pack.0");
+                        default -> screen;
+                    };
+                };
+            }
             case "ui-recipe-far" -> {
                 s.with("profile", Profile.fresh(1).withBank(Map.of("res.iron", 90)));
                 top = p -> looking(new BuildingScreen(services, p, "bld.forge"), "wpn.mortar");
@@ -600,6 +644,15 @@ public final class UiScenarios {
             Object answer = answers.get(method.getName());
             return answer != null ? answer : method.invoke(real, args);
         });
+    }
+
+    private static PlayerView packed(PlayerView real, boolean loads, List<String> pockets) {
+        return (PlayerView) Proxy.newProxyInstance(PlayerView.class.getClassLoader(), new Class<?>[] {PlayerView.class}, (_, method, args) ->
+                switch (method.getName()) {
+                    case "loads" -> loads;
+                    case "pockets" -> pockets;
+                    default -> method.invoke(real, args);
+                });
     }
 
     /** The gates of the world, some of them found; in a world without any, one far away and one here. */

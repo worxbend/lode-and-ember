@@ -110,6 +110,11 @@ final class HandbookScreen extends UiScreen {
                         + "a short task or two: they pay glimmer, and nothing happens if you leave them."))),
         TOOLS("Tools and building", List.of(
                 new Entry(Glyph.CLOCK, "tool.drill", "Drill", "{DRILL}. Needs no fuel. Harder rock takes longer; the Workshop makes it stronger."),
+                new Entry(Glyph.COAL, "Ore in the gun", "Plain rounds never run out. {LOAD} packs ore from your bag into the next magazine: coal burns, gold leaps to "
+                        + "others, blastspar bursts, rimeglass freezes. Press again for the next ore. It is paid when the magazine is in, and stays in until it is shot."),
+                new Entry(Glyph.CLOCK, "bld.forge", "The Forge", "Banked ore buys each weapon one fitting that changes how it shoots. Change it at the base for nothing. "
+                        + "From level two on it also packs magazines, paid by the Vault: {LOAD} puts one in within half a second. Unused ones go back, but "
+                        + "death takes them."),
                 new Entry(Glyph.CLOCK, "tool.satchel", "Satchel Charge", "{UTILITY} throws a charge that sticks, once more sets it off. Get behind rock first."),
                 new Entry(Glyph.CLOCK, "tool.siphon", "Siphon", "Hold {UTILITY} at a liquid to fill it, elsewhere to pour. One liquid at a time. {SWAP_UTILITY} "
                         + "changes tools."),

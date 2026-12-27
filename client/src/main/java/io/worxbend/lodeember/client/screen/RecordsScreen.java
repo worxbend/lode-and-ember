@@ -13,6 +13,8 @@ import io.worxbend.lodeember.core.meta.ContractDef;
 import io.worxbend.lodeember.core.meta.ContractTypes;
 import io.worxbend.lodeember.core.meta.Profile;
 import io.worxbend.lodeember.core.meta.Resources;
+import io.worxbend.lodeember.core.player.FittingDef;
+import io.worxbend.lodeember.core.player.Fittings;
 import io.worxbend.lodeember.core.player.Tools;
 import io.worxbend.lodeember.core.player.WeaponDef;
 import io.worxbend.lodeember.core.player.Weapons;
@@ -49,6 +51,8 @@ final class RecordsScreen extends UiScreen {
         }
         y += 4;
         buttons.add("gear", left + 8, y, column, 22, () -> { }).paint((c, x, by, on) -> gear(c, x, by, column, on));
+        y += 24;
+        buttons.add("fittings", left + 8, y, column, 22, () -> { }).paint((c, x, by, on) -> fittings(c, x, by, column, on));
         y += 28;
         for (Commissions.Commission m : Commissions.ALL.all()) {
             buttons.add(m.id(), left + 8, y, column, row - 2, () -> { }).paint((c, x, by, on) -> commission(c, m, x, by, column, on));
@@ -125,6 +129,15 @@ final class RecordsScreen extends UiScreen {
         }
         at += 8;
         for (var d : Tools.ALL.all()) {
+            at = icon(c, d.id(), d.unlock(), at, y + 3);
+        }
+    }
+
+    private void fittings(Canvas c, float x, float y, int w, boolean on) {
+        c.fill(x, y, w, 22, on ? Palette.INK[3] : Palette.INK[2], on ? 1 : 0.4f);
+        c.text("Fittings", x + 6, y + 7, Palette.BONE[4]);
+        float at = x + 54;
+        for (FittingDef d : Fittings.ALL.all()) {
             at = icon(c, d.id(), d.unlock(), at, y + 3);
         }
     }
