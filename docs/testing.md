@@ -73,7 +73,22 @@ waves), no aid, seeds 211 to 214, never used before. Compare with this one.
 - Conditions, seeds 221 and 222: brittle rock 2 of 2 and lights out 1 of 2 (tier 2 haul), restless 4 of 4 (tier 3 haul and vents).
 - Heavy ore, seeds 221 and 222: tier 2 haul 1 of 2, tier 3 haul 2 of 2.
 - Two bot runs were lost on the way up with the lava at their heels for minutes (boilers of tier 3 on seed 214 with three shards
-  on the back, vents of tier 4 on seed 221): the bot digs its way out at less than the 10 px a second at which the lava always climbs.
+  on the back, vents of tier 4 on seed 221): the bot digs its way out at less than the 10 px a second at which the lava always climbed.
+
+After the fair escape (lava 4 px/s close by and 2 at the heels, fast only from 480 px on; the queen cracks only when hurt), the same bot, no aid:
+
+- `SurgeBench`, 14 flights: boilers T3 seed 214, vents T4 seed 221, and seeds 801 to 803 of boilers T3, haul T3, haul T4 and vents T4. Before 4 were
+  caught, in all 1024 s under 300 px, 74 s in the median; after 1 caught, 717 s, 42 s. The one (vents T4, seed 802) is the bot, which gives up
+  a flight at 40% of its tank and tries the same open shaft for 40 s. Two won with the lava touching their feet (-7 and -35 px).
+- `ClimbBench`, 36 climbs of 900 px on foot, nobody fighting, seeds 811 to 814 of tiers 2 to 4: starting tank 8.0 to 33.4 px/s, less the 15% that three
+  shards take 9.5 to 28.2, Heavy ore with a full bag 3.9 to 22.6. The two climbs below 8 are the bot in one shaft of tier 2.
+- Tier 3, fresh seeds 821 to 828: haul 8 of 8, boilers 6 of 8. The four after 824 had the last rules of the lava, the four before nearly the same.
+- Queen, seeds 181, 602 and the fresh 901 to 903: 5 of 5, whole runs of 6.6 to 16.0 minutes. The fights themselves took under 3 minutes (602) and
+  under 5 (181); the rest is gathering ore and the way home.
+- A vent in the test yard: with the siphon 8 s before, now 67 s, no quicker than standing beside it.
+- Haul T3 seed 714, a bot lost for 21 minutes: it stood 200 px from a gate that had power, on ground that had been blown away around the gate's
+  plinth. The rim beside it is level with the gate and the floor 160 px below, less than a tank lifts: no trap for a person, who can also place a platform or
+  hold H. The bot now recalls after 100 s on the way to the bank.
 
 Frame work with `live 6`, version 0.1.0 against this one in turn on the same four cores, three runs each: `tier2` median 6.2 to 6.6 ms
 against 6.3 to 7.4, p95 7.8 to 11.3 against 7.9 to 11.5; `swarm` 7.0 to 7.7 against 6.8 to 8.0, p95 8.0 to 11.1 against 8.8 to 13.7. The new places
@@ -146,6 +161,8 @@ After scouts, mixed waves and faster lulls (tiers 2 and 3), the bot, no aid, the
 - Look at the world before blaming the numbers. Queen runs of 25 to 30 minutes were the bot, waiting 110 px away with rock in
   between while she healed, and the queen, held by a splinter of obsidian. With only the numbers changed seeds 161 to 163
   gave 0 of 3 after 23 to 26 minutes; with both mended 2 of 3 after 9 to 12. Queen results from before are not comparable.
+- `ClimbBench` (test sources; arguments: tier, first seed, seeds, share of the tank taken away, condition) measures a steady climb on foot without enemies:
+  the lava must be slower than that.
 - `SurgeBench` (test sources; arguments: contract, tier, first seed, seeds) prints how near the tide came in the flight and the embershards the bot
   took; `ShardSweep` (first seed, seeds, tier) wakes the Deep at every gate of a layer and prints where they open and what the search costs.
 - A bot run that never ends is usually the bot out of the besieged base, where the charge stands still, or a hand of
