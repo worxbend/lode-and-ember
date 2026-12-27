@@ -20,6 +20,7 @@ import io.worxbend.lodeember.core.phys.Terrain;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.IntStream;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 class ArsenalTest {
@@ -500,6 +501,7 @@ class ArsenalTest {
 
     /** About 10 to 45 percent faster, over all hazards; see {@link OverclockBench} for the numbers. */
     @Test
+    @Tag("slow")
     void overclocksHelpAgainstACrowdButDoNotReplaceTheGun() {
         OverclockBench.GUNS.keySet().stream().sorted().forEach(card -> {
             float without = 0;
