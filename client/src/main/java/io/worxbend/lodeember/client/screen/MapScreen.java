@@ -140,8 +140,8 @@ final class MapScreen extends UiScreen {
         for (Fork f : run.layout().forks()) {
             int rgb = Palette.danger(f.hazard().ref.substring(5))[4];
             for (int i = 0; i < f.x().length; i++) {
-                // Dashed, so that it is a line and not a vein.
-                if (i % 6 < 4 && eyes.explored(f.x()[i], f.y()[i])) {
+                // Dashed, so that it is a line and not a vein. A point is 4 px long, and a gap has to be wider than a map px.
+                if (i * 4 / SCALE % 5 < 3 && eyes.explored(f.x()[i], f.y()[i])) {
                     p.drawPixel(f.x()[i] / SCALE, f.y()[i] / SCALE, Palette.rgba(rgb, 255));
                 }
             }

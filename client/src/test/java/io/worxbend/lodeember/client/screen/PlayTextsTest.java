@@ -486,6 +486,32 @@ class PlayTextsTest {
         assertNotEquals("Hold {DRILL} to drill", h.current());
     }
 
+    /** On a new profile the tips for walking and drilling go first: a sign passed meanwhile must not use up its own tip. */
+    @Test
+    void theTipAboutTheTwoWaysIsNotLearntUnseen() {
+        int x = arena.baseX() + 300;
+        real.player().teleport(x, arena.groundY());
+        List<Prop> sign = List.of(new Prop(5000, "prop.fork", "fork.sand", x + 40, arena.groundY(), 16, 26, "sand", 0, null));
+        List<String> learned = new ArrayList<>();
+        Staged s = new Staged(real).with("phase", RunPhase.OBJECTIVE).with("profile", Profile.fresh(1)).with("props", sign);
+        Hints h = new Hints(s.run(), learned::add);
+        ticks(h, 60);
+        assertTrue(h.current().contains("to walk"), h.current());
+        s.with("props", List.of());
+        ticks(h, 30);
+        assertFalse(learned.contains("hint.fork"), "never shown");
+
+        Staged later = new Staged(real);
+        learned.clear();
+        h = wise(later, learned);
+        later.with("props", sign);
+        ticks(h, 150);
+        assertTrue(h.current().contains("Two ways"), h.current());
+        later.with("props", List.of());
+        ticks(h, 30);
+        assertEquals(List.of("hint.fork"), learned);
+    }
+
     private Hints wise(Staged s, List<String> learned) {
         // Everything else is known.
         Set<String> all = Set.of("hint.move", "hint.wake", "hint.siege", "hint.shoot", "hint.drill", "hint.ore", "hint.gate", "hint.bag", "hint.coal",

@@ -32,6 +32,8 @@ final class Hints {
     /** Ticks a tip has in one run. Who has not followed it by then has read it, and others wait behind it. */
     private static final int AIRTIME = 15 * 60;
     private static final int LOOK_EVERY = 15;
+    /** Ticks it takes to read a tip. */
+    private static final int READ = 90;
     /** What to do with the rock and the bag: no word of it once the Deep is awake, when it would lead down into the lava. */
     private static final Set<String> CALM = Set.of("hint.ore", "hint.coal", "hint.gold", "hint.blastspar", "hint.rimeglass", "hint.ember",
             "hint.drill", "hint.bag", "hint.build", "hint.satchel");
@@ -301,7 +303,8 @@ final class Hints {
         crucible = near(b, "prop.crucible");
         Prop passed = sign;
         sign = near(b, "prop.fork");
-        signPassed |= passed != null && sign == null;
+        // Only a tip that was on the screen counts as read: others go first on a new profile.
+        signPassed |= passed != null && sign == null && hints.stream().anyMatch(h -> h.id.equals("hint.fork") && h.shown >= READ);
         if (last != null && boiler != null && last.id() == boiler.id()) {
             Want before = wants(last);
             Want now = wants(boiler);
