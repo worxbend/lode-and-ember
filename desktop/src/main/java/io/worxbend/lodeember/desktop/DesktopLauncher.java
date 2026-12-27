@@ -14,6 +14,7 @@ import io.worxbend.lodeember.core.meta.SaveStore;
 import io.worxbend.lodeember.core.meta.SaveStores;
 import io.worxbend.lodeember.core.scenario.Scenario;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.NoSuchElementException;
 import org.lwjgl.glfw.GLFW;
 
@@ -55,9 +56,18 @@ public final class DesktopLauncher {
         } catch (RuntimeException | LinkageError e) {
             e.printStackTrace();
             if (!options.capture() && options.control() == null) {
-                CrashNote.show(e, CrashNote.advice(e));
+                CrashNote.show(e, CrashNote.advice(e), about(game));
             }
             System.exit(1);
+        }
+    }
+
+    /** What the game knows about itself. Asking must not hide the error that is to be told. */
+    private static List<String> about(GameApp game) {
+        try {
+            return game.report();
+        } catch (RuntimeException e) {
+            return List.of("The game could not say what it was doing: " + e);
         }
     }
 

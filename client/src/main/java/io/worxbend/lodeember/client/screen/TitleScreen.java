@@ -142,11 +142,17 @@ public final class TitleScreen extends UiScreen {
     void paint(Canvas c) {
         logo.draw(c, (c.w() - logo.width()) / 2f, Math.round(c.h() * 0.2f), services.settings().reduceMotion ? 0 : cave.tick());
         c.labelCentered("Dig, haul, and get out before the Deep wakes", c.w() / 2f, Math.round(c.h() * 0.2f) + 36, Palette.BONE[4], 1);
+        int low = c.h() - 12;
         if (warning != null) {
             List<String> lines = PixelFont.wrap(warning, c.w() - 40);
             for (int i = 0; i < lines.size(); i++) {
                 c.labelCentered(lines.get(i), c.w() / 2f, c.h() - 12 - (lines.size() - 1 - i) * PixelFont.LINE, Palette.FLESH[5], 1);
             }
+            low -= lines.size() * PixelFont.LINE + 2;
+        }
+        if (services.version() != null) {
+            String version = services.version();
+            c.label(version, c.w() - 6 - PixelFont.width(version), low, Palette.BONE[3]);
         }
     }
 
