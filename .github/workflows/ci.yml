@@ -41,3 +41,8 @@ jobs:
           name: captures-${{ matrix.runner }}
           path: captures/check-*.png
           if-no-files-found: ignore
+
+  # What scripts/release.sh waits for before it makes a tag. Too long for every pull request.
+  all-tests:
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/tests.yml

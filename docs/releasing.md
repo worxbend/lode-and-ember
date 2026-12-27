@@ -10,9 +10,9 @@
 
        scripts/release.sh 0.2.0
 
-   It dates the changelog section, writes the version into `build.gradle.kts`, pushes that to `main`, waits for CI and
-   pushes the tag `v0.2.0` only when CI passed.
-3. **GitHub does the rest** (`.github/workflows/release.yml`): all tests including the slow ones, packages for amd64 and
+   It dates the changelog section, writes the version into `build.gradle.kts`, pushes that to `main`, waits for CI, which
+   on `main` includes the slow tests, and pushes the tag `v0.2.0` only when CI passed.
+3. **GitHub does the rest** (`.github/workflows/release.yml`): all tests once more, packages for amd64 and
    arm64, a trial start of every package on a machine of its kind, and then the release page, with the changelog section
    and `SHA256SUMS`. Then the website is told to offer the new version. If anything fails, nothing is published.
 
@@ -27,6 +27,12 @@
 
 A trial version needs its own text under *Unreleased*, like any other. `v0.0.1`, `v0.0.2`, `v1.0.2` and `v1.0.3` belong to
 fluxion, the project that used to live here, and cannot be used again.
+
+The list of tests is made in one place, `.github/workflows/tests.yml`: the fast ones, and every class with `@Tag("slow")` on
+its own machine. A new slow test needs no entry anywhere.
+
+`.github/dependabot.yml` asks once a month for newer actions and libraries, in one pull request each. LWJGL is left out: it
+stays with the release line of libGDX (`docs/design/engine.md` 14).
 
 ## When something goes wrong
 
