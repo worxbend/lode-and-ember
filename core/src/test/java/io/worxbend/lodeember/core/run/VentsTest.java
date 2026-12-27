@@ -258,6 +258,36 @@ class VentsTest {
         }
     }
 
+    /** What the hint advises: from the side of the sump, with a tunnel behind, and off as soon as the lava comes. */
+    @Test
+    void whoCutsTheGrateAndStandsClearIsHardlyHurt() {
+        try (Expedition run = RunRules.scenario("vents")) {
+            Prop v = vent(run, 0);
+            int grate = v.y() + v.h();
+            int floor = grate + VentBowl.UNDER + 26;
+            for (int d = 40; d < 140; d++) {
+                int foot = floor - Math.max(0, (d - 55) / 2);
+                for (int y = foot - 22; y < foot; y++) {
+                    run.world().put(v.x() - d, y, Mat.AIR);
+                }
+            }
+            run.player().teleport(v.x() - 26, floor);
+            boolean runs = false;
+            for (int t = 0; t < 60 * 20 && run.mission().done() == 0; t++) {
+                for (int x = -58; x < 58; x++) {
+                    runs |= run.world().mat(v.x() + x, grate + 11) == Mat.LAVA;
+                }
+                run.command(new Command.SkipCards());
+                run.enemies().stream().map(EnemyView::id).toList()
+                        .forEach(id -> run.swarm().damage(id, Damage.of(100_000, Damage.Kind.BULLET, 0)));
+                run.tick(runs ? new PlayerInput(PlayerInput.LEFT | (t % 60 < 30 ? PlayerInput.JUMP : 0), v.x() - 200, floor - 60)
+                        : new PlayerInput(PlayerInput.DRILL, v.x() - 9, grate + 1));
+            }
+            assertEquals(1, run.mission().done(), run.mission().task());
+            assertTrue(run.player().health() > 60, "health " + run.player().health());
+        }
+    }
+
     /** Whoever cuts the grate from the sump stands under it. */
     @Test
     void crustThatFallsOnThePlayerDoesNotHoldHim() {

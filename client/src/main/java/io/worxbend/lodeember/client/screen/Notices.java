@@ -106,6 +106,7 @@ final class Notices {
         shown.remove(l);
         if (l.age < STAY / 2) {
             l.age = 0;
+            l.waited = 0;
             lessons.addFirst(l);
         }
     }

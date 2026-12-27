@@ -281,7 +281,7 @@ final class PhaseSystem {
         run.director().mode(Director.Mode.SIEGE);
         run.director().overtime(shifts + 1);
         // Left and right in turn, whenever they come from one side.
-        List<SiegeAct> pool = new ArrayList<>(List.of(SiegeAct.values()));
+        List<SiegeAct> pool = new ArrayList<>(run.shows(Novelty.SIEGE_PLANS) ? List.of(SiegeAct.values()) : plan);
         pool.remove(lastShift);
         lastShift = pool.get(more.below(pool.size()));
         int from = shifts % 2 == 0 ? -side : side;

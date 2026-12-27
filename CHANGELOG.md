@@ -6,7 +6,7 @@ next version, and the release page on GitHub shows it.
 ## Unreleased
 
 - New things come one after the other: the second contract adds short ways and old works, the third conditions, vents, coats and new acts of the
-  siege, the fourth embershards and scouts. Whoever has brought home more contracts finds everything at once, as before.
+  siege and of overtime, the fourth embershards and scouts. Whoever has brought home more contracts finds everything at once, as before.
 - Six new feats: a crowd under a counterweight, scouts silenced, the old works of all four layers, three embershards brought home, and two
   secret ones.
 - Below the contract stand at most three lines, the most urgent first. The pay of the embershards fits into theirs.

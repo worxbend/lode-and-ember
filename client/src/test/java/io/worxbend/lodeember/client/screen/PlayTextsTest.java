@@ -769,6 +769,28 @@ class PlayTextsTest {
     }
 
     @Test
+    void aLessonThatWaitedLongAndWasCutShortStillComesBack() {
+        Notices n = new Notices();
+        n.say("The dam", 0, Notices.Rank.LESSON);
+        n.say("Glass Deep", 0, Notices.Rank.LESSON);
+        for (int i = 0; i < 660; i++) {
+            if (i % 140 == 0) {
+                n.say("Wave " + i, 0, Notices.Rank.WARNING);
+            }
+            n.tick();
+        }
+        for (int i = 0; i < 160 && !said(n).contains("The dam"); i++) {
+            n.tick();
+        }
+        assertEquals(List.of("The dam"), said(n));
+        n.say("Borers", 0, Notices.Rank.WARNING);
+        for (int i = 0; i <= 150; i++) {
+            n.tick();
+        }
+        assertEquals(List.of("The dam"), said(n), "it had stood for no time at all");
+    }
+
+    @Test
     void whatTheShardsPayFitsOneLineAndSoDoesEveryPlan() {
         assertEquals("Shards 2 of 3: +45 ore", Texts.shards(new ShardsView(3, 2, 1, Cost.of("30 Fe 15 Co"))));
         for (SiegeAct a : SiegeAct.values()) {
