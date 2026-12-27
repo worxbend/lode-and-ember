@@ -203,12 +203,12 @@ final class EnemyScenarios {
     }
 
     /** A room around the player, for worlds where there is only rock at that spot. */
-    static void open(RunContext run, int x, int y) {
+    private static void open(RunContext run, int x, int y) {
         hollow(run.world(), x - 60, y - 40, 120, 40);
         run.player().teleport(x, y);
     }
 
-    private static void hollow(CellWorld world, int x, int y, int w, int h) {
+    static void hollow(CellWorld world, int x, int y, int w, int h) {
         fill(world, x, y, w, h, Mat.AIR);
     }
 

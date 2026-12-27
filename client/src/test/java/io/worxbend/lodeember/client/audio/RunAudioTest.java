@@ -81,6 +81,17 @@ class RunAudioTest {
     }
 
     @Test
+    void anEmptyGunClicksAtMostEveryFourTenthsOfASecond() {
+        try (Expedition run = arena()) {
+            for (int i = 0; i < 60; i++) {
+                audio.dry();
+                audio.tick(run);
+            }
+            assertEquals(3, ear.once.stream().filter(p -> p.id().equals("sfx.dry")).count());
+        }
+    }
+
+    @Test
     void rockInBetweenHalvesASound() {
         try (Expedition run = arena()) {
             int x = (int) run.player().body().centerX();

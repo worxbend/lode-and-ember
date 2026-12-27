@@ -368,12 +368,14 @@ Coordinates are on the 480x270 canvas, origin top left. **Panel style**: INK 0 o
 | News | 118 to 322, y 6, on a dark strip | at most 2 lines, warnings first (`Notices`); large text: at the left, below the vitals. Waits while a banner is up |
 | Task arrows | screen edge | at most 2, on a dark plate: the nearest with icon and distance, the next one small and dim without a number. Cold Boilers and Choke the Vents add "2 left" |
 | Gate compass | screen edge | teal arrow and distance, only with a bag 60% full, below half health or once the Deep is awake |
-| Tool slots | 5, 241, 106, 24 | weapon 1, weapon 2, drill (RMB), utility (F) with charges. Reload sweeps across the slot |
+| Tool slots | 5, 241, 106, 24 | weapon 1, weapon 2, drill (RMB), utility (F) with charges. Reload sweeps across the slot. A loaded magazine: 2 px strip in the ore's colour at the bottom and the ore's glyph left of the number. While a reload runs the slot shows the LOAD key, if there is ore or a packed magazine to load. Its own key blinks twice when the other gun was fired empty and this one is ready |
+| Load line | above the slots | only while choosing and 0.6 s after: glyph and "Fire: 8 of 32 coal", "Fire: packed" or "Plain rounds"; a mark if it is the contract's ore. Not on the first contract |
+| Packed magazines | above the slots, large text: right of them | at most three cartridges 5 x 7 in the ore's colour, each with the glyph; nothing if there are none |
 | Bag | 339, 250, 136, 15 | top 3 ores, total / capacity. At 70% the total turns EMBER 5; full pulses and says "Bag full" |
 | Payday | 339, above the bag, 136 wide | 100 ticks after banking: one row per ore, largest first, at most 5, the rest as "Other ore". The amount runs down while the total in the Vault runs up, in 24 ticks + 1 for 2 units, at most 80. It moves above hint and prompt, takes fewer rows where there is no room, and folds the guide with large text. Afterwards up to 3 buildings that can be paid for get a brass arrow while the player stays at the base, not in surge or siege, not during the guide |
 | Hint line | centre, y 222 | one line, BONE 5, action key drawn as a cap |
 | Boss bar | 120, 250, 210, 8 | replaces nothing; name above |
-| Reticle | mouse | four 4 px ticks and a dot; opens with spread, closes on hit; shows drill reach as a ring while RMB is held |
+| Reticle | mouse | four 4 px ticks and a dot; opens with spread, closes on hit; shows drill reach as a ring while RMB is held. **Gun state** (can be switched off): while reloading the ticks fade to 35% and 12 dots, radius 8, fill clockwise in the ore's colour with its glyph at the lower right; at a quarter of the magazine or less one short mark below per round, at most 6. Nothing while the gun is ready |
 
 **Hits have a side.** Every hit with a place of origin shows a red arc of 50 degrees, 2 px thick, 26 px from the player's middle, for 0.5 s; more damage, stronger arc; at most 3. With "Fewer flashes" it swells and fades instead of jumping. Attacks about to come from outside the picture (lit cindertick, borer in its tell, charging lodeback, leaping magmaw, within 260 px) get a small pink arrow at the edge, at most 2, placed before every other arrow. Small enemies on top of the player are drawn in front of him.
 
@@ -418,6 +420,7 @@ The centre 280 x 180 px stays clear apart from the hint line, damage numbers and
 | Enemy outline: 1 px hot pink; ore outline: BONE | on / off each | off |
 | Brighter caves: ambient x 1.6 | on / off | off |
 | Reticle size and colour | 3 / 5 | 1 |
+| Gun state at the reticle: reload ring and last rounds | on / off | on |
 | Sound captions: short text with a direction arrow for whatever warns: horn, fuses, tells of creatures, lava, a scout, a weight that sticks | on / off | off |
 | Volumes: master, effects, music, ambience; mono | 0 to 100% | 80, 100, 70, 80 |
 
@@ -461,6 +464,8 @@ No information is carried by colour alone. Even with flash reduction off, no ful
 | `sfx.commission` | bells A4, D5, A5 @0, .1, .2 + clank @.34, rev(.3) |
 | `sfx.pickup`* | O(tri A5) e(.002,.2) + O(tri E6) @.055; combo raises along D dorian, up to 8 steps |
 | `sfx.glimmer` | O(sine 1760>2100/.05) e(.001,.06), quiet; same rising scale |
+| `sfx.dry` | two small clicks 15 ms apart, x.35: fire pressed on an empty gun, at most every 0.4 s |
+| `sfx.load_coal` / `_gold` / `_blastspar` / `_rimeglass` | click + N LP(1200) crunch / bell E5 / O(square 300>700/.1) LP(2500) / bell A6, all x.4 |
 | `sfx.bag_full` | O(square 196) LP(800) e(.005,.09) @0, .12 |
 | `sfx.hurt` / `sfx.low_health_loop` | O(tri 300>90/.12) e(.001,.15) + N LP(1500) e(.001,.08), drive 3 / heartbeat O(sine 62>44/.1) @0, .22, every 1.1 s |
 | `sfx.drown_tick` | O(sine 300>700/.08) e(.01,.07), 3 at random pitch |

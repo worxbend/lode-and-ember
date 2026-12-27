@@ -21,6 +21,8 @@ import io.worxbend.lodeember.core.scenario.Arena;
 import java.util.Comparator;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /** Ore loads: what the key does, when the ore is paid, and that plain rounds are always there. */
 class LoadsTest {
@@ -274,11 +276,12 @@ class LoadsTest {
         }
     }
 
-    @Test
-    void whatLivesInTheColdDoesNotFeelFrost() {
+    @ParameterizedTest
+    @ValueSource(strings = {"enm.rimeback", "boss.mother_furnace"})
+    void rimebacksAndTheMotherFurnaceDoNotFeelFrost(String enemy) {
         for (String gun : Loads.ALL.get(Loads.FROST).guns()) {
             try (Stage s = with(gun)) {
-                int had = fight(s, Loads.FROST, "enm.rimeback", 200, 260);
+                int had = fight(s, Loads.FROST, enemy, 200, 260);
                 assertEquals(0, had & (Status.CHILLED | Status.FROZEN), gun);
                 assertTrue(s.run.enemies().stream().anyMatch(e -> e.health01() < 1), gun);
             }

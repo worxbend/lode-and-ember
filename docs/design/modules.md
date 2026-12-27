@@ -46,7 +46,7 @@ Step by step, with what is easily forgotten: [recipes.md](../../.claude/skills/l
 | room or place in the world | `Place.Type` (append only) | `Plan`, `Builder`; what it does: `core.run`, for example `Pois` |
 | ore, currency | `Resources` | yields in `LootSystem` |
 | weapon, tool | `Weapons`, `Tools` | `Firing`; `Satchel` and `Siphon` are tools |
-| ore load, fitting | `Loads`, `Fittings` | `Arsenal` (key, magazines, payment), `Charge` (load on a shot), `Fitted` (shots of fittings), `Base` (buying, packing) |
+| ore load, fitting | `Loads`, `Fittings` | `Arsenal` (key, magazines, payment), `Charge` (load on a shot), `Shellfire` (what a loaded shell leaves), `LoadInk`, `GunSigns` (its colours and signs), `Fitted` (shots of fittings), `Base` (buying, packing) |
 | structure | `StructureTypes` | `Machines` |
 | level-up card | `Upgrades`, with what it needs | a `Bonus` on a `Stat`, or a rule that asks `stats().rank(id)` |
 | creature | `EnemyTypes` | a class in `core.enemy`, made in `Swarm.spawn` |

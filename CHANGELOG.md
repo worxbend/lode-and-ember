@@ -9,7 +9,15 @@ next version, and the release page on GitHub shows it. Put a line where it belon
 
 - **Ore loads.** From the second contract on, C packs ore from your bag into the next magazine. Coal burns, gold leaps from one
   enemy to the next, blastspar bursts, rimeglass freezes. Press again while it goes in for the next ore. Plain rounds stay endless.
+- Every weapon uses ore its own way: mortar shells spill burning oil or cold, throw bolts or burst wider; the Arc Coil sets alight,
+  chills or jumps further; Cinder Sprayer and Cryo Lance reach further.
+- You see what is loaded: a strip and the ore on the weapon slot, tracers, shells and sparks in the ore's colour, and a line that
+  says what the next magazine costs. Packed magazines stand by the slots.
+- The reticle shows the reload as a ring and counts the last rounds. "Gun state at the reticle" in the settings switches it off.
+- Firing an empty gun clicks, and the key of your other gun blinks if that one is ready.
+- Three new hints: changing guns when one is empty, loading ore, packed magazines.
 - A half-empty magazine tops itself up when you have not fired for a moment. Pull the trigger and it fires at once.
+- Fire and drill go on after a level-up card if you never let go. Clicking a card does not fire.
 
 ### The Forge
 

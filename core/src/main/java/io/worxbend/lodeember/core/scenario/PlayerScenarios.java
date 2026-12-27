@@ -4,7 +4,6 @@ import io.worxbend.lodeember.core.api.Command;
 import io.worxbend.lodeember.core.api.Director;
 import io.worxbend.lodeember.core.api.GameEvent;
 import io.worxbend.lodeember.core.api.PlayerInput;
-import io.worxbend.lodeember.core.api.PlayerView;
 import io.worxbend.lodeember.core.api.Run;
 import io.worxbend.lodeember.core.api.RunContext;
 import io.worxbend.lodeember.core.api.RunPhase;
@@ -119,22 +118,19 @@ final class PlayerScenarios {
                 crowd(run, "enm.lodeback", 330, 30, 1);
             }, (_, run) -> at(run, 0, 60, 0)).withProfile(Profile.fresh(1).withBuildings(ARMED)));
         }
-        for (String load : new String[] {null, Loads.BURST}) {
-            all.add(Scenario.named(load == null ? "swarm_scatter" : "swarm_burst", "A swarm in a full world and a Scattergun, "
-                    + (load == null ? "plain" : "with a magazine of blastspar every time")).withSetup(run -> {
-                        EnemyScenarios.open(run, 1290, 900);
-                        run.player().equip(0, "wpn.scattergun");
-                        run.director().mode(Director.Mode.CYCLE);
-                    }).withScript((t, run) -> {
-                        PlayerInput shoot = EnemyScenarios.shootNearest(t, run);
-                        PlayerView.WeaponView gun = run.player().weapons().getFirst();
-                        boolean wants = load != null && gun.load() == null && gun.next() == null && t % 2 == 0;
-                        if (wants) {
-                            ((RunContext) run).player().pack(0, load);
-                        }
-                        return new PlayerInput(shoot.buttons() | (wants ? PlayerInput.LOAD : 0), shoot.aimX(), shoot.aimY());
-                    }));
-        }
+        all.add(Scenario.named("swarm_loads", "A crowd in a full world, a Scattergun and blastspar to load; for the clock")
+                .withProfile(Profile.fresh(1).withBuildings(ARMED)).withSpec(new RunSpec(1, "msn.haul", 1, "res.ember", 50, 1, false))
+                .withSetup(run -> {
+                    run.events().on(GameEvent.LevelUp.class, _ -> ((Run) run).command(new Command.PickCard(0)));
+                    EnemyScenarios.hollow(run.world(), 1140, 840, 300, 60);
+                    run.player().teleport(1290, 900);
+                    run.player().equip(0, "wpn.scattergun");
+                    run.loot().stow("res.blastspar", 96);
+                    for (int i = 0; i < 60; i++) {
+                        run.swarm().spawn(i % 10 == 9 ? "enm.lodeback" : "enm.skitterling", 1145 + i % 30 * 10, 900);
+                    }
+                    run.director().mode(Director.Mode.CYCLE);
+                }).withScript(EnemyScenarios::shootNearest));
     }
 
     private static void armed(RunContext run, String weapon, String card) {

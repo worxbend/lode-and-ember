@@ -477,7 +477,7 @@ Self-damage from the player's own explosions is 40%; from materials it is 100%.
 | `load.blastspar` Burst | blastspar | 6 | explodes, radius 9, 6 E, own damage as ever 40%; sets off blastspar veins. Rounds do not stick, so nothing gets pinned | Rivet Gun, Scattergun (every third pellet), mortar |
 | `load.rimeglass` Frost | rimeglass | 6 | chills and freezes for 1.5 s, leaves cryo that freezes water and lava and quenches ember. For single large ones; rimebacks and the queen do not feel it | all but the Cinder Sprayer |
 
-Weapons that throw no single rounds use a load their own way. **Mortar**: 10 cells of burning oil; three bolts of 40% to the nearest within 70 px of the blast; radius +6; freezes in its radius and leaves 14 cells of cryo. **Arc Coil**: sets alight; two more jumps, x0.9 each; chills. **Cinder Sprayer** with coal and **Cryo Lance** with rimeglass reach 40 px further.
+Weapons that throw no single rounds use a load their own way. **Mortar**: 10 cells of burning oil; three bolts of 40% to the nearest within 70 px of the blast; radius +6; freezes in its radius and leaves 14 cells of cryo. The three shells of Cluster Shell share all that. **Arc Coil**: sets alight; two more jumps, all of them x0.75; chills. **Cinder Sprayer** with coal and **Cryo Lance** with rimeglass reach 40 px further.
 
 - **One key, one magazine.** LOAD starts a reload, even of a full magazine, that ends in a loaded one. Each further press while it runs takes the next ore that the weapon takes and the bag can pay, in the order of the table, the contract's own ore last; after the last one plain rounds, then round again. The first press offers the load used last. The time already spent counts, and a reload never ends sooner than 0.3 s after a press.
 - **The ore is paid when the magazine is in**, once, from the bag and never from the Vault. Looking is free. If the ore has gone meanwhile the magazine is plain and full.
@@ -491,8 +491,12 @@ Measured with `GunBench`, hazard 2, 6 worlds, one loaded magazine and then plain
 |---|---|---|---|---|---|
 | Rivet Gun | 15.7 / 5.0 / 6.4 | 5.1 / 3.5 / 1.7 | 7.6 / 5.0 / 6.4 | 5.6 / 6.8 / 3.3 | 11.2 / 3.0 / 6.4 |
 | Scattergun | 11.0 / 11.3 / 6.7 | 5.1 / 9.9 / 2.7 | 7.9 / 11.0 / 6.7 | 6.6 / 10.7 / 2.4 | 8.9 / 10.8 / 6.7 |
+| Blast Mortar | 6.3 / 5.9 / 2.3 | 5.5 / 4.8 / 2.1 | 5.3 / 5.9 / 2.1 | 5.6 / 5.0 / 3.0 | 6.0 / 3.4 / 2.1 |
+| Arc Coil | 6.7 / 6.2 / 8.2 | 6.1 / 4.7 / 2.0 | 4.7 / 6.2 / 8.2 | | 6.4 / 4.0 / 8.2 |
+| Cinder Sprayer | 3.5 / 16.5 / 3.8 | 3.4 / 8.5 / 3.1 | | | |
+| Cryo Lance | 4.7 / 5.8 / 12.3 | | | | 4.4 / 5.8 / 12.3 |
 
-Rule for tuning: a loaded magazine clears the crowd in 4.5 to 10 s, and none beats the plain Cinder Sprayer (3.5 s). Change the spilled cells first: fire on the floor is what kills crowds.
+Rule for tuning, at hazard 2 and Forge 1: a loaded magazine clears the crowd in 4.5 to 10 s, and none but the streams beats the plain Cinder Sprayer (3.5 s). The streams are that quick without ore; theirs buys reach. Frost in the Rivet Gun is slower (11.2 s), being meant for single large ones. Elsewhere everything shifts together (plain sprayer 2.8 s at hazard 1, 4.5 s at hazard 4, 2.1 s at hazard 1 with Forge 5), so compare with the sprayer of the same row. The coil's jumps carried x0.9 at first and cleared the crowd in 3.7 s. Change the spilled cells first: fire on the floor is what kills crowds.
 
 ### 11.2 Fittings
 
@@ -727,6 +731,9 @@ One line at a time, bottom centre, never pausing. Each is shown until done, then
 | `hint.fork` | a sign of a short way within 170 px | Two ways: the one with the sign is shorter, and dangerous | that sign left behind |
 | `hint.ore` | iron within 80 px | Ore glints. Drill it, then walk over the nuggets | 5 units carried |
 | `hint.shoot` | first enemy on screen | Left mouse to fire | first kill |
+| `hint.swap` | magazine empty, an enemy close | Empty? Q takes the other gun | swapped twice |
+| `hint.pocket` | a packed magazine along, an enemy near; from the second contract on | A packed magazine: C, ready at once | one used |
+| `hint.load` | ore for a load in the bag, an enemy near; from the second contract on | C loads coal: the next magazine burns (or the ore at hand: leaps, bursts, freezes) | a loaded magazine is in |
 | `hint.gate` | first gate found | Feed it ore, or stand by and crank it. Cranking is loud (in a broken network or once the Deep is awake: Stand by the gate to crank it. Cranking is loud) | gate powered |
 | `hint.bag` | bag at 70% | Bag filling up. Loot is only safe at the Vault: take the gate home | loot banked |
 | `hint.coal` | first coal within 80 px | Coal burns. One spark sets the vein alight | 5 Co carried or 40 coal cells burnt |
