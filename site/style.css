@@ -64,6 +64,10 @@ figure:last-child { margin-bottom: 0; }
 .flip { grid-template-columns: minmax(300px, 1fr) minmax(0, 960px); }
 .flip video { order: 2; }
 
+.soon { color: var(--teal); }
+.films { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 36px; }
+.films figure { grid-template-columns: minmax(0, 1fr); align-content: start; margin: 0; }
+
 .furnace { padding: 0; background: var(--ink); }
 .furnace img { width: 100%; }
 .furnace > div { position: absolute; left: max(24px, calc(50vw - 680px)); top: 88px; max-width: 560px; }
@@ -105,6 +109,7 @@ small { display: block; font-size: inherit; color: var(--dim); }
   h2 { font-size: 44px; line-height: 44px; text-shadow: 4px 4px 0 var(--ink); }
   section { padding: 88px 20px; }
   figure { grid-template-columns: minmax(0, 1fr); }
+  .films { grid-template-columns: minmax(0, 1fr); }
   .bench { inset: 12px; grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; }
   .say { justify-self: center; grid-row: 2; }
   .tools { grid-column: 1; gap: 6px; }

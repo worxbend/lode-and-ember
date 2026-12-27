@@ -16,6 +16,11 @@
    arm64, a trial start of every package on a machine of its kind, and then the release page, with the changelog section
    and `SHA256SUMS`. Then the website is told to offer the new version. If anything fails, nothing is published.
 
+4. **Afterwards, on the website:** as soon as the release page is up, delete the line `<p class="soon">` and the comment above it in
+   `site/index.html` and push that. It says that the films show more than the download has, which is then no longer true.
+   (Not before: the site goes online with every push to `main`, while its downloads stay the last release.) When `main` again
+   shows something on the site that the last release lacks, put the line back.
+
 ## Numbers
 
 | Change | Example | When |
