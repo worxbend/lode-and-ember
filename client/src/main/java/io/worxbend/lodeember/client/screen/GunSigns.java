@@ -9,6 +9,7 @@ import io.worxbend.lodeember.core.api.PlayerView;
 import io.worxbend.lodeember.core.api.PlayerView.WeaponView;
 import io.worxbend.lodeember.core.api.RunView;
 import io.worxbend.lodeember.core.meta.Resources;
+import io.worxbend.lodeember.core.player.Fittings;
 import io.worxbend.lodeember.core.player.LoadDef;
 import io.worxbend.lodeember.core.player.Loads;
 import java.util.List;
@@ -177,6 +178,12 @@ final class GunSigns {
         }
     }
 
+    /** Pulls of the trigger that are left: a fitted shot takes several rounds, and what is too few for one goes out as plain rounds. */
+    static int shots(WeaponView w) {
+        int rounds = w.fitting() == null ? 1 : Fittings.ALL.get(w.fitting()).rounds();
+        return w.ammo() / rounds + w.ammo() % rounds;
+    }
+
     /** Dots around the reticle that fill clockwise, or short ticks below it when little is left. Nothing while all is well. */
     static void atReticle(Canvas c, WeaponView w, float x, float y, int size, int rgb) {
         if (w.reload01() > 0) {
@@ -198,7 +205,7 @@ final class GunSigns {
                 LoadInk.sign(c, w.next(), x + radius + 1, y + radius + 1);
             }
         } else if (w.ammo() * 4 <= w.magazine()) {
-            int n = Math.min(MOST_TICKS, w.ammo());
+            int n = Math.min(MOST_TICKS, shots(w));
             float left = x - (n * 3 - 2) / 2;
             float top = y + 10 + size * 2;
             for (int i = 0; i < n; i++) {

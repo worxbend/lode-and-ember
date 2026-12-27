@@ -166,6 +166,43 @@ class FittedTest {
         }
     }
 
+    /** What each ore adds to a fitting must be something the fitting does not do by itself. */
+    @Test
+    void rimeglassSendsAnIcicleThroughThreeBodies() {
+        for (String load : new String[] {null, Loads.FROST}) {
+            try (Stage s = with("fit.icicle")) {
+                for (int i = 0; i < 4; i++) {
+                    s.run.swarm().spawn("enm.lodeback", 200 + i * 45, FLOOR);
+                }
+                if (load != null) {
+                    s.run.player().pack(0, load);
+                    s.hold(PlayerInput.LOAD).ticks(1).hold(0).ticks(31);
+                }
+                s.events.clear();
+                shot(s.aim(60, 0), 40);
+                assertEquals(load == null ? 1 : 3, hurts(s).stream().map(GameEvent.EnemyHurt::enemyId).distinct().count(), "load " + load);
+            }
+        }
+    }
+
+    @Test
+    void coalMakesTheSparkOfTheNozzleStronger() {
+        float[] hurt = new float[2];
+        for (int i = 0; i < 2; i++) {
+            try (Stage s = with("fit.nozzle")) {
+                s.run.swarm().spawn("enm.lodeback", 215, FLOOR);
+                if (i == 1) {
+                    s.run.player().pack(0, Loads.FIRE);
+                    s.hold(PlayerInput.LOAD).ticks(1).hold(0).ticks(31);
+                }
+                s.events.clear();
+                s.aim(60, 0).hold(PlayerInput.FIRE).ticks(33).hold(0).ticks(20);
+                hurt[i] = hurts(s).stream().map(GameEvent.EnemyHurt::amount).max(Float::compare).orElseThrow();
+            }
+        }
+        assertEquals(2, hurt[1] / hurt[0], 0.1f);
+    }
+
     @Test
     void anIcicleInTheRockNeverLocksItsOwnerIn() {
         try (Stage s = with("fit.icicle")) {
@@ -203,6 +240,46 @@ class FittedTest {
             assertEquals(health, s.run.player().health());
             s.ticks(480);
             assertEquals(0, s.run.projectiles().count(), "rods do not last");
+        }
+    }
+
+    @Test
+    void goldInARodCarriesTheCurrentOn() {
+        for (String load : new String[] {null, Loads.JUMP}) {
+            try (Stage s = with("fit.fence")) {
+                s.fill(HOME + 20, FLOOR - 60, HOME + 90, FLOOR - 50, Mat.STONE);
+                if (load != null) {
+                    s.run.player().pack(0, load);
+                    s.hold(PlayerInput.LOAD).ticks(1).hold(0).ticks(31);
+                }
+                shot(s.aim(50, 9), 95);
+                shot(s.aim(50, -43), 20);
+                int x = Math.round(s.run.projectiles().x(0));
+                s.run.swarm().spawn("enm.lodeback", x, FLOOR);
+                s.run.swarm().spawn("enm.lodeback", x + 45, FLOOR);
+                s.events.clear();
+                s.ticks(20);
+                assertEquals(load == null ? 1 : 2, hurts(s).stream().map(GameEvent.EnemyHurt::enemyId).distinct().count(), "load " + load);
+            }
+        }
+    }
+
+    @Test
+    void theThreeShellsOfAClusterShareTheOreWithAnAirFuseToo() {
+        for (String fitting : new String[] {null, "fit.air_fuse"}) {
+            try (Stage s = with("fit.air_fuse")) {
+                s.run.player().fit("wpn.mortar", fitting);
+                s.run.player().pack(0, Loads.FROST);
+                s.rank("up.oc_mortar");
+                s.hold(PlayerInput.LOAD).ticks(1).hold(0).ticks(31);
+                shot(s.aim(100, -30), 0);
+                assertEquals(3, s.run.projectiles().count());
+                int cryo = 0;
+                for (int i = 0; i < 3; i++) {
+                    cryo += s.run.projectiles().spec(i).flight().hops();
+                }
+                assertTrue(cryo <= 16, "cryo " + cryo + " with " + fitting);
+            }
         }
     }
 

@@ -477,7 +477,7 @@ Self-damage from the player's own explosions is 40%; from materials it is 100%.
 | `load.blastspar` Burst | blastspar | 6 | explodes, radius 9, 6 E, own damage as ever 40%; sets off blastspar veins. Rounds do not stick, so nothing gets pinned | Rivet Gun, Scattergun (every third pellet), mortar |
 | `load.rimeglass` Frost | rimeglass | 6 | chills and freezes for 1.5 s, leaves cryo that freezes water and lava and quenches ember. For single large ones; rimebacks and the queen do not feel it | all but the Cinder Sprayer |
 
-Weapons that throw no single rounds use a load their own way. **Mortar**: 10 cells of burning oil; three bolts of 40% to the nearest within 70 px of the blast; radius +6; freezes in its radius and leaves 14 cells of cryo. The three shells of Cluster Shell share all that. **Arc Coil**: sets alight; two more jumps, all of them x0.75; chills. **Cinder Sprayer** with coal and **Cryo Lance** with rimeglass reach 40 px further.
+Weapons that throw no single rounds use a load their own way. **Mortar**: 10 cells of burning oil; three bolts of 40% to the nearest within 70 px of the blast; radius +6 and 15% more damage; freezes in its radius and leaves 14 cells of cryo. The three shells of Cluster Shell share all that. **Arc Coil**: sets alight; two more jumps, all of them x0.75; chills. **Cinder Sprayer** with coal and **Cryo Lance** with rimeglass reach 40 px further.
 
 - **One key, one magazine.** LOAD starts a reload, even of a full magazine, that ends in a loaded one. Each further press while it runs takes the next ore that the weapon takes and the bag can pay, in the order of the table, the contract's own ore last; after the last one plain rounds, then round again. The first press offers the load used last. The time already spent counts, and a reload never ends sooner than 0.3 s after a press.
 - **The ore is paid when the magazine is in**, once, from the bag and never from the Vault. Looking is free. If the ore has gone meanwhile the magazine is plain and full.
@@ -491,12 +491,12 @@ Measured with `GunBench`, hazard 2, 6 worlds, one loaded magazine and then plain
 |---|---|---|---|---|---|
 | Rivet Gun | 15.7 / 5.0 / 6.4 | 5.1 / 3.5 / 1.7 | 7.6 / 5.0 / 6.4 | 5.6 / 6.8 / 3.3 | 11.2 / 3.0 / 6.4 |
 | Scattergun | 11.0 / 11.3 / 6.7 | 5.1 / 9.9 / 2.7 | 7.9 / 11.0 / 6.7 | 6.6 / 10.7 / 2.4 | 8.9 / 10.8 / 6.7 |
-| Blast Mortar | 6.3 / 5.9 / 2.3 | 5.5 / 4.8 / 2.1 | 5.3 / 5.9 / 2.1 | 5.6 / 5.0 / 3.0 | 6.0 / 3.4 / 2.1 |
+| Blast Mortar | 6.3 / 5.9 / 2.3 | 5.5 / 4.8 / 2.1 | 5.3 / 5.9 / 2.1 | 5.5 / 4.8 / 3.0 | 6.0 / 3.4 / 2.1 |
 | Arc Coil | 6.7 / 6.2 / 8.2 | 6.1 / 4.7 / 2.0 | 4.7 / 6.2 / 8.2 | | 6.4 / 4.0 / 8.2 |
 | Cinder Sprayer | 3.5 / 16.5 / 3.8 | 3.4 / 8.5 / 3.1 | | | |
 | Cryo Lance | 4.7 / 5.8 / 12.3 | | | | 4.4 / 5.8 / 12.3 |
 
-Rule for tuning, at hazard 2 and Forge 1: a loaded magazine clears the crowd in 4.5 to 10 s, and none but the streams beats the plain Cinder Sprayer (3.5 s). The streams are that quick without ore; theirs buys reach. Frost in the Rivet Gun is slower (11.2 s), being meant for single large ones. Elsewhere everything shifts together (plain sprayer 2.8 s at hazard 1, 4.5 s at hazard 4, 2.1 s at hazard 1 with Forge 5), so compare with the sprayer of the same row. The coil's jumps carried x0.9 at first and cleared the crowd in 3.7 s. Change the spilled cells first: fire on the floor is what kills crowds.
+Rule for tuning, at hazard 2 and Forge 1: a loaded magazine clears the crowd in 4.5 to 10 s, and none but the streams beats the plain Cinder Sprayer (3.5 s). The streams are that quick without ore; theirs buys reach. Fence Rods with ore, set up before the fight, come to 3.4 s at Forge 2 (11.2). Frost in the Rivet Gun is slower (11.2 s), being meant for single large ones. Elsewhere everything shifts together (plain sprayer 2.8 s at hazard 1, 4.5 s at hazard 4, 2.1 s at hazard 1 with Forge 5), so compare with the sprayer of the same row. The coil's jumps carried x0.9 at first and cleared the crowd in 3.7 s. Change the spilled cells first: fire on the floor is what kills crowds.
 
 ### 11.2 Fittings
 
@@ -511,7 +511,16 @@ One place on every weapon, plain or with its fitting. Bought once at the Forge, 
 | `fit.icicle` Icicle Press | Cryo Lance | 3 | 180 Fe, 80 Co, 40 Rg | an icicle of 45 cold damage, speed 420, reach 260; chills 3 s, the second within that freezes for 1.5 s; on liquid it freezes a disc of radius 8 | 8 rounds a shot, 1.25 shots a second, no stream |
 | `fit.fence` Fence Rods | Arc Coil | 4 | 220 Fe, 100 Co, 40 Rg | a shot at rock, with no enemy in its line, leaves a rod for 8 s, one a second and at most two; two within 120 px that see each other carry a current: 10 arc damage every 0.25 s to bodies between them, never to the player, lights methane | 2 shots a second instead of 3 |
 
-With too few rounds left for a fitted shot the weapon fires a plain one. Loads work with every fitting. Iron and coal carry the prices, because those pile up in the Vault; none asks for blastspar, the brake on Hearth 4.
+With too few rounds left for a fitted shot the weapon fires a plain one.
+
+**Ore and fitting together.** Loads work with every fitting, and each adds something the fitting does not do by itself:
+- Icicle Press with rimeglass: the icicle goes through two bodies and stops in the third. It freezes the chilled without ore, so more frost alone gave nothing.
+- Raw Nozzle with coal: 40 px further as ever, and the spark does twice the damage and throws 6 cells of flame, not 3.
+- Fence Rods: the younger rod gives the fence its ore. Coal sets alight, rimeglass chills but never freezes (four strikes a second would hold a body for ever), gold sends the current on to two more bodies within 70 px outside the fence.
+- Air Fuse: the shell spills its oil or cryo where it bursts, and Cluster Shell shares it out as with the plain mortar. Blastspar only makes it wider and harder: it still breaks no rock.
+- Bolts, Double Trigger: as the plain weapon, but every other bolt and every third pellet leaves cells behind.
+
+ Iron and coal carry the prices, because those pile up in the Vault; none asks for blastspar, the brake on Hearth 4.
 
 Measured with `GunBench`, hazard 2, 6 worlds, seconds for the crowd / one lodeback / one rimeback. The nozzle lets go for 12 of every 45 ticks; the rods of the fence stand before the fight begins, so its numbers are the best case.
 
@@ -524,6 +533,19 @@ Measured with `GunBench`, hazard 2, 6 worlds, seconds for the crowd / one lodeba
 | Cryo Lance / Icicle Press | 4.5, 5.4, 11.3 / 18.1, 3.4, 4.8 | 2.5, 4.1, 8.7 / 15.1, 2.6, 4.8 |
 | Arc Coil / Fence Rods | 6.2, 4.7, 7.5 / 4.4, 4.4, 5.9 | 4.0, 3.3, 4.7 / 3.6, 3.4, 4.4 |
 
+The same with one loaded magazine first, Forge 2:
+
+| | no ore | Fire | Jump | Burst | Frost |
+|---|---|---|---|---|---|
+| Through Bolts | 5.2 / 4.8 / 5.1 | 4.8 / 3.7 / 2.0 | 5.2 / 4.8 / 5.1 | 5.5 / 5.8 / 2.5 | 4.9 / 2.8 / 5.1 |
+| Double Trigger | 10.0 / 13.4 / 6.3 | 4.9 / 11.1 / 2.7 | 7.0 / 13.4 / 6.3 | 5.9 / 13.6 / 2.8 | 11.3 / 18.5 / 6.3 |
+| Air Fuse | 5.6 / 4.8 / 4.8 | 5.2 / 4.8 / 2.1 | 5.4 / 4.8 / 4.8 | 5.9 / 4.8 / 5.8 | 5.8 / 3.4 / 4.8 |
+| Raw Nozzle | 5.4 / 11.1 / 4.8 | 5.1 / 6.6 / 3.4 | | | |
+| Icicle Press | 18.1 / 3.4 / 4.8 | | | | 9.3 / 3.4 / 4.8 |
+| Fence Rods | 4.4 / 4.4 / 5.9 | 3.9 / 3.9 / 2.4 | 3.4 / 4.4 / 5.9 | | 3.4 / 3.8 / 5.9 |
+
+Frost in the Double Trigger costs time in this arena, because the player there never takes a step: the body stands frozen where the first pellets caught it, near the end of the reach. What it buys is that the body does not come closer.
+
 Rule for tuning: no fitting beats its plain weapon by more than a quarter in all three fights, and none loses all three.
 
 Prices against the pace of section 6, in a purchase simulation with 75% won runs and the income counted around the bot: with every fitting bought as soon as possible Hearth 3 and 4 come at most 0.1 runs later; with 60% of that iron and coal up to 0.7 runs, with half of it up to 1.8 and 3.2. The older income table, which holds about a third of that iron, would give up to 3 and 10. So if people bring home much less than the bot, these prices are the first thing to lower, and `Goals` names a fitting only when no building can be bought.
@@ -532,7 +554,7 @@ A bought fitting stands in `Profile.unlocked`, the one in use in `Profile.loadou
 
 ### 11.3 Packed magazines
 
-The Forge gives 0 / 1 / 2 / 2 / 3 pockets by level (`Stat.POCKETS`). At its panel a pocket takes a magazine with one of the loads, at the price of 11.1, **paid by the Vault**. A pocket belongs to no weapon: LOAD uses it before ore from the bag, and it goes in within 0.5 s.
+The Forge gives 0 / 1 / 2 / 2 / 3 pockets by level (`Stat.POCKETS`). On the first contract its panel names neither pockets nor fittings. At its panel a pocket takes a magazine with one of the loads, at the price of 11.1, **paid by the Vault**. A pocket belongs to no weapon: LOAD uses it before ore from the bag, and it goes in within 0.5 s.
 
 - Emptying or changing a pocket at the base gives the price back in full. So does the end of a run at the base for what was not used. Neither counts as brought home, and a loaded magazine never turns back into ore, so banked ore cannot be carried in circles to fill a quota.
 - Dead or lost below, the packed ones are lost like the bag.

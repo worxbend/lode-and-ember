@@ -21,6 +21,7 @@ final class Charge {
     private static final int SHELL_CRYO = 14;
     private static final int SHELL_BOLTS = 3;
     private static final float SHELL_RADIUS = 6;
+    private static final float SHELL_FORCE = 1.15f;
 
     private Charge() {}
 
@@ -71,7 +72,8 @@ final class Charge {
         float seconds = load.equals(Loads.FROST) ? FROST_SECONDS : load.equals(Loads.FIRE) ? 0 : s.statusSeconds();
         // By area, so that three small blasts gain as much ground as one large.
         int wider = load.equals(Loads.BURST) ? Math.round(SHELL_RADIUS / (float) Math.sqrt(shells)) : 0;
-        return new Spec(s.sprite(), s.gravity(), s.radius(), s.lifeTicks(), s.damage(), s.kind(), status, seconds, s.sticks(), s.digEnergy(),
+        return new Spec(s.sprite(), s.gravity(), s.radius(), s.lifeTicks(), s.damage() * (wider > 0 ? SHELL_FORCE : 1), s.kind(),
+                status, seconds, s.sticks(), s.digEnergy(),
                 s.blastRadius() + wider, s.blastPower(), s.spillMat(), s.spillCells(),
                 new Flight(s.flight().pierces(), (thrown + shells - 1) / shells, s.flight().fuse(), load));
     }

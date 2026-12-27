@@ -11,6 +11,8 @@ next version, and the release page on GitHub shows it. Put a line where it belon
   enemy to the next, blastspar bursts, rimeglass freezes. Press again while it goes in for the next ore. Plain rounds stay endless.
 - Every weapon uses ore its own way: mortar shells spill burning oil or cold, throw bolts or burst wider; the Arc Coil sets alight,
   chills or jumps further; Cinder Sprayer and Cryo Lance reach further.
+- Ore and fittings work together: rimeglass drives an icicle through three bodies, coal makes the nozzle's spark twice as strong, gold
+  sends the current of a fence on to those outside it.
 - You see what is loaded: a strip and the ore on the weapon slot, tracers, shells and sparks in the ore's colour, and a line that
   says what the next magazine costs. Packed magazines stand by the slots.
 - The reticle shows the reload as a ring and counts the last rounds. "Gun state at the reticle" in the settings switches it off.

@@ -882,7 +882,11 @@ final class Miner implements Scenario.Script {
         float lead = least / 520;
         look(b.centerX() + b.vx * lead, b.centerY() + b.vy * lead);
         buttons &= ~(PlayerInput.DRILL | PlayerInput.UTILITY);
-        buttons |= PlayerInput.FIRE;
+        PlayerView.WeaponView gun = weapon(run.player().weaponSlot());
+        // Oil from the raw nozzle has to be let go to burn.
+        if (gun == null || !"fit.nozzle".equals(gun.fitting()) || now % 45 < 33) {
+            buttons |= PlayerInput.FIRE;
+        }
     }
 
     /** Presses the load key until the right ore is on its way, one tick down and one up. True while it still chooses. */
@@ -936,7 +940,11 @@ final class Miner implements Scenario.Script {
     }
 
     private static float reach(PlayerView.WeaponView gun) {
-        return Weapons.ALL.get(gun.id()).reach();
+        return switch (gun.fitting()) {
+            case "fit.icicle" -> 200;
+            case "fit.nozzle" -> 100;
+            case null, default -> Weapons.ALL.get(gun.id()).reach();
+        };
     }
 
     private PlayerView.WeaponView weapon(int slot) {

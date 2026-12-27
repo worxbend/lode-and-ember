@@ -448,7 +448,7 @@ final class Hints {
                 slot = p.weaponSlot();
             }
             empty = gun != null && gun.reload01() > 0 && gun.ammo() == 0 && !gun.choosing() && other != null && other.reload01() == 0;
-            stream = gun != null && (gun.id().equals("wpn.flamer") || gun.id().equals("wpn.cryo_lance"));
+            stream = gun != null && !"fit.icicle".equals(gun.fitting()) && (gun.id().equals("wpn.flamer") || gun.id().equals("wpn.cryo_lance"));
             boolean plain = p.loads() && gun != null && gun.load() == null;
             pockets = filled();
             packed = plain && p.pockets().stream().anyMatch(l -> l != null && Loads.ALL.get(l).fits(gun.id()));

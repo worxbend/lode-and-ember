@@ -592,7 +592,7 @@ public final class UiScenarios {
                         ? Set.of("wpn.scattergun", "wpn.mortar", "wpn.flamer", "wpn.cryo_lance", "wpn.arc_coil", "fit.bolts", "fit.air_fuse", "fit.fence")
                         : name.equals("ui-forge-early") ? Set.of("wpn.scattergun", "wpn.flamer") : Set.of("wpn.scattergun", "wpn.mortar"));
                 s.with("profile", rich ? smith.withLoadout(Map.of("slot.0", "wpn.rivet_gun", "slot.1", "wpn.arc_coil", "fit.wpn.rivet_gun", "fit.bolts")) : smith);
-                s.with("player", packed(hero(real.player(), 0.72f, 0), level > 1, List.of(List.<String>of(), Arrays.asList(Loads.FIRE),
+                s.with("player", packed(hero(real.player(), 0.72f, 0), level > 1 || name.equals("ui-built-forge"), List.of(List.<String>of(), Arrays.asList(Loads.FIRE),
                         Arrays.asList(Loads.FIRE, null), List.<String>of(), Arrays.asList(Loads.FIRE, Loads.BURST, null)).get(level - 1)));
                 top = p -> {
                     BuildingScreen screen = new BuildingScreen(services, p, "bld.forge");

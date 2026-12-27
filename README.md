@@ -37,9 +37,11 @@ explains the job, staying alive, ores, creatures, contracts, tools and the keys.
 3. **Fight.** A swarm comes in waves and grows by the minute. From the second tier on nearly every wave has a theme and
    says so, and deeper layers dress their creatures in tar, rime or slag. Every level gives a choice of three cards, or a
    rest; the best ones change how a weapon works, and two that belong together bring a third. In the quiet between waves a
-   **scout** may come: kill it, or it calls the next wave early.
+   **scout** may come: kill it, or it calls the next wave early. Plain rounds never run out, and **ore from your bag** makes
+   the next magazine burn, leap, burst or freeze.
 4. **Go home.** Power the old gates with ore, or crank them by hand, and jump to the base on the surface. The guild pays
    for your very first gate. Loot in the Vault is yours for good and pays for upgrades, weapons and tools on the spot.
+   The Forge also sells each weapon one **fitting** that changes how it shoots, and packs loaded magazines to take along.
 5. **Get out.** Fulfilling the contract wakes the Deep. Lava climbs after you. **Embershards** beside the way up pay extra
    and make the lava faster. Reach the base, start the Ascender and hold on through three acts until it is ready, freeing the
    counterweights that stick. Then board, or ring the bell for **overtime**: every further shift pays more ore, and dying
@@ -66,6 +68,7 @@ If you die, you lose what is in the bag. The Vault and everything you built stay
 | Right button | drill |
 | 1, 2, Q | choose or change weapon |
 | R | reload; reroll the cards at a level-up |
+| C | load ore from the bag into the gun; again for the next ore (from the second contract on) |
 | F, G | use tool, change tool |
 | E | interact: buildings, gates, Ascender |
 | B, T | build mode, turn the piece |

@@ -33,7 +33,10 @@ final class GunBench {
             }
             line(w.id(), null, null, hazard, worlds, forge);
             line(w.id(), Fittings.of(w.id()).id(), null, hazard, worlds, forge);
-            Loads.ALL.all().stream().filter(l -> l.fits(w.id())).forEach(l -> line(w.id(), null, l.id(), hazard, worlds, forge));
+            Loads.ALL.all().stream().filter(l -> l.fits(w.id())).forEach(l -> {
+                line(w.id(), null, l.id(), hazard, worlds, forge);
+                line(w.id(), Fittings.of(w.id()).id(), l.id(), hazard, worlds, forge);
+            });
         }
     }
 

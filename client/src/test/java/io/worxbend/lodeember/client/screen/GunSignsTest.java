@@ -201,6 +201,25 @@ class GunSignsTest {
         assertEquals("{LOAD} loads coal: the next magazine reaches further", h.current());
     }
 
+    /** An icicle is a shot and no stream: its ore freezes at once. */
+    @Test
+    void theHintKnowsTheIciclePress() {
+        run.player().equip(0, "wpn.cryo_lance");
+        run.player().fit("wpn.cryo_lance", "fit.icicle");
+        Hints h = hints(new ArrayList<>());
+        carry("res.rimeglass", 20);
+        enemy();
+        look(h, 0, 20);
+        assertEquals("{LOAD} loads rimeglass: the next magazine freezes", h.current());
+    }
+
+    @Test
+    void theReticleCountsShotsAndNotRounds() {
+        assertEquals(3, GunSigns.shots(new WeaponView("wpn.scattergun", 3, 6, 0)));
+        assertEquals(2, GunSigns.shots(new WeaponView("wpn.scattergun", 3, 6, 0, null, null, false, "fit.double")), "both barrels, then one");
+        assertEquals(1, GunSigns.shots(new WeaponView("wpn.cryo_lance", 8, 60, 0, null, null, false, "fit.icicle")));
+    }
+
     @Test
     void packedMagazinesAndTheOtherGunAreExplained() {
         List<String> learned = new ArrayList<>();

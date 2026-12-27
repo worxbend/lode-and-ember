@@ -47,12 +47,17 @@ final class Fitted {
     /** Drops of flame that fall from where it hits, down to the oil on the floor. */
     private static final int SPARK_CELLS = 3;
     private static final float SPARK_SPEED = 230;
+    /** With coal the spark is a handful of burning lumps: more fire, and a harder blow. */
+    private static final int COAL_CELLS = 6;
+    private static final float COAL_FORCE = 2;
     // Icicle Press: in shares of one tick of the plain stream, 45 damage.
     private static final float ICICLE = 11.25f;
     private static final float ICICLE_SPEED = 420;
     private static final float ICICLE_REACH = 260;
     private static final float ICICLE_CHILL = 3;
     private static final int ICICLE_FROST = 8;
+    /** Rimeglass makes it so hard that it goes through as many bodies: to freeze one is what it does without. */
+    private static final int ICICLE_PASSES = 2;
     // Fence Rods: half a bolt every quarter of a second.
     private static final float ROD = 0.5f;
     private static final float ROD_SPEED = 700;
@@ -179,9 +184,12 @@ final class Fitted {
 
     /** Flies like the oil did, so it comes down where that lies. */
     private void spark(Aim aim) {
-        Spec s = new Spec("shot.flame", 1, 1, 240, sparkDamage, Damage.Kind.FIRE, Status.BURNING, 0, false, 0, 0, 0,
-                Mat.OIL | Cell.BURNING, SPARK_CELLS);
-        fire(Charge.of(s, sparkLoad, true), aim, aim.dx() * SPARK_SPEED, aim.dy() * SPARK_SPEED - 30);
+        boolean coal = poured && Loads.FIRE.equals(sparkLoad);
+        Spec s = Charge.of(new Spec("shot.flame", 1, 1, 240, sparkDamage, Damage.Kind.FIRE, Status.BURNING, 0, false, 0, 0, 0,
+                Mat.AIR, 0), sparkLoad, true);
+        fire(new Spec(s.sprite(), s.gravity(), s.radius(), s.lifeTicks(), s.damage() * (coal ? COAL_FORCE : 1), s.kind(), s.status(),
+                s.statusSeconds(), false, 0, 0, 0,
+                Mat.OIL | Cell.BURNING, coal ? COAL_CELLS : SPARK_CELLS, s.flight()), aim, aim.dx() * SPARK_SPEED, aim.dy() * SPARK_SPEED - 30);
         ctx.events().cue("sfx.nozzle_spark", aim.x(), aim.y());
     }
 
@@ -189,7 +197,7 @@ final class Fitted {
         Spec s = Charge.of(new Spec("shot.ice_bolt", 0, 1.5f, life(ICICLE_REACH, ICICLE_SPEED), damage * ICICLE, Damage.Kind.COLD, Status.CHILLED,
                 ICICLE_CHILL, false, 0, 0, 0, Mat.AIR, 0), with.load(), true);
         Flight f = s.flight();
-        fire(s.with(new Flight(f.pierces(), f.hops(), f.fuse(), f.load(), ICICLE_FROST)), aim, aim.dx() * ICICLE_SPEED, aim.dy() * ICICLE_SPEED);
+        fire(s.with(new Flight(with.loaded(Loads.FROST) ? ICICLE_PASSES : 0, f.hops(), f.fuse(), f.load(), ICICLE_FROST)), aim, aim.dx() * ICICLE_SPEED, aim.dy() * ICICLE_SPEED);
         ctx.events().cue("sfx.icicle_shot", aim.x(), aim.y());
     }
 

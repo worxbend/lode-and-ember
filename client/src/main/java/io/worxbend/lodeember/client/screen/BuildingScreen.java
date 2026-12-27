@@ -153,6 +153,11 @@ final class BuildingScreen extends UiScreen {
         });
     }
 
+    /** Ore in the gun and all that belongs to it waits for the second contract, also as a promise. */
+    private boolean oreShown() {
+        return play.run().player().loads();
+    }
+
     /** The numbers that the level after this one changes. */
     private List<Change> changes(int level) {
         List<Change> all = new ArrayList<>();
@@ -162,7 +167,7 @@ final class BuildingScreen extends UiScreen {
             Stat stat = after.get(i).stat();
             String from = Texts.value(level > 0 ? before.get(i) : after.get(i).op() == Bonus.Op.PERCENT ? Bonus.percent(stat, 0) : Bonus.set(stat, stat.base));
             String to = Texts.value(after.get(i));
-            if (!to.equals(from)) {
+            if (!to.equals(from) && (stat != Stat.POCKETS || oreShown())) {
                 all.add(new Change(Texts.stat(after.get(i).stat()), from, to));
             }
         }
@@ -215,7 +220,7 @@ final class BuildingScreen extends UiScreen {
             case "bld.forge" -> {
                 Weapons.ALL.all().stream().filter(w -> opens(w.unlock(), level)).forEach(w -> all.add("Recipe: " + w.name()));
                 List<String> parts = Fittings.ALL.all().stream().filter(f -> opens(f.unlock(), level)).map(FittingDef::name).toList();
-                if (!parts.isEmpty()) {
+                if (!parts.isEmpty() && oreShown()) {
                     all.add((parts.size() == 1 ? "Fitting: " : "Fittings: ") + String.join(", ", parts));
                 }
             }

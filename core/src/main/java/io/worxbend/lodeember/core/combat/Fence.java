@@ -9,6 +9,7 @@ import io.worxbend.lodeember.core.api.Status;
 import io.worxbend.lodeember.core.api.TargetGroup;
 import io.worxbend.lodeember.core.phys.Terrain;
 import java.util.List;
+import java.util.Set;
 
 /**
  * The current between two rods of the Arc Coil, game-design.md 11.2. The rods themselves are shots that stick, so they fall
@@ -21,6 +22,8 @@ final class Fence {
     private static final float LONGEST = 120;
     private static final int STRIKE_EVERY = 15;
     private static final float WIDTH = 2;
+    private static final float JUMP = 70;
+    private static final float FADE = 0.7f;
 
     private final RunContext ctx;
     private final Lightning lightning;
@@ -48,15 +51,22 @@ final class Fence {
             return;
         }
         lightning.burnGas(x0, y0, x1, y1);
-        boolean any = false;
+        EnemyView last = null;
+        Set<Integer> caught = Lightning.nobody();
         // Frost only chills here: struck four times a second, a frozen body would never get out again.
         for (EnemyView e : List.copyOf(ctx.swarm().living())) {
             if (Sweep.box(e.body(), x0, y0, x1, y1, WIDTH, hit)) {
-                any = true;
+                last = e;
+                caught.add(e.id());
                 ctx.targets().damage(e.id(), new Damage(rod.damage(), Damage.Kind.ARC, TargetGroup.PLAYER, 0, 0, rod.status() & ~Status.FROZEN, rod.statusSeconds()));
             }
         }
-        if (any) {
+        if (last != null) {
+            if (rod.flight().hops() > 0) {
+                // Gold in the rod: the current goes on from the last body to others outside the fence.
+                lightning.chain(last.body().centerX(), last.body().centerY(), rod.flight().hops(), JUMP, rod.damage(), FADE, false,
+                        TargetGroup.PLAYER, caught);
+            }
             ctx.events().emit(new GameEvent.Cue("sfx.arc_zap", (x0 + x1) / 2, (y0 + y1) / 2, 0.4f));
         }
     }
