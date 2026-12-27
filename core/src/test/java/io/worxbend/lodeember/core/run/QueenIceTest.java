@@ -35,8 +35,12 @@ class QueenIceTest {
     }
 
     private static int cells(Expedition run, int x, int low) {
+        return cells(run, x, low, 20);
+    }
+
+    private static int cells(Expedition run, int x, int low, int high) {
         int n = 0;
-        for (int y = low - 20; y <= low; y++) {
+        for (int y = low - high; y <= low; y++) {
             for (int dx = -17; dx < 17; dx++) {
                 n += run.world().mat(x + dx, y) == Mat.ICE ? 1 : 0;
             }
@@ -96,6 +100,25 @@ class QueenIceTest {
                 cracked = variant(run) == 1;
             }
             assertTrue(cracked, "she follows the player and gets wet");
+        }
+    }
+
+    /** Her stomps shook it down within seconds, often all over her, before anybody had aimed at it. */
+    @Test
+    void sheDoesNotBringTheIceDownByStomping() {
+        try (Expedition run = arena()) {
+            Place place = run.layout().places(Place.Type.BOSS_ARENA).getFirst();
+            int stones = 0;
+            for (int i = 0; i < 60 * 14; i++) {
+                run.player().teleport(place.x() + 55, place.y());
+                step(run, PlayerInput.NONE);
+                stones += run.enemies().stream().anyMatch(e -> e.type().equals(QueenContract.BOSS) && e.anim().equals("stomp")) ? 1 : 0;
+            }
+            assertTrue(stones > 0, "she has stomped");
+            for (int block = 0; block < 6; block++) {
+                int x = place.x() - 135 + block * 54;
+                assertTrue(cells(run, x, place.y() - place.h() + 40, 100) > 400, "block " + block);
+            }
         }
     }
 
