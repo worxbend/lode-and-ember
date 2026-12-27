@@ -363,7 +363,8 @@ final class Vitals {
         if (!enough || ctx.stats().rank("up.quarryman") == 0) {
             return;
         }
-        Projectiles.Spec stone = new Projectiles.Spec("shot.pellet", 0.3f, 1, STONE_TICKS, STONE_DAMAGE, Damage.Kind.BULLET, 0, 0, false, 0,
+        // Not bullets: those strike sparks, and a bite in a pocket of gas would blow the player up.
+        Projectiles.Spec stone = new Projectiles.Spec("shot.pellet", 0.3f, 1, STONE_TICKS, STONE_DAMAGE, Damage.Kind.CRUSH, 0, 0, false, 0,
                 0, 0, Mat.GRAVEL, 1);
         for (int i = 0; i < STONES; i++) {
             double angle = 2 * Math.PI * (i + 0.5) / STONES;

@@ -286,7 +286,6 @@ abstract class Enemy implements EnemyView {
         // Fire ends a chill, so what was there before has to be known.
         int before = effects.bits();
         effects.apply(d.status() & ~immune(), d.statusSeconds());
-        swarm.meet(this, before, d.status());
         float amount = d.amount() * toll(d.kind(), d.source()) * (effects.has(Status.FROZEN) ? 1.5f : 1)
                 * (d.kind() == Damage.Kind.ARC && Lightning.carries(ctx, effects.bits()) ? 1.5f : 1);
         health -= amount;
@@ -295,6 +294,8 @@ abstract class Enemy implements EnemyView {
         }
         push(d.pushX(), d.pushY());
         onHurt(d);
+        // Only now: the pair ends the cold, which has to break a crust first.
+        swarm.meet(this, before, d.status());
         if (health <= 0 && !gone && !dying()) {
             die();
         } else if (amount >= 5) {

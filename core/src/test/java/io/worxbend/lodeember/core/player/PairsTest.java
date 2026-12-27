@@ -69,6 +69,39 @@ class PairsTest {
         }
     }
 
+    /** Being bitten in a pocket of gas must not blow the player up. */
+    @Test
+    void theStonesOfTheShieldStrikeNoSparks() {
+        try (Stage s = stage("up.rock_shield", "up.quarryman")) {
+            s.fill(165, 290, 460, 320, Mat.LOAM);
+            s.aim(40, 0).hold(PlayerInput.DRILL | PlayerInput.RIGHT).ticks(500);
+            s.hold(0).ticks(1);
+            int x = (int) s.body().centerX();
+            s.fill(x - 40, 292, x + 40, Stage.FLOOR, Mat.METHANE);
+            s.run.player().damage(TargetGroup.PLAYER, Damage.of(s.run.player().barrier() + 1, Damage.Kind.MELEE, TargetGroup.NONE));
+            assertTrue(s.run.projectiles().count() >= Vitals.STONES);
+            for (int i = 0; i < 30; i++) {
+                s.ticks(1);
+                assertEquals(0, s.count(Mat.FIRE), "tick " + i);
+            }
+        }
+    }
+
+    /** The pair may not take away what cold does alone. */
+    @Test
+    void steamBurstLeavesTheCrustBroken() {
+        for (boolean owned : new boolean[] {false, true}) {
+            try (Stage s = owned ? stage("up.steam_burst") : stage()) {
+                int id = ((io.worxbend.lodeember.core.enemy.Swarm) s.run.swarm()).spawnCoated("SLAGGED", 260, Stage.FLOOR);
+                EnemyView e = s.run.enemies().stream().filter(o -> o.id() == id).findFirst().orElseThrow();
+                touch(s, e, Status.BURNING);
+                assertEquals(3, e.variant());
+                touch(s, e, Status.CHILLED);
+                assertEquals(6, e.variant(), "owned " + owned);
+            }
+        }
+    }
+
     @Test
     void liveWaterShocksThePoolButNotItsOwner() {
         for (boolean owned : new boolean[] {false, true}) {

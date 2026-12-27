@@ -183,25 +183,20 @@ public final class RunAudio {
             case "sfx.glutton_chew" -> "Something chews";
             case "sfx.blastspar_fizz" -> "Blastspar fizzes";
             case "sfx.boss_inhale" -> "The Furnace breathes in";
-            case "sfx.coat_tar" -> first(id, "Tar splashes");
-            case "sfx.coat_rime" -> first(id, "Ice bursts, and the cold slows you");
-            case "sfx.coat_crack" -> first(id, "A crust breaks");
-            case "sfx.coat_gas" -> first(id, "Gas hisses out");
+            case "sfx.coat_tar" -> "Tar splashes";
+            case "sfx.coat_rime" -> "Ice bursts, its cold slows";
+            case "sfx.coat_crack" -> "A crust breaks";
+            case "sfx.coat_gas" -> "Gas hisses out";
             default -> null;
         };
         if (means != null) {
             Body b = run.player().body();
             float dx = c.x() - b.centerX();
             float dy = c.y() - b.centerY();
-            if (dx * dx + dy * dy < EARSHOT * EARSHOT) {
+            if (dx * dx + dy * dy < EARSHOT * EARSHOT && (!id.startsWith("sfx.coat_") || explained.add(id))) {
                 captions.say(means, dx, dy);
             }
         }
-    }
-
-    /** Null from the second time on. */
-    private String first(String id, String words) {
-        return explained.add(id) ? words : null;
     }
 
     private void dug(GameEvent.Dug d, RunView run) {

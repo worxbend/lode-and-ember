@@ -495,8 +495,8 @@ Measured with `OverclockBench` (20 skitterlings and 3 borers in the arena, one i
 | Id | Name | Halves | Rule |
 |---|---|---|---|
 | `up.steam_burst` | Steam Burst | Combustor, Cold Snap | fire on a chilled or frozen body, or cold on a burning one, ends both and bursts: 18 damage within 24 px, 20 cells of steam, at most once in 0.3 s. Any fire or cold that comes with a hit counts, a rimed one's death too |
-| `up.live_water` | Live Water | Conductor, Cold Snap | the chilled conduct like the wet; a kill of the player's own over water within 10 px puts the pool under current: 15 damage to all in it but the player, at most once in 0.5 s |
-| `up.quarryman` | Quarryman | Wide Bore, Rock Shield | a rock shield that held 5 or more and breaks flies off as 12 stones of 12 damage |
+| `up.live_water` | Live Water | Conductor, Cold Snap | the chilled conduct like the wet; whatever dies over water within 10 px, unless a card's effect killed it, puts the pool under current: 15 damage to all in it but the player, at most once in 0.5 s |
+| `up.quarryman` | Quarryman | Wide Bore, Rock Shield | a rock shield that held 5 or more and breaks flies off as 12 stones of 12 damage. They strike no sparks, so they never light gas |
 | `up.scorched_soles` | Scorched Soles | Exhaust Burn, Asbestos Weave | while the player touches flames, flames and burning do not hurt and fill the jetpack by 0.6 s a second. Lava and embers hurt as ever |
 | `up.deep_charge` | Deep Charge | Demolitionist, Clean Break | every 20 units of ore won by blasts give back a satchel charge, or a mortar shell if none is missing |
 

@@ -117,6 +117,23 @@ class RunAudioTest {
     }
 
     @Test
+    void aCoatIsExplainedWhenItIsFirstHeardNotWhenItIsTooFar() {
+        try (Expedition run = arena()) {
+            float x = run.player().body().centerX();
+            float y = run.player().body().centerY();
+            audio.event(new GameEvent.Cue("sfx.coat_tar", x + 600, y, 1), run);
+            assertTrue(audio.captions().lines().isEmpty());
+            audio.event(new GameEvent.Cue("sfx.coat_tar", x + 60, y, 1), run);
+            assertEquals(1, audio.captions().lines().size());
+            for (int t = 0; t < Captions.LIFE; t++) {
+                audio.tick(run);
+            }
+            audio.event(new GameEvent.Cue("sfx.coat_tar", x + 60, y, 1), run);
+            assertTrue(audio.captions().lines().isEmpty(), "once is enough");
+        }
+    }
+
+    @Test
     void theHornSoundsWithACaption() {
         try (Expedition run = arena()) {
             audio.event(new GameEvent.BeatChanged(DirectorView.Beat.SURGE), run);
