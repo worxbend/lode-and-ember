@@ -146,6 +146,7 @@ public final class RunAudio {
             case GameEvent.StructureLost s -> at("sfx.dismantle", s.x(), s.y(), 1, run);
             case GameEvent.PhaseChanged p -> phase(p.to());
             case GameEvent.BeatChanged b -> beat(b.beat());
+            case GameEvent.Refunded _ -> out.play("sfx.bank_tick", 1, 0, 1);
             case GameEvent.Notice n -> notice(n.id(), me, run);
             // Kinds of events added later are silent until someone gives them a sound.
             default -> { }
@@ -299,6 +300,7 @@ public final class RunAudio {
     private void notice(String id, Body me, RunView run) {
         switch (id) {
             case "msg.bag_full" -> out.play("sfx.bag_full", 1, 0, 1);
+            case "msg.relay_dark" -> out.play("sfx.gate_dead", 0.8f, 0, 1);
             case "msg.vein_found" -> out.play("sfx.vein_found", 0.8f, 0, 1);
             case "msg.wake_warning" -> at("sfx.collapse", me.centerX(), me.footY() + 60, 0.8f, run);
             default -> {

@@ -1,0 +1,43 @@
+# Every test there is, the slow ones included, each class with slow ones on its own machine. Called by ci.yml for main and by
+# release.yml, so that a version number is only spent on a game that passed them.
+name: All tests
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      tests: ${{ steps.tests.outputs.tests }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The fast tests, and every class with slow ones, each get their own machine
+        id: tests
+        run: |
+          slow=$(grep -rl --include='*.java' 'Tag("slow")' -- */src/test/java)
+          { echo test; sed -E 's|^([^/]+)/src/test/java/(.*)\.java$|:\1:slowTest --tests \2|; s|/|.|g' <<<"$slow"; } |
+            jq -Rnc '"tests=" + ([inputs] | tojson)' -r | tee -a "$GITHUB_OUTPUT"
+
+  test:
+    needs: plan
+    strategy:
+      matrix:
+        tests: ${{ fromJSON(needs.plan.outputs.tests) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+      - run: ./gradlew ${{ matrix.tests }}

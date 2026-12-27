@@ -122,6 +122,18 @@ class FileSaveStoreTest {
         }
     }
 
+    /** The game loads more than once before the title is there to tell it. */
+    @Test
+    void theDamageIsToldToEveryoneWhoAsks() throws IOException {
+        Files.writeString(dir.resolve("profile.json"), "{");
+        try (FileSaveStore store = new FileSaveStore(dir, () -> 42)) {
+            assertEquals(Source.NEW_AFTER_DAMAGE, store.load().source());
+            assertEquals(Source.NEW_AFTER_DAMAGE, store.load().source());
+            store.save(OLD);
+            assertEquals(new SaveStore.Loaded(OLD, Source.MAIN), store.load());
+        }
+    }
+
     @Test
     void bothDamagedStartsANewProfileAndLosesNothing() throws IOException {
         save(OLD);

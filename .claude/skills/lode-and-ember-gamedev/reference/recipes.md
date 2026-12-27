@@ -29,8 +29,8 @@ search is the surest list of all places an id is known.
    Effects at the moment of picking go into `LevelSystem.pick`.
 4. Icon in `IconTables.MENU`. The text on the card must fit a card 97 px wide in large text: look at `ui-levelup`.
 5. `Miner.CARDS` orders what the bot prefers. Cards missing there are taken only by default.
-6. `LevelSystem.deal` filters by rank only. If the card needs an item, extend the filter there, with a test.
-7. `ContentTest` count (25 includes the filler), `game-design.md` 13.
+6. A card that needs an item or a building says so with its `needs`; `LevelSystem.deal` offers no other.
+7. `ContentTest` count (it includes the filler), `game-design.md` 13.
 
 ## Enemy
 

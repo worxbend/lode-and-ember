@@ -227,9 +227,18 @@ final class LootSystem implements Loot, BagView {
     }
 
     @Override
-    public boolean pay(Cost cost) {
+    public Map<String, Integer> payable() {
+        Map<String, Integer> all = new TreeMap<>(bag);
+        if (run.atBase()) {
+            run.profile().bank().forEach((id, n) -> all.merge(id, n, Integer::sum));
+        }
+        return all;
+    }
+
+    @Override
+    public Cost charge(Cost cost) {
         if (!canPay(cost)) {
-            return false;
+            return null;
         }
         Map<String, Integer> rest = new LinkedHashMap<>();
         cost.units().forEach((id, n) -> {
@@ -241,10 +250,20 @@ final class LootSystem implements Loot, BagView {
                 rest.put(id, n - carried);
             }
         });
-        if (!rest.isEmpty()) {
-            run.bank().commit(run.bank().minus(new Cost(rest)));
+        if (rest.isEmpty()) {
+            return Cost.FREE;
         }
-        return true;
+        Cost banked = new Cost(rest);
+        run.bank().commit(run.bank().minus(banked));
+        return banked;
+    }
+
+    @Override
+    public void refund(Map<String, Integer> units) {
+        if (!units.isEmpty()) {
+            run.bank().giveBack(units);
+            run.events().emit(new GameEvent.Refunded(units));
+        }
     }
 
     /** Units still lying in the world. */

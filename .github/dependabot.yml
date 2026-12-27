@@ -1,0 +1,21 @@
+# Actions and libraries are pinned, so somebody has to look for new ones: once a month, one pull request for each kind.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      gradle:
+        patterns: ["*"]
+    ignore:
+      # Held at the release line libGDX is built against, see docs/design/engine.md 14.
+      - dependency-name: "org.lwjgl:*"

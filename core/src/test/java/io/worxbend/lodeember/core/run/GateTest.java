@@ -250,6 +250,45 @@ class GateTest {
     }
 
     @Test
+    void aRelayBuiltWhileTheDeepIsAwakeHasToBeCranked() {
+        try (Expedition run = RunRules.scenario("tide")) {
+            RunRules.idle(run, 3);
+            assertEquals(RunPhase.SURGE, run.phase());
+            int x = Math.round(run.player().body().centerX());
+            int y = Math.round(run.player().body().footY());
+            run.gateNetwork().addRelay(x, y);
+            RunRules.idle(run, 1);
+            assertTrue(RunRules.noticed(run, "msg.relay_dark"));
+            assertFalse(gate(run, "gate.relay").powered());
+            assertTrue(gate(run, "gate.relay").found());
+            // Taking it back and building it again wins nothing.
+            run.events().emit(new GameEvent.StructureLost(1000, "str.relay_gate", x, y));
+            run.gateNetwork().addRelay(x, y);
+            run.command(new Command.Teleport("gate.base"));
+            RunRules.idle(run, 100);
+            assertFalse(run.atBase());
+            assertFalse(gate(run, "gate.relay").powered());
+        }
+    }
+
+    @Test
+    void aRelayIsCrankedInHalfTheTimeAndGoesDarkWithTheOthers() {
+        try (Expedition run = yard()) {
+            RunRules.idle(run, 1);
+            run.gateNetwork().addRelay(700, 680);
+            run.player().teleport(700, 680);
+            assertTrue(gate(run, "gate.relay").powered());
+            ((GateSystem) run.gateNetwork()).powerDown();
+            assertFalse(gate(run, "gate.relay").powered());
+            RunRules.idle(run, 9 * 60);
+            float most = gate(run, "gate.relay").crank01();
+            assertTrue(most > 0.75f && most < 0.9f, "20 s for an old gate, 10 for this one: " + most);
+            RunRules.idle(run, 3 * 60);
+            assertTrue(gate(run, "gate.relay").powered());
+        }
+    }
+
+    @Test
     void waterDoesNotStayInAGateRoom() {
         try (Expedition run = yard()) {
             GateView g = gate(run, "gate.t1_a");

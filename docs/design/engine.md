@@ -281,7 +281,7 @@ client   -> core, gdx                    rendering, input, UI, audio
 desktop  -> client, gdx-backend-lwjgl3   launcher, capture mode, natives
 ```
 
-All under `io.worxbend.lodeember`. Who owns which package, and where each plugs in, is in `modules.md`. The interfaces are real code, and the code is the reference; this document does not repeat them.
+All under `io.worxbend.lodeember`. What each package does, and where to start reading, is in [modules.md](modules.md). The interfaces are real code, and the code is the reference; this document does not repeat them.
 
 | Contract | Where |
 |---|---|
@@ -325,7 +325,7 @@ All downloaded from Maven Central and inspected with `unzip` and `file`; each ar
 | `org.lwjgl:lwjgl-stb:<v>:natives-linux-arm64` | `.../stb/liblwjgl_stb.so` | " |
 | `org.lwjgl:lwjgl-jemalloc:<v>:natives-linux-arm64` | `.../jemalloc/libjemalloc.so` | " |
 
-All six LWJGL arm64 artifacts were opened for both 3.3.3 and 3.3.6. `gdx-platform` has one jar for all systems. The 3.3.6 arm64 libraries need **glibc 2.34** or newer (Ubuntu 22.04, Debian 12). None of them has been *run* on arm64.
+All six LWJGL arm64 artifacts were opened for both 3.3.3 and 3.3.6. `gdx-platform` has one jar for all systems. The 3.3.6 arm64 libraries need **glibc 2.34** or newer (Ubuntu 22.04, Debian 12). CI runs the tests and two captures on an arm64 machine with software drawing, and the release starts every package there; no arm64 board with its own graphics has been tried.
 
 ### Use LWJGL 3.3.6
 
@@ -333,7 +333,7 @@ libGDX 1.14.2 pins 3.3.3. On Java 25 that prints:
 
 > `[LWJGL] [ThreadLocalUtil] Unsupported JNI version detected, this may result in a crash.`
 
-A small libGDX 1.14.2 program (window, shader, texture upload, screenshot) ran on Java 25 with 3.3.3, 3.3.6 and 3.4.3; the warning is gone with 3.3.6 and 3.4.3, and under xvfb 3.3.6 gave a screenshot identical to 3.3.3. Take 3.3.6: same release line as the one libGDX is built against. It is still an override libGDX does not promise to support, so audio, gamepads and fullscreen need a real test.
+A small libGDX 1.14.2 program (window, shader, texture upload, screenshot) ran on Java 25 with 3.3.3, 3.3.6 and 3.4.3; the warning is gone with 3.3.6 and 3.4.3, and under xvfb 3.3.6 gave a screenshot identical to 3.3.3. Take 3.3.6: same release line as the one libGDX is built against. It is still an override libGDX does not promise to support, so gamepads would need a real test; sound and fullscreen are in use.
 
 ```kotlin
 configurations.all { resolutionStrategy.eachDependency { if (requested.group == "org.lwjgl") useVersion("3.3.6") } }
@@ -382,7 +382,7 @@ Times are ms of wall clock per tick, medians unless marked. Per visited cell on 
 
 One more run fell into a load average near 38 and is left out: there the one-screen scene had a median of 14.5 and a 95th percentile of 82, because the game got little CPU time.
 
-So play fits with room to spare on a machine that is not overloaded, but the worst case does not until workstream 1 adds the worker pool and the load cap. Both are required, not optional.
+So play fits with room to spare on a machine that is not overloaded, but the worst case needs the worker pool and the load cap, which came afterwards. Both are required, not optional.
 
 **The merged game**, 4 cores at low priority, load average 7 to 10, Radeon RX 580. The cell step with all reactions, `CellBench`, ms per tick, median / 99th:
 
@@ -413,7 +413,7 @@ After the painter was made cheaper and paints once per tick (December 2026, load
 
 So 60 frames a second hold at the median everywhere, with dropped frames at the 99th percentile under this load. Not measured on an idle machine.
 
-**Limits of these numbers.** Load average was 5 to 8 from other programs. While the machine was compiling other software (load 17 to 96), the same chaos scene on 6 threads had medians from 3.8 to 17 ms, so expect stutter on a busy desktop. The prototype lacks timers, heat zones, events and most of the materials, so the real step will be slower. Repeat the benchmark once `core.cell` exists.
+**Limits of these numbers.** Load average was 5 to 8 from other programs. While the machine was compiling other software (load 17 to 96), the same chaos scene on 6 threads had medians from 3.8 to 17 ms, so expect stutter on a busy desktop. The prototype lacked timers, heat zones, events and most of the materials; the table of the merged game above has them.
 
 ### Frame budget, 16.7 ms
 
@@ -426,7 +426,7 @@ So 60 frames a second hold at the median everywhere, with dropped frames at the 
 | Shaders, sprites, UI | 2 | estimated |
 | Spare | 6.7 | |
 
-**arm64 is unmeasured.** If a small board is four times slower per core and has four cores, the 4-thread column becomes about 3 ms for the cave and 15 ms for chaos: play is affordable, the worst case is not. The load cap and the low light setting exist for that. This is an estimate, not a promise.
+**Speed on arm64 is unmeasured.** If a small board is four times slower per core and has four cores, the 4-thread column becomes about 3 ms for the cave and 15 ms for chaos: play is affordable, the worst case is not. The load cap and the low light setting exist for that. This is an estimate, not a promise.
 
 ### Tests
 
@@ -442,14 +442,14 @@ JUnit 6, two at a time, under a minute in total. Small worlds: `CellWorld` takes
 | Saves | cut the write at every step and reload; damaged main, damaged both, newer version |
 | Desktop | one capture per scenario, no GL errors, not a blank picture |
 
-A `bench` Gradle task prints the table above. It is not part of the checks, because a busy machine would make it fail at random.
+What a cell step costs is printed by the main class `CellBench`, light and picture by `PaintBench`, sixty enemies by `SwarmBench`, all in the test sources. They are no part of the checks, because a busy machine would make them fail at random. No fast test should take more than about 15 s, also on a shared machine; what does carries `@Tag("slow")` and runs for every push to `main`.
 
 ## 16. Risks and open points
 
 | Risk | Answer |
 |---|---|
-| arm64 can be built but not run here | arm64 JVM under docker + QEMU can prove that classes and natives load; it proves nothing about speed or GPU. Say so in the release notes |
-| Boards without OpenGL 3.2 core (for example Raspberry Pi) | keep shaders to features shared with GLSL ES 300 and put the version header in one place, so an ES mode can be added. Decide after the first arm64 test |
+| arm64 is tested without a graphics card | CI and the trial start of every package run on GitHub's arm64 machines with software drawing. That proves nothing about speed or drivers: a player with a board has to tell |
+| Boards without OpenGL 3.2 core (for example Raspberry Pi) | keep shaders to features shared with GLSL ES 300 and put the version header in one place, so an ES mode can be added. Decide when somebody with such a board asks |
 | Worst-case scenes exceed the budget on slow machines | the load cap; then a smaller window. A smaller window changes the simulation, so it is fixed at the start of a run and stored in replays |
 | Seams between chunks show as stripes in falling sand | solved by the bottom to top order of 5.1; the `sandbox` scene shows it |
 | Liquids level slowly over wide distances | accept, or raise `spread`; do not add pressure simulation in the first build |

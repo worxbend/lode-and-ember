@@ -31,6 +31,8 @@ final class BuildMode {
     private int aimX;
     private int aimY;
     private int since;
+    /** The two lines over the strip, as last drawn: middle x and y, half width, half height. */
+    private float[] lines = new float[4];
 
     BuildMode(Services services, Run run) {
         this.services = services;
@@ -128,6 +130,10 @@ final class BuildMode {
         return null;
     }
 
+    float[] lines() {
+        return lines;
+    }
+
     /** Ends at {@code bottom}. Returns the top edge of what it wrote. */
     int draw(Canvas c, GameRenderer view, int bottom) {
         StructureDef d = all.get(chosen);
@@ -144,17 +150,22 @@ final class BuildMode {
         }
         String name = d.name() + "  ";
         int line = top - 13;
-        int width = PixelFont.width(name) + 4 + (refusal != null ? PixelFont.width(refusal) : costWidth(plan));
+        // At the base the Vault pays what the bag cannot.
+        String payer = plan.cost().coveredBy(run.bag().contents()) ? "" : "from the Vault";
+        int width = PixelFont.width(name) + 4 + (refusal != null ? PixelFont.width(refusal)
+                : costWidth(plan) + (payer.isEmpty() ? 0 : 7 + PixelFont.width(payer)));
         int x = (c.w() - width) / 2;
         c.label(name, x, line, Palette.BONE[5]);
         x += PixelFont.width(name) + 4;
         if (refusal != null) {
             c.label(refusal, x, line, Palette.FLESH[5]);
         } else {
-            Rich.cost(c, plan.cost(), run.bag().contents(), x, line);
+            c.label(payer, x + Rich.cost(c, plan.cost(), run.payable(), x, line), line, Palette.FUNGUS[4]);
         }
         String keys = "{FIRE} place  {ROTATE} turn  {DRILL} take back  {BUILD} done";
         Rich.centered(c, services.bindings(), keys, c.w() / 2f, line - 14, Palette.BONE[4]);
+        int wide = Math.max(width, Rich.width(services.bindings(), keys));
+        lines = new float[] {c.w() / 2f, line - 3, wide / 2f + 3, 13};
         return line - 14;
     }
 

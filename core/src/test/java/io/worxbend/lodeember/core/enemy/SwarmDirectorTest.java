@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
@@ -212,7 +213,17 @@ class SwarmDirectorTest {
 
     @Test
     void waves_have_themes_and_say_so_every_one_from_tier_two_on() {
-        for (int tier = 1; tier <= 4; tier++) {
+        themes(1, 2);
+    }
+
+    @Test
+    @Tag("slow")
+    void waves_have_themes_in_the_deeper_tiers_too() {
+        themes(3, 4);
+    }
+
+    private static void themes(int from, int to) {
+        for (int tier = from; tier <= to; tier++) {
             Waves w = waves(new RunSpec(5, "msn.haul", tier, "res.iron", 60, 1, false), Mat.STONE, 4);
             boolean each = tier > 1;
             assertEquals(each ? 4 : 2, w.said.size(), "tier " + tier + w.said);
@@ -368,7 +379,17 @@ class SwarmDirectorTest {
 
     @Test
     void the_acts_of_a_siege_share_the_points_and_differ() {
-        for (int tier = 1; tier <= 4; tier++) {
+        acts(1, 1);
+    }
+
+    @Test
+    @Tag("slow")
+    void the_acts_of_a_siege_differ_in_the_deeper_tiers_too() {
+        acts(2, 4);
+    }
+
+    private static void acts(int from, int to) {
+        for (int tier = from; tier <= to; tier++) {
             RunSpec spec = new RunSpec(1, "msn.haul", tier, "res.iron", 60, 1, false);
             try (Cave c = new Cave(spec, Mat.STONE, List.of()); Cave plain = new Cave(spec, Mat.STONE, List.of())) {
                 List<String> said = new ArrayList<>();

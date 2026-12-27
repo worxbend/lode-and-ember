@@ -358,6 +358,11 @@ class PlayTextsTest {
     }
 
     @Test
+    void aRefundSaysWhatAndWhere() {
+        assertEquals("+6 iron back in the Vault", Texts.refund(Map.of("res.iron", 6)));
+    }
+
+    @Test
     void whatIsOfferedCanBeBought() {
         Map<String, Integer> plenty = Map.of("res.iron", 900, "res.coal", 900, "res.gold", 900, "res.blastspar", 900, "res.rimeglass", 900, "res.ember", 900);
         for (Profile p = profile(plenty, Map.of("bld.hearth", 1), 6); ; ) {

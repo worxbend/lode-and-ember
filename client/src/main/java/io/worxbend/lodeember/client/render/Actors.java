@@ -23,6 +23,7 @@ import io.worxbend.lodeember.core.cell.Mat;
 import io.worxbend.lodeember.core.phys.Body;
 import io.worxbend.lodeember.core.phys.Debris;
 import java.util.Arrays;
+import java.util.List;
 
 /** Draws everything that is not a cell, and says which lights it carries. */
 final class Actors {
@@ -146,7 +147,14 @@ final class Actors {
                         out.add(s.x() + 8, s.y() + 8, 60, Palette.EMBER[4], 0.5f, 1);
                     }
                 }
-                case "str.relay_gate" -> out.add(s.x() + 12, s.y() + 11, 70, Palette.FUNGUS[4], 0.4f, 0.9f);
+                case "str.relay_gate" -> {
+                    float crank = relay(run.gates());
+                    if (crank == 1) {
+                        out.add(s.x() + 12, s.y() + 11, 70, Palette.FUNGUS[4], 0.4f, 0.9f);
+                    } else if (crank > 0) {
+                        out.add(s.x() + 12, s.y() + 11, 40, Palette.EMBER[5], 0.2f + 0.3f * crank, 0.4f + 0.5f * crank);
+                    }
+                }
                 case "str.turret", "str.rampart_turret" -> out.add(s.x() + 6, s.y() + 3, 16, Palette.EMBER[5], 0.2f, 0.3f);
                 default -> { }
             }
@@ -466,6 +474,16 @@ final class Actors {
         }
     }
 
+    /** How far the player's own gate is on its way to power: 1 with power, 0 when dark or drowned. A scene without a network has it lit. */
+    static float relay(List<GateView> gates) {
+        for (GateView g : gates) {
+            if (g.id().equals(RELAY)) {
+                return g.dead() ? 0 : g.powered() ? 1 : Math.min(0.99f, g.crank01());
+            }
+        }
+        return 1;
+    }
+
     private void structure(RunView run, StructureView s) {
         String id = s.type();
         int w = 0;
@@ -477,6 +495,7 @@ final class Actors {
                 r = sprites.frame(id + "@" + (worn + (s.rotation() % 2 != 0 ? 3 : 0)), null, 0, false);
             }
             case "str.rampart_wall" -> r = sprites.frame(id + "@" + Math.clamp(run.profile().level("bld.ramparts"), 1, 5), null, 0, false);
+            case "str.relay_gate" -> r = sprites.frame(id, relay(run.gates()) == 1 ? null : "idle", run.tick(), false);
             case "str.rampart_turret" -> r = sprites.frame("str.turret", s.state(), run.tick(), false);
             default -> r = sprites.frame(id, s.state(), run.tick(), false);
         }

@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.DoubleConsumer;
 
-/** Base, contracts, gates, level-ups and the finale. Owned by the progression workstream. */
+/** Base, contracts, gates, level-ups and the finale. */
 final class ProgressScenarios {
     /** Little enough for one bag, so that a scene gets to its point. */
     private static final RunSpec SHORT = new RunSpec(1, "msn.haul", 1, "res.iron", 60, 1, true);

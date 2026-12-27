@@ -13,7 +13,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 
-/** {@code msn.queen}: the Mother Furnace has to die. She and her arena belong to the enemy workstream. */
+/** {@code msn.queen}: the Mother Furnace has to die. She and her arena are in {@code core.enemy}. */
 final class QueenContract implements Contract {
     static final String BOSS = "boss.mother_furnace";
 

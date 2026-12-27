@@ -26,7 +26,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.Timeout;
 
 /** The three acts of the siege follow the charge of the Ascender, and its counterweights hold it up. */
 class SiegeTest {
@@ -76,13 +75,11 @@ class SiegeTest {
         }
     }
 
-    /** Eight whole mountains, which take more than the usual limit on a busy machine. */
     @Test
-    @Timeout(240)
     void theSideIsDrawnFromTheSeed() {
         List<List<String>> said = new ArrayList<>();
         for (int seed = 1; seed <= 8; seed++) {
-            try (Expedition run = Scenarios.all().get("finale").start(seed)) {
+            try (Expedition run = Scenarios.all().get("finale").withWorld(new Arena()).start(seed)) {
                 said.add(hold(run, 240));
             }
         }

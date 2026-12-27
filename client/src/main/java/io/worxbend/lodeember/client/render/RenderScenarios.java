@@ -1,5 +1,6 @@
 package io.worxbend.lodeember.client.render;
 
+import io.worxbend.lodeember.core.api.Command;
 import io.worxbend.lodeember.core.api.Damage;
 import io.worxbend.lodeember.core.api.GameEvent;
 import io.worxbend.lodeember.core.api.GateView;
@@ -7,8 +8,10 @@ import io.worxbend.lodeember.core.api.Nugget;
 import io.worxbend.lodeember.core.api.PlayerInput;
 import io.worxbend.lodeember.core.api.Projectiles;
 import io.worxbend.lodeember.core.api.Prop;
+import io.worxbend.lodeember.core.api.Run;
 import io.worxbend.lodeember.core.api.RunContext;
 import io.worxbend.lodeember.core.api.RunPhase;
+import io.worxbend.lodeember.core.api.RunSpec;
 import io.worxbend.lodeember.core.api.Status;
 import io.worxbend.lodeember.core.api.StructureView;
 import io.worxbend.lodeember.core.api.Team;
@@ -24,8 +27,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
-/** Scenes made to judge the picture. Owned by the rendering workstream. */
+/** Scenes made to judge the picture. */
 public final class RenderScenarios {
     /** Ground of the plain {@link Arena} and its centre. */
     private static final int FLOOR = 320;
@@ -54,6 +58,7 @@ public final class RenderScenarios {
         boss(all);
         fireworks(all);
         tide(all);
+        readme(all);
     }
 
     private static Prop prop(int id, String type, int x, int y, String state, float value) {
@@ -366,6 +371,49 @@ public final class RenderScenarios {
                 }
             });
         }));
+    }
+
+    /**
+     * The moving picture at the top of README.md: gold is dug, a coal seam is lit under more of it, it melts and runs into the
+     * lake, and at the end a vein of blastspar goes, once. The cave is prepared; what happens in it is the
+     * simulation and a player's keys.
+     */
+    private static void readme(Registry<Scenario> all) {
+        int x = Cavern.X;
+        int y = new Cavern(2).y();
+        // Nothing left to teach, so that no hint covers the picture.
+        Set<String> known = Set.of("hint.move", "hint.shoot", "hint.drill", "hint.ore", "hint.coal", "hint.gold", "hint.blastspar", "hint.recall");
+        all.add(Scenario.named("readme", "What the README shows: gold dug, gold molten, one blast").withWorld(new Cavern(2))
+                .withSpec(new RunSpec(1, "msn.haul", 2, "res.gold", 300, 1, false))
+                .withProfile(Profile.fresh(1).withHints(known).withRecord("feat.dig", 1)).withSetup(run -> {
+                    // A wall with gold in it, and behind it a shelf over the lake: gold on a coal seam that ends in blastspar.
+                    patch(run, x + 92, y + 120, 22, 48, Mat.LOAM);
+                    patch(run, x + 96, y + 148, 14, 16, Mat.GOLD);
+                    patch(run, x + 114, y + 130, 100, 38, Mat.AIR);
+                    patch(run, x + 92, y + 168, 140, 22, Mat.SANDSTONE);
+                    patch(run, x + 158, y + 168, 26, 10, Mat.COAL);
+                    patch(run, x + 163, y + 154, 24, 14, Mat.GOLD);
+                    patch(run, x + 184, y + 166, 16, 20, Mat.BLASTSPAR);
+                    run.player().equip(1, "wpn.flamer");
+                    run.player().teleport(x + 78, y + 160);
+                }).withScript((t, run) -> {
+                    if (t == 95) {
+                        ((Run) run).command(new Command.SelectWeapon(1));
+                    }
+                    Body b = run.player().body();
+                    boolean dig = t < 98;
+                    boolean burn = t > 122 && t < 145;
+                    int keys = dig ? PlayerInput.DRILL | PlayerInput.RIGHT : burn ? PlayerInput.FIRE : t > 145 && t < 185 ? PlayerInput.LEFT : 0;
+                    return new PlayerInput(keys, dig ? b.centerX() + 40 : x + 160, dig ? b.centerY() - 2 : y + 160);
+                }));
+    }
+
+    private static void patch(RunContext run, int left, int top, int w, int h, int mat) {
+        for (int cy = top; cy < top + h; cy++) {
+            for (int cx = left; cx < left + w; cx++) {
+                run.world().put(cx, cy, mat);
+            }
+        }
     }
 
     private static void tide(Registry<Scenario> all) {

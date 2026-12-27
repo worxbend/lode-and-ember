@@ -56,7 +56,7 @@ import java.util.function.Function;
 
 /**
  * One scenario per screen, and the way to open a screen by name. Every one exists with normal and with large text, as
- * {@code NAME} and {@code NAME-large}. Owned by the interface workstream.
+ * {@code NAME} and {@code NAME-large}.
  */
 public final class UiScenarios {
     private static final String LARGE = "-large";

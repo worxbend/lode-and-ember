@@ -20,7 +20,8 @@ final class MachineArt {
             book.still("prop.gate@" + lit, "", 60, 1, _ -> gate(keys));
         }
         book.still("prop.gate.swirl", "", 4, 10, f -> swirl(37, GATE_W, GATE_H, GATE_X, GATE_Y, 19.5, f / 10.0));
-        book.still("str.relay_gate", "", 4, 10, MachineArt::relay);
+        book.still("str.relay_gate", "", 4, 10, f -> relay(f, true));
+        book.still("str.relay_gate", "idle", 60, 1, f -> relay(f, false));
         book.still("str.platform", "", 60, 1, _ -> platform());
         for (int damage = 0; damage < 3; damage++) {
             int worn = damage;
@@ -144,14 +145,16 @@ final class MachineArt {
         return r;
     }
 
-    private static Raster relay(int frame) {
+    private static Raster relay(int frame, boolean powered) {
         Raster r = new Raster(24, 24);
         r.ring(12, 11, 7.5f, 11, Palette.STEEL, 3.2f);
         for (int k = 0; k < 4; k++) {
             double a = Math.PI / 2 * k + Math.PI / 4;
-            key(r, 11 + (int) Math.round(Math.cos(a) * 9), 10 + (int) Math.round(Math.sin(a) * 9), 2, true);
+            key(r, 11 + (int) Math.round(Math.cos(a) * 9), 10 + (int) Math.round(Math.sin(a) * 9), 2, powered);
         }
-        r.stamp(swirl(5, 24, 24, 11, 10, 7.6, frame / 10.0), 0, 0);
+        if (powered) {
+            r.stamp(swirl(5, 24, 24, 11, 10, 7.6, frame / 10.0), 0, 0);
+        }
         r.rect(1, 21, 22, 3, Palette.BRASS, 3, false);
         return r;
     }

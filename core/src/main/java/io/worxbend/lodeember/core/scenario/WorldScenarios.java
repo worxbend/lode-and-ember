@@ -10,7 +10,7 @@ import io.worxbend.lodeember.core.util.Registry;
 import java.util.Locale;
 import java.util.function.Predicate;
 
-/** Views of the generated world. Owned by the world workstream. */
+/** Views of the generated world. */
 final class WorldScenarios {
     /** Who is met in each layer, by tier: to see whether they stand out from the rock. */
     private static final String[][] NATIVES = {{}, {"enm.skitterling", "enm.borer"}, {"enm.skitterling", "enm.spitter"},

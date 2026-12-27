@@ -16,7 +16,7 @@ import io.worxbend.lodeember.core.util.Registry;
 import java.util.Map;
 import java.util.function.Consumer;
 
-/** Movement, weapons, tools and structures. Owned by the player workstream. */
+/** Movement, weapons, tools and structures. */
 final class PlayerScenarios {
     private static final int FLOOR = 320;
     /** Outside the base, so that enemies come close. */

@@ -159,7 +159,7 @@ Targets are ours, to be corrected by what players say.
 ### Code
 - [ ] Determinism and performance rules above. New hidden state is hashed.
 - [ ] Numbers live in tables or named constants, not in the middle of rules; the design document agrees.
-- [ ] A test proves the rule, not the number. Slow ones carry `@Tag("slow")`; full worlds take `@ResourceLock("big-world")`.
+- [ ] A test proves the rule, not the number. Above about 15 s it carries `@Tag("slow")`, which GitHub runs for every push to `main`; full worlds take `@ResourceLock("big-world")`.
 - [ ] New field in `Profile`: `ProfileCodec` reads old saves without it, and `FileSaveStoreTest` shows that.
 - [ ] No special case where a registry field would do; no unused event or stat.
 

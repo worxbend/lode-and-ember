@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.worxbend.lodeember.client.app.Settings;
+import io.worxbend.lodeember.core.api.GateView;
 import io.worxbend.lodeember.core.api.RunSpec;
 import io.worxbend.lodeember.core.cell.CellWorld;
 import io.worxbend.lodeember.core.cell.Mat;
@@ -12,7 +13,11 @@ import io.worxbend.lodeember.core.cell.Materials;
 import io.worxbend.lodeember.core.scenario.Scenario;
 import io.worxbend.lodeember.core.util.Registry;
 import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 class PaintingTest {
     private static WorldPainter.Scene scene(int left, int top, int ground, boolean eye) {
@@ -117,16 +122,38 @@ class PaintingTest {
     }
 
     /** Scenes for captures must at least start and run. */
-    @Test
-    void renderScenariosRun() {
-        Registry<Scenario> all = new Registry<>("scenario", Scenario::name);
-        RenderScenarios.register(all);
-        for (Scenario s : all.all()) {
-            var run = s.start(1);
+    @ParameterizedTest
+    @MethodSource("scenes")
+    void renderScenariosRun(String name) {
+        Scenario s = scenarios().get(name);
+        try (var run = s.start(1)) {
             for (int t = 0; t < 3; t++) {
                 run.tick(s.script().input(t, run));
             }
-            assertTrue(Staged.of(run).gates() != null, s.name());
+            assertTrue(Staged.of(run).gates() != null);
         }
+    }
+
+    private static Stream<String> scenes() {
+        return scenarios().all().stream().map(Scenario::name);
+    }
+
+    private static Registry<Scenario> scenarios() {
+        Registry<Scenario> all = new Registry<>("scenario", Scenario::name);
+        RenderScenarios.register(all);
+        return all;
+    }
+
+    /** Nobody should run to a gate that only looks awake. */
+    @Test
+    void aRelayWithoutPowerIsDark() {
+        assertEquals(1, Actors.relay(List.of(relay(true, 1, false))));
+        assertEquals(0, Actors.relay(List.of(relay(false, 0, false))));
+        assertEquals(0.5f, Actors.relay(List.of(relay(false, 0.5f, false))));
+        assertEquals(0, Actors.relay(List.of(relay(false, 1, true))), "drowned");
+    }
+
+    private static GateView relay(boolean powered, float crank, boolean dead) {
+        return new GateView("gate.relay", 0, 0, true, powered, crank, dead);
     }
 }

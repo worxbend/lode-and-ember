@@ -223,7 +223,7 @@ Frames at 60 Hz ticks. "Parts" means a pose made by offsetting body parts, not a
 | Weapons | 18 x 7 | recoil 3 px for 2 ticks then ease back over 6; reload dip 20 degrees; one moving part each |
 | `tool.drill` | 14 x 6 | bit 3x2, jitter 1 px, heats to EMBER near blastspar |
 | `str.platform` / `bulwark` / `turret` | 24x2 / 8x24 / 12x12 | build-in 8 ticks from bottom up; turret head turns in 16 steps |
-| `str.smelter` / `bore_rig` / `relay_gate` | 16x12 / 16x16 / 24x24 | fire loop 4x5 / bit 3x3 / swirl |
+| `str.smelter` / `bore_rig` / `relay_gate` | 16x12 / 16x16 / 24x24 | fire loop 4x5 / bit 3x3 / swirl, none without power |
 | Gate | ring 58 px, swirl radius 19 | **dead**: dark, no swirl. **Cranking**: brass keys light one by one. **Powered**: teal swirl 0.5 turn/s, orange runes. **Surge**: flickers out |
 | Glow cap | 12 x 10, 7 x 6 | sways 1 px, dims when picked |
 | Pickups | nuggets 3 to 7 px, glimmer 2 px | nugget glint, glimmer trails 4 px and speeds up when collected |

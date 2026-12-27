@@ -19,7 +19,7 @@ import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.DoubleConsumer;
 
-/** Enemies, boss and director. Owned by the enemy workstream. */
+/** Enemies, boss and director. */
 final class EnemyScenarios {
     /** The room most scenes play in: its floor and left wall. */
     private static final int LEFT = 300;

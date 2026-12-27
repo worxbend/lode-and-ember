@@ -4,6 +4,7 @@ import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.graphics.Cursor;
+import com.badlogic.gdx.graphics.GL20;
 import io.worxbend.lodeember.client.audio.AudioEngine;
 import io.worxbend.lodeember.client.audio.AudioOut;
 import io.worxbend.lodeember.client.gfx.Canvas;
@@ -14,10 +15,14 @@ import io.worxbend.lodeember.client.screen.PlayScreen;
 import io.worxbend.lodeember.client.screen.TitleScreen;
 import io.worxbend.lodeember.client.screen.UiScenarios;
 import io.worxbend.lodeember.client.sprite.Sprites;
+import io.worxbend.lodeember.core.api.RunSpec;
+import io.worxbend.lodeember.core.api.RunView;
 import io.worxbend.lodeember.core.meta.SaveStore;
 import io.worxbend.lodeember.core.scenario.Scenario;
 import io.worxbend.lodeember.core.scenario.Scenarios;
 import io.worxbend.lodeember.core.util.Registry;
+import java.util.ArrayList;
+import java.util.List;
 
 /** The application: one loop, one stack of screens. */
 public final class GameApp extends ApplicationAdapter {
@@ -36,6 +41,8 @@ public final class GameApp extends ApplicationAdapter {
     private final Bindings bindings = new Bindings();
     private final InputState input = new InputState(bindings);
     private Services services;
+    /** Kept from the start: the driver may be past answering when somebody asks. */
+    private String graphics;
     private boolean fullscreen;
     private boolean vsync = true;
     /** The system's pointer is to be seen. */
@@ -61,7 +68,8 @@ public final class GameApp extends ApplicationAdapter {
         input.obey(settings);
         AudioOut audio = options.stepped() ? AudioOut.silent() : new AudioEngine(Gdx.audio, settings);
         services = new Services(new Canvas(), new Sprites(), audio, settings, options.settings(), bindings, options.saves(),
-                new Navigator());
+                new Navigator(), options.stepped() ? null : Version.label());
+        graphics = Gdx.gl.glGetString(GL20.GL_RENDERER) + ", OpenGL " + Gdx.gl.glGetString(GL20.GL_VERSION);
         services.canvas().style(settings.largeText, settings.panelOpacity);
         Gdx.input.setInputProcessor(input);
         Gdx.input.setCatchKey(Keys.TAB, true);
@@ -147,6 +155,28 @@ public final class GameApp extends ApplicationAdapter {
     /** The open screens, for tools that look at the game from outside. */
     public Navigator screens() {
         return services.screens();
+    }
+
+    /** For a crash note: the graphics card, the open screens and the contract, as far as the game got. */
+    public List<String> report() {
+        List<String> lines = new ArrayList<>();
+        lines.add("Graphics: " + (graphics == null ? "no window had opened" : graphics));
+        if (services != null) {
+            List<Screen> open = services.screens().open();
+            lines.add("Screen: " + String.join(" > ", open.stream().map(s -> s.getClass().getSimpleName()).toList()));
+            for (Screen s : open) {
+                RunView run = s.run();
+                if (run != null) {
+                    lines.add(about(run.spec()) + ", " + run.phase() + " at tick " + run.tick());
+                }
+            }
+        }
+        return lines;
+    }
+
+    static String about(RunSpec s) {
+        return "Contract: " + s.contractId() + ", tier " + s.tier() + ", hazard " + s.hazard() + ", " + s.resourceId() + " " + s.target()
+                + (s.condition() == null ? "" : ", " + s.condition()) + (s.firstRun() ? ", first expedition" : "") + ", seed " + s.seed();
     }
 
     /** For captures: presses a key as if by hand. */

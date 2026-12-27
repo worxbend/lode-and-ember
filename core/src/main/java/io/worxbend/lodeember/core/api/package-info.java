@@ -1,5 +1,5 @@
 /**
- * Contracts between the seven workstreams. Interfaces and small records only. Owned by the lead: signatures are frozen,
- * see docs/design/modules.md before changing anything here.
+ * What the systems of the core know of each other, and all that the client may read or send. Interfaces and small records
+ * only; docs/design/modules.md says who implements them.
  */
 package io.worxbend.lodeember.core.api;

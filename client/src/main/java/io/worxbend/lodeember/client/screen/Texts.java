@@ -6,8 +6,10 @@ import io.worxbend.lodeember.core.api.Stat;
 import io.worxbend.lodeember.core.enemy.EnemyTypes;
 import io.worxbend.lodeember.core.meta.Commissions;
 import io.worxbend.lodeember.core.meta.Feats;
+import io.worxbend.lodeember.core.meta.Resources;
 import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /** Words for ids and numbers. */
 final class Texts {
@@ -57,6 +59,7 @@ final class Texts {
             Map.entry("msg.needs_water", "It needs water, not more coal"),
             Map.entry("msg.network_broken", "The network is broken: stand by the gate to crank it"),
             Map.entry("msg.gate_too_far", "That gate is too far for a broken network"),
+            Map.entry("msg.relay_dark", "The Deep holds the network: stand by to crank it"),
             Map.entry("msg.guardian", "Kill the guardian, or lure it away"));
 
     private static final Map<Stat, String> STATS = Map.ofEntries(
@@ -87,6 +90,12 @@ final class Texts {
             return "First kill: " + EnemyTypes.ALL.get(joy.substring(SEEN.length())).name();
         }
         return MESSAGES.getOrDefault(id, id);
+    }
+
+    /** "+6 iron, 1 gold back in the Vault". */
+    static String refund(Map<String, Integer> units) {
+        return "+" + units.entrySet().stream().map(e -> e.getValue() + " " + Resources.ALL.get(e.getKey()).name().toLowerCase(Locale.ROOT))
+                .collect(Collectors.joining(", ")) + " back in the Vault";
     }
 
     static String stat(Stat stat) {
