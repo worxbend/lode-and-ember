@@ -10,6 +10,8 @@ next version, and the release page on GitHub shows it.
 - No two sieges alike: two of three acts are drawn for each contract from five kinds. New are nests on the roofs, sappers that run
   for your walls and turrets, and lines of balloons. The plan is told when the Deep wakes and stays on the screen.
 - Overtime draws its shifts from all six kinds of act.
+- The ice over the Mother Furnace can be shot down: it hangs through the ceiling, drips while her plates are hot, and the nearest
+  block is marked when the fight begins and after she vents.
 
 ## 0.1.0 (2026-12-26)
 
