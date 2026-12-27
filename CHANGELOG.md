@@ -13,6 +13,17 @@ next version, and the release page on GitHub shows it. Put a line where it belon
 
 ### The Forge
 
+- **Fittings.** Each weapon takes one part that changes how it shoots, and gives something up for it. Through Bolts pass through
+  two bodies. Double Trigger fires both barrels and throws you into the air. Air Fuse bursts over a crowd and never hurts you. Raw
+  Nozzle pours oil, and letting go lights it. Icicle Press freezes from afar. Fence Rods stretch a live fence between two walls.
+  Buy one once with ore from the Vault, then change it at the base for nothing.
+- **Packed magazines.** From level 2 on the Forge packs loaded magazines for one to three pockets, paid by the Vault. C puts
+  one in within half a second. Unused ones go back to the Vault; death takes them.
+- A fitted weapon looks and sounds different in the hand.
+- The handbook explains ore in the gun and the Forge, the records show your fittings, and the summary counts packed magazines you
+  lost.
+- In long panels the arrow keys walk through every row before they reach "Back", and left and right stay in their row.
+
 ## 0.2.0 (2026-12-27)
 
 Saves from 0.1.0 go on as they are.

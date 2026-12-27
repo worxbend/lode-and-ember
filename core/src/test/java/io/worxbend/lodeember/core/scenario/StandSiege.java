@@ -12,7 +12,8 @@ import java.util.StringJoiner;
  * Is a siege won standing still? The bot plays a haul up to the siege, then a script takes over that never aims: it
  * fires left and right in turn. One never moves its feet, one only walks to the weight that is stuck, and one is the bot.
  *
- * <p>Arguments: tier, first seed, seeds, contract (msn.haul if left out).
+ * <p>Arguments: tier, first seed, seeds, contract (msn.haul if left out), and the word
+ * {@code packed}: all three put in every packed magazine they carry, one after the other.
  */
 final class StandSiege {
     private enum Way { STILL, WEIGHTS, BOT }
@@ -28,12 +29,13 @@ final class StandSiege {
         String contract = args.length > 3 ? args[3] : "msn.haul";
         for (int seed = from; seed < from + seeds; seed++) {
             for (Way way : Way.values()) {
-                System.out.println("T" + tier + " seed " + seed + " " + play(contract, tier, seed, way));
+                boolean packed = args.length > 4 && args[4].equals("packed");
+                System.out.println("T" + tier + " seed " + seed + " " + play(contract, tier, seed, way, packed));
             }
         }
     }
 
-    private static String play(String contract, int tier, int seed, Way way) {
+    private static String play(String contract, int tier, int seed, Way way, boolean packed) {
         Miner bot = new Miner();
         StringJoiner acts = new StringJoiner(", ");
         try (Expedition run = PlayScenarios.contract("x", contract, tier, null).start(seed)) {
@@ -53,6 +55,9 @@ final class StandSiege {
                 if (siege && held < 0) {
                     low = Math.min(low, run.player().health() / run.player().maxHealth());
                     in = way == Way.BOT ? bot.input(t, run) : blind(run, t - began, way);
+                    if (packed && MinerBench.packed(run)) {
+                        in = new PlayerInput(in.buttons() | PlayerInput.LOAD, in.aimX(), in.aimY());
+                    }
                 } else {
                     in = bot.input(t, run);
                 }

@@ -478,6 +478,7 @@ No information is carried by colour alone. Even with flash reduction off, no ful
 | `sfx.flamer_loop` | N LP(1100 wobble at 9 Hz) + N HP(4000) x.1 with random crackle |
 | `sfx.cryo_loop` | N HP(3500) x.4 + O(sine 2300, 2317, 3110) x.1 |
 | `sfx.arc_zap` | O(square 90, pitch jumps every 4 ms by up to x3) HP(700) e(.001,.12), drive 4 |
+| `sfx.bolt_shot`, `double_shot`, `oil_pour`, `nozzle_spark`, `icicle_shot`, `rod_shot` | the shots of the fittings; see `SoundTable` |
 | `sfx.reload_start` / `sfx.reload_end` | N BP(1800,6) click / two clicks 40 ms apart, second lower and louder |
 | `sfx.hit_flesh` / `sfx.hit_armor` / `sfx.hit_rock` | N LP(900) e(.001,.05) + O(sine 180>80/.04) / O(sine 1240, 1990, 3170) e(.001,.12) / N BP(2000,2) e(.001,.03) |
 | `sfx.satchel_stick` / `sfx.satchel_beep` | wet click + O(tri 200) / O(square 1100) LP(3000) e(.001,.04) |

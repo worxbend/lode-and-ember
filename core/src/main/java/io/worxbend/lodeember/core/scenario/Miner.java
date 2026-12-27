@@ -23,6 +23,8 @@ import io.worxbend.lodeember.core.gen.Place;
 import io.worxbend.lodeember.core.meta.Conditions;
 import io.worxbend.lodeember.core.meta.Resources;
 import io.worxbend.lodeember.core.phys.Body;
+import io.worxbend.lodeember.core.player.LoadDef;
+import io.worxbend.lodeember.core.player.Loads;
 import java.util.ArrayDeque;
 import java.util.Comparator;
 import java.util.Deque;
@@ -63,6 +65,8 @@ final class Miner implements Scenario.Script {
     private static final int LOST = 60 * 100;
     /** Set by measurements: only climbs home, and never by a gate. */
     boolean onFoot;
+    /** Set by measurements: takes no packed magazines along. */
+    boolean unpacked;
     private int nudges;
     private int[] ore;
     private long oreAt;
@@ -170,6 +174,7 @@ final class Miner implements Scenario.Script {
             return new PlayerInput(0, aimX, aimY);
         }
         paths.floor = Math.min(run.world().h, run.tideY() == Integer.MAX_VALUE ? run.world().h : run.tideY() - 30);
+        pack();
         switch (run.phase()) {
             case SURGE -> goHome();
             case SIEGE -> holdTheBase();
@@ -189,6 +194,26 @@ final class Miner implements Scenario.Script {
     }
 
     // ---- what to do
+
+    /** At home, before every way out and before the siege: the pockets full, but never for more than a quarter of what there is. */
+    private void pack() {
+        PlayerView p = run.player();
+        if (unpacked || now % 30 != 0 || !atBase() || !p.loads() || run.siegeLeft() > 0) {
+            return;
+        }
+        int pocket = p.pockets().indexOf(null);
+        if (pocket < 0) {
+            return;
+        }
+        for (String id : List.of(Loads.FIRE, Loads.BURST, Loads.JUMP, Loads.FROST)) {
+            LoadDef load = Loads.ALL.get(id);
+            boolean taken = p.weapons().stream().anyMatch(w -> w != null && load.fits(w.id()));
+            if (taken && load.units() * 4 <= run.profile().banked(load.resource())) {
+                ((Run) run).command(new Command.Pack(pocket, id));
+                return;
+            }
+        }
+    }
 
     private void work() {
         if (onFoot) {

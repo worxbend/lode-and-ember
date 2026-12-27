@@ -27,6 +27,10 @@ final class PlayScenarios {
         Map<String, Integer> levels = Map.of("bld.hearth", tier, "bld.vault", tier, "bld.forge", tier, "bld.workshop", tier,
                 "bld.medbay", tier - 1, "bld.gatehouse", tier, "bld.drafting", tier - 1, "bld.ramparts", tier - 1);
         Profile p = Profile.fresh(1).withBuildings(levels);
+        if (tier > 1) {
+            // Enough for a packed magazine or two, not for a building.
+            p = p.withBank(Map.of("res.iron", 60, "res.coal", 60, "res.blastspar", 30));
+        }
         return switch (tier) {
             case 1 -> p;
             case 2 -> p.withUnlocked(Set.of("wpn.scattergun")).withLoadout(Map.of("slot.0", "wpn.rivet_gun", "slot.1", "wpn.scattergun"));

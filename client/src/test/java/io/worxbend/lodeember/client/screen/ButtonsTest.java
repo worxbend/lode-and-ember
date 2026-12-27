@@ -68,6 +68,33 @@ class ButtonsTest {
     }
 
     @Test
+    void whatScrollsIsWalkedToItsEndBeforeTheFocusLeavesIt() {
+        layout = () -> {
+            buttons.scroll(0, 0, 200, 40, 100);
+            add("pocket", 0, 0);
+            add("plain", 0, 60);
+            buttons.still();
+            add("back", 0, 44);
+        };
+        tick();
+        assertEquals("plain", press(Keys.DOWN));
+        assertEquals("back", press(Keys.DOWN));
+    }
+
+    @Test
+    void sidewaysStaysInTheRow() {
+        layout = () -> {
+            add("plain", 0, 0);
+            buttons.add("part", 44, 0, 120, 12, () -> { });
+            buttons.add("row", 0, 14, 164, 12, () -> { });
+        };
+        tick();
+        assertEquals("part", press(Keys.RIGHT));
+        assertEquals("plain", press(Keys.LEFT));
+        assertEquals("row", press(Keys.DOWN));
+    }
+
+    @Test
     void theMouseTakesTheFocusOnlyWhenItMoves() {
         layout = () -> {
             add("a", 0, 0);
