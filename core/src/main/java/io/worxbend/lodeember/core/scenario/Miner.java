@@ -23,6 +23,8 @@ import io.worxbend.lodeember.core.gen.Place;
 import io.worxbend.lodeember.core.meta.Conditions;
 import io.worxbend.lodeember.core.meta.Resources;
 import io.worxbend.lodeember.core.phys.Body;
+import io.worxbend.lodeember.core.player.LoadDef;
+import io.worxbend.lodeember.core.player.Loads;
 import java.util.ArrayDeque;
 import java.util.Comparator;
 import java.util.Deque;
@@ -40,6 +42,9 @@ final class Miner implements Scenario.Script {
     private static final int REACH = 24;
     private static final int LOOK = 220;
     private static final int SAME_ORE = 70;
+    /** How near enemies count when it chooses a load, and the ore it must carry before it spends any. */
+    private static final int CROWDED = 150;
+    private static final int SPARE_ORE = 20;
 
     private RunView run;
     private Paths paths;
@@ -74,6 +79,8 @@ final class Miner implements Scenario.Script {
     private boolean sucking;
     private boolean pouring;
     private boolean cooling;
+    /** The load key was down in the last tick of a fight. */
+    private boolean pressing;
     /** The vent it is at, while it looks for water. */
     private Prop bowl;
     private int ventId;
@@ -844,11 +851,69 @@ final class Miner implements Scenario.Script {
         if (cryo >= 0) {
             select(queen ? cryo : 1 - cryo);
         }
+        if (!stocking(best) && cryo < 0) {
+            swapEmpty();
+        }
         Body b = best.body();
         float lead = least / 520;
         look(b.centerX() + b.vx * lead, b.centerY() + b.vy * lead);
         buttons &= ~(PlayerInput.DRILL | PlayerInput.UTILITY);
         buttons |= PlayerInput.FIRE;
+    }
+
+    /** Presses the load key until the right ore is on its way, one tick down and one up. True while it still chooses. */
+    private boolean stocking(EnemyView target) {
+        PlayerView.WeaponView gun = weapon(run.player().weaponSlot());
+        boolean pressed = pressing;
+        pressing = false;
+        if (gun == null || gun.load() != null || !run.player().loads()) {
+            return false;
+        }
+        LoadDef want = wanted(gun, target);
+        if (want == null || want.id().equals(gun.next())) {
+            return false;
+        }
+        // Half a magazine is worth more than an early change, unless a packed one is in at once.
+        boolean begin = gun.reload01() > 0 || gun.ammo() * 2 <= gun.magazine() || run.player().pockets().contains(want.id());
+        if (!pressed && begin) {
+            buttons |= PlayerInput.LOAD;
+            pressing = true;
+        }
+        return begin;
+    }
+
+    /** Fire or blasts for a crowd, leaps for a few, cold for a lodeback; null for plain rounds. */
+    private LoadDef wanted(PlayerView.WeaponView gun, EnemyView target) {
+        int close = 0;
+        for (EnemyView e : run.enemies()) {
+            close += far(e.body().centerX(), e.body().centerY()) < CROWDED ? 1 : 0;
+        }
+        List<String> order = close >= 5 ? List.of(Loads.FIRE, Loads.BURST) : target.type().equals("enm.lodeback") ? List.of(Loads.FROST)
+                : close >= 3 ? List.of(Loads.JUMP) : List.of();
+        for (String id : order) {
+            LoadDef load = Loads.ALL.get(id);
+            boolean owed = load.resource().equals(run.spec().resourceId()) && run.mission().progress01() < 1;
+            boolean spare = !owed && run.bag().count(load.resource()) >= SPARE_ORE;
+            if (load.fits(gun.id()) && (run.player().pockets().contains(id) || spare)) {
+                return load;
+            }
+        }
+        return null;
+    }
+
+    /** Takes the other weapon while this one reloads, if that is ready. */
+    private void swapEmpty() {
+        int hand = run.player().weaponSlot();
+        PlayerView.WeaponView gun = weapon(hand);
+        PlayerView.WeaponView other = weapon(1 - hand);
+        if (gun != null && gun.reload01() > 0 && other != null && other.reload01() == 0) {
+            select(1 - hand);
+        }
+    }
+
+    private PlayerView.WeaponView weapon(int slot) {
+        List<PlayerView.WeaponView> all = run.player().weapons();
+        return slot < all.size() ? all.get(slot) : null;
     }
 
     /** Out of the reach of teeth: up, and away from where most of them are, but not away from what has to be held. */

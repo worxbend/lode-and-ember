@@ -45,7 +45,7 @@ final class Firing {
     private static final float FED_REACH = 40;
     /** Gold in the coil: more jumps, and each keeps more. */
     private static final int GOLD_JUMPS = 2;
-    private static final float GOLD_FADE = 0.9f;
+    private static final float GOLD_FADE = 0.75f;
     private static final int CHAIN_JUMPS = 3;
     private static final float CHAIN_RADIUS = 70;
     private static final float CHAIN_FADE = 0.7f;
