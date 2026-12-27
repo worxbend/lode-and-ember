@@ -25,6 +25,7 @@ import io.worxbend.lodeember.core.api.Prop;
 import io.worxbend.lodeember.core.api.Run;
 import io.worxbend.lodeember.core.api.RunPhase;
 import io.worxbend.lodeember.core.api.RunSpec;
+import io.worxbend.lodeember.core.api.SiegeAct;
 import io.worxbend.lodeember.core.api.RunSummary;
 import io.worxbend.lodeember.core.api.Stat;
 import io.worxbend.lodeember.core.api.Stats;
@@ -449,6 +450,8 @@ public final class UiScenarios {
                 s.with("mission", new Mission("Ore Quota: Iron", "Get back to the base and start the Ascender", 60, 60));
                 s.with("markers", List.of(new Marker("home", x - 700, y - 500)));
                 events.add(new GameEvent.PhaseChanged(RunPhase.OBJECTIVE, RunPhase.SURGE));
+                s.with("spec", board(seed).get(0)).with("siegePlan", List.of(SiegeAct.HEAVY, SiegeAct.BALLOONS, SiegeAct.ALL));
+                events.add(new GameEvent.Notice("msg.siege_plan"));
                 events.add(new GameEvent.BeatChanged(DirectorView.Beat.SURGE));
             }
             case "ui-siege" -> {

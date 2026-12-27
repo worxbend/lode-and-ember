@@ -4,6 +4,7 @@ import io.worxbend.lodeember.core.api.Director;
 import io.worxbend.lodeember.core.api.EnemyView;
 import io.worxbend.lodeember.core.api.GameEvent;
 import io.worxbend.lodeember.core.api.RunContext;
+import io.worxbend.lodeember.core.api.SiegeAct;
 import io.worxbend.lodeember.core.meta.Conditions;
 import io.worxbend.lodeember.core.phys.Body;
 import io.worxbend.lodeember.core.util.Rng;
@@ -34,8 +35,20 @@ public final class SwarmDirector implements Director {
     private static final float SIEGE_FACTOR = 1.1f;
     /** At least 100 points over the 75 s of a siege. */
     private static final float SIEGE_FLOOR = 100 / 75f;
-    /** Factor on the siege's rate by act: a twentieth less in all than an even siege, for its acts hit harder. */
-    private static final float[] ACT = {1, 1, 0.85f, 1};
+    /** Factor on the siege's rate while the heavy ones come: a twentieth less in all than an even siege, for they hit harder. */
+    private static final float HEAVY_RATE = 0.85f;
+    private static final String NEST = "enm.nest";
+    private static final String SAPPER = "enm.cindertick";
+    private static final String BALLOON = "enm.gasbag";
+    private static final int NESTS = 3;
+    /** Where the nests land, from the middle of the base: one on each side and one in between. */
+    private static final int[][] LANDING = {{-190, -90}, {40, 110}, {-60, 20}};
+    private static final int LANDING_HIGH = 150;
+    private static final int PAIRS = 4;
+    private static final float PAIRS_APART = 5;
+    private static final int LINE = 4;
+    private static final int LINES = 2;
+    private static final float LINES_APART = 6;
     /** Every shift after the siege brings this much more. */
     private static final float OVERTIME = 0.18f;
     private static final float BREATH = 4;
@@ -103,6 +116,7 @@ public final class SwarmDirector implements Director {
     private final RunContext ctx;
     private final Rng rng;
     private final Rng waves;
+    private final Rng landings;
     private Mode mode = Mode.OFF;
     private Beat lastBeat = Beat.CALM;
     /** Seconds of the clock without spawns. */
@@ -126,8 +140,13 @@ public final class SwarmDirector implements Director {
     /** What is left to buy of it, in {@link Theme#parts}. */
     private int part;
     private int misses;
-    /** Of the siege, 1 to 3, or 0 for none. */
-    private int act;
+    /** Of the siege, or null for none. */
+    private SiegeAct act;
+    /** Nests, pairs or lines of this act still to come, the seconds until the next, and the side it takes. */
+    private int squads;
+    private float squadWait;
+    private int flank;
+    private float slack = 1;
     /** Shifts stayed after the siege, the present one included. */
     private int overtime;
     /** Seconds until those of the next act come. */
@@ -154,6 +173,7 @@ public final class SwarmDirector implements Director {
         this.ctx = ctx;
         rng = ctx.rng("director");
         waves = ctx.rng("waves");
+        landings = ctx.rng("landings");
         prizes = ctx.rng("glutton");
         float[] early = PRIZE_MINUTES[ctx.spec().firstRun() ? 1 : 0];
         float[] late = PRIZE_MINUTES[2];
@@ -193,6 +213,7 @@ public final class SwarmDirector implements Director {
         earn(swarm.takeRefund());
         rest = Math.max(0, rest - RunContext.DT);
         if (rest == 0) {
+            squad(swarm);
             spend(swarm);
             elite(swarm);
             prize(swarm);
@@ -294,7 +315,8 @@ public final class SwarmDirector implements Director {
         return switch (mode) {
             case OFF -> 0;
             case FLIGHT -> perCycle * BUILD_SHARE / BUILD * FLIGHT_FACTOR;
-            case SIEGE -> Math.max(SIEGE_FLOOR, perMinute() / 60 * SIEGE_FACTOR) * ACT[act] * (1 + OVERTIME * overtime);
+            case SIEGE -> Math.max(SIEGE_FLOOR, perMinute() / 60 * SIEGE_FACTOR) * (act == SiegeAct.HEAVY ? HEAVY_RATE : 1)
+                    * (1 + OVERTIME * overtime) * slack;
             case SURGE -> perCycle * SURGE_SHARE / SURGE;
             case CYCLE -> (queen ? QUEEN_SHARE : 1) * switch (beat()) {
                 case LULL -> perCycle * LULL_SHARE / LULL;
@@ -412,10 +434,78 @@ public final class SwarmDirector implements Director {
         wait = beat() == Beat.SURGE ? 0.25f : 0.6f;
     }
 
+    /** What the act is about, besides the usual few. It is bought like all others, on credit if need be. */
+    private void squad(Swarm swarm) {
+        squadWait -= RunContext.DT;
+        Body p = ctx.player().body();
+        if (squads == 0 || squadWait > 0 || ctx.player().dead() || !ctx.layout().inBase(p.centerX(), p.footY())) {
+            return;
+        }
+        squads--;
+        switch (act) {
+            case NESTS -> {
+                squadWait = 0.6f;
+                nest(swarm, LANDING[squads]);
+            }
+            case SAPPERS -> {
+                squadWait = PAIRS_APART;
+                swarm.side(flank);
+                for (int i = 0; i < 2; i++) {
+                    if (credit(swarm.arrive(SAPPER, EnemyTypes.ALL.get(SAPPER).cost())) instanceof Cindertick c) {
+                        c.sap();
+                    }
+                }
+                swarm.side(0);
+            }
+            default -> {
+                squadWait = LINES_APART;
+                for (int i = 0; i < LINE; i++) {
+                    balloon(swarm, i);
+                }
+            }
+        }
+        flank = -flank;
+    }
+
+    private Enemy credit(Enemy e) {
+        if (e != null) {
+            e.paid = e.def.cost();
+            pay(e.def);
+        }
+        return e;
+    }
+
+    /** Out of the sky onto a free place. What has been built there carries it too. */
+    private void nest(Swarm swarm, int[] range) {
+        for (int i = 0; i < 12; i++) {
+            int x = ctx.layout().baseX() + landings.between(range[0], range[1]);
+            int id = swarm.spawn(NEST, x, ctx.layout().groundY() - LANDING_HIGH + i * 8);
+            if (id != Swarm.NONE) {
+                credit(swarm.enemy(id));
+                return;
+            }
+        }
+    }
+
+    private void balloon(Swarm swarm, int i) {
+        for (int up = 0; up < 5; up++) {
+            int id = swarm.spawn(BALLOON, ctx.layout().baseX() + flank * (290 + i * 26), ctx.layout().groundY() - Gasbag.HIGH - up * 16);
+            if (id != Swarm.NONE && credit(swarm.enemy(id)) instanceof Gasbag g) {
+                // The two lines take every second place each.
+                g.balloon(i * LINES + squads);
+                return;
+            }
+        }
+    }
+
+    private boolean special() {
+        return act == SiegeAct.NESTS || act == SiegeAct.SAPPERS || act == SiegeAct.BALLOONS;
+    }
+
     /** The small ones come in packs, bigger when it is meant to feel like a wave. */
     private void wish(EnemyDef def) {
         wish = def;
-        pack = !def.id().equals(FILLER) ? 1 : beat() == Beat.SURGE && act != 2 ? rng.between(3, 6) : rng.between(1, 3);
+        pack = !def.id().equals(FILLER) ? 1 : beat() == Beat.SURGE && act != SiegeAct.HEAVY && !special() ? rng.between(3, 6) : rng.between(1, 3);
         saving = 0;
     }
 
@@ -430,7 +520,10 @@ public final class SwarmDirector implements Director {
         int tier = mode == Mode.SIEGE ? ctx.spec().tier() : ctx.layout().tierAt((int) p.centerX(), (int) p.centerY());
         int t = Math.clamp(tier, 1, 4) - 1;
         int roll = rng.below(100);
-        if (act == 2) {
+        if (special()) {
+            return EnemyTypes.ALL.get(FILLER);
+        }
+        if (act == SiegeAct.HEAVY) {
             // However early it is: they have been announced.
             return EnemyTypes.ALL.get(roll < HEAVY_SHARE[t + 1] ? HEAVY[t + 1] : FILLER);
         }
@@ -494,7 +587,9 @@ public final class SwarmDirector implements Director {
         if (next != mode) {
             theme = null;
             wish = null;
-            act = 0;
+            act = null;
+            squads = 0;
+            slack = 1;
             rest = 0;
             line = null;
             giant = false;
@@ -505,7 +600,8 @@ public final class SwarmDirector implements Director {
 
     /** Everything that decides who comes next and is not to be seen from outside, for the hash of the run. */
     public int hiddenState() {
-        int h = mode.ordinal() * 31 + act;
+        int h = mode.ordinal() * 31 + (act == null ? 0 : act.ordinal() + 1);
+        h = (h * 31 + squads) * 31 + flank;
         h = h * 31 + (wish == null ? 0 : wish.id().hashCode());
         h = h * 31 + (line == null ? 0 : line.hashCode() + Float.floatToIntBits(lineWait));
         h = h * 31 + (theme == null ? 0 : theme.notice().hashCode());
@@ -513,7 +609,7 @@ public final class SwarmDirector implements Director {
                 ((Swarm) ctx.swarm()).hiddenState()}) {
             h = h * 31 + n;
         }
-        for (float f : new float[] {seconds, cycle, purse, borrowed, owed, saving, rest, wait, mercy, mercyWait, prizeAt[1]}) {
+        for (float f : new float[] {seconds, cycle, purse, borrowed, owed, saving, rest, wait, mercy, mercyWait, prizeAt[1], squadWait, slack}) {
             h = h * 31 + Float.floatToIntBits(f);
         }
         return (h * 31 + Arrays.hashCode(lived)) * 31 + overtime;
@@ -525,16 +621,43 @@ public final class SwarmDirector implements Director {
     }
 
     @Override
-    public void act(int next, int side) {
+    public void slack(float share) {
+        slack = share;
+    }
+
+    @Override
+    public void act(SiegeAct next, int side) {
+        // The first one comes with the banner and the horn of the siege itself.
+        boolean first = act == null;
         act = next;
         wish = null;
         misses = 0;
-        giant = next == 2 && ctx.spec().tier() == 1 && !ctx.spec().firstRun();
-        ((Swarm) ctx.swarm()).side(next == 1 ? side : 0);
-        line = next == 1 ? side < 0 ? "msg.siege_left" : "msg.siege_right" : next == 2 ? "msg.siege_heavy" : "msg.siege_all";
-        lineWait = next == 1 ? BANNER : 0;
-        if (next > 1) {
-            rest = BREATH;
+        purse = Math.max(0, purse);
+        flank = side;
+        squadWait = 0;
+        squads = switch (next) {
+            case NESTS -> NESTS;
+            case SAPPERS -> PAIRS;
+            case BALLOONS -> LINES;
+            default -> 0;
+        };
+        Swarm swarm = (Swarm) ctx.swarm();
+        if (next == SiegeAct.NESTS) {
+            swarm.brood();
+        }
+        giant = next == SiegeAct.HEAVY && ctx.spec().tier() == 1 && !ctx.spec().firstRun();
+        swarm.side(next == SiegeAct.ONE_SIDE ? side : 0);
+        line = switch (next) {
+            case ONE_SIDE -> side < 0 ? "msg.siege_left" : "msg.siege_right";
+            case HEAVY -> "msg.siege_heavy";
+            case ALL -> "msg.siege_all";
+            case NESTS -> "msg.siege_nests";
+            case SAPPERS -> "msg.siege_sappers";
+            case BALLOONS -> "msg.siege_balloons";
+        };
+        lineWait = first && overtime == 0 ? BANNER : 0;
+        rest = first && next == SiegeAct.ONE_SIDE ? 0 : BREATH;
+        if (!first) {
             Body p = ctx.player().body();
             ctx.events().cue("sfx.surge_horn", p.centerX(), p.centerY());
         }

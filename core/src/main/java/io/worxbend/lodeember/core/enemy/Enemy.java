@@ -43,6 +43,8 @@ abstract class Enemy implements EnemyView {
     float health;
     /** Points the director gets back if it is lost on the way. */
     int paid;
+    /** Glimmer it drops. */
+    int worth;
     /** Dead or removed; the swarm forgets it at the next chance. */
     boolean gone;
     boolean slain;
@@ -92,6 +94,7 @@ abstract class Enemy implements EnemyView {
         this.ctx = swarm.ctx;
         this.id = id;
         this.def = def;
+        worth = def.cost();
         this.power = power;
         this.maxHealth = health;
         this.health = health;
@@ -323,7 +326,7 @@ abstract class Enemy implements EnemyView {
         health = 0;
         gone = true;
         slain = true;
-        ctx.events().emit(new GameEvent.EnemyKilled(def.id(), def.cost(), body.centerX(), body.centerY()));
+        ctx.events().emit(new GameEvent.EnemyKilled(def.id(), worth, body.centerX(), body.centerY()));
         onDeath();
     }
 

@@ -94,6 +94,10 @@ December 2026, everything of the second round merged, no aid, seeds 141 to 144, 
   gave 0 of 3 after 23 to 26 minutes; with both mended 2 of 3 after 9 to 12. Queen results from before are not comparable.
 - A bot run that never ends is usually the bot out of the besieged base, where the charge stands still, or a hand of
   cards nobody takes. `Miner.pickCards` hears every hand; use it for every new scripted run.
+- `StandSiege` (test sources; arguments: tier, first seed, seeds) starts at the siege a bot has reached and plays it three ways:
+  STILL never leaves the Ascender, WEIGHTS only walks to the stuck counterweights, BOT is the miner. Seeds 401 to 403, tiers
+  1 to 3 (tier 2 of 402 dies on the way there): without counterweights every held siege took 75 s. With them STILL needed 129 to 146 s or fell (once), WEIGHTS
+  73 to 76 s and BOT 73 to 76 s. None of the three aims or dodges like a person, so the numbers show time, not danger.
 - An older reference, December 2026, seeds 81 to 84 (not used for tuning), no aid, wins of 4: first contract 4; tier 1 boilers 3,
   haul 2; tier 2 boilers 4, crucible 4, haul 3; tier 3 boilers 3, haul 2; tier 4 haul 1, queen 0. The bot hardly dodges,
   wades through fire and stands inside the queen, so tier 4 needs a judgement by a person. Four worlds are few: a

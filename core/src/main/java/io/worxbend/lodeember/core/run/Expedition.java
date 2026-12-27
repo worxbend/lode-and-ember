@@ -26,6 +26,7 @@ import io.worxbend.lodeember.core.api.RunContext;
 import io.worxbend.lodeember.core.api.RunPhase;
 import io.worxbend.lodeember.core.api.RunSpec;
 import io.worxbend.lodeember.core.api.RunSummary;
+import io.worxbend.lodeember.core.api.SiegeAct;
 import io.worxbend.lodeember.core.api.Stats;
 import io.worxbend.lodeember.core.api.StructureView;
 import io.worxbend.lodeember.core.api.Structures;
@@ -658,6 +659,11 @@ public final class Expedition implements Run, RunContext {
     @Override
     public float siegeLeft() {
         return phases.siegeLeft();
+    }
+
+    @Override
+    public List<SiegeAct> siegePlan() {
+        return phases.plan();
     }
 
     @Override

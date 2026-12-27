@@ -49,7 +49,7 @@ class OvertimeTest {
                 offers++;
                 run.command(new Command.PickCard(0));
             }
-            RunRules.stand(run, Base.ASCENDER);
+            RunRules.guard(run);
             RunRules.idle(run, 1);
             run.enemies().stream().map(EnemyView::id).toList()
                     .forEach(id -> run.swarm().damage(id, Damage.of(100_000, Damage.Kind.BULLET, 0)));

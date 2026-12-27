@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
@@ -94,9 +95,10 @@ class IdsTest {
 
     @Test
     void everyEnemyAnimationIsDrawn() throws IOException {
-        Map<String, String> ids = Map.of("Skitterling", "enm.skitterling", "Cindertick", "enm.cindertick", "Gasbag", "enm.gasbag",
+        Map<String, String> ids = new HashMap<>(Map.of("Skitterling", "enm.skitterling", "Cindertick", "enm.cindertick", "Gasbag", "enm.gasbag",
                 "Borer", "enm.borer", "Spitter", "enm.spitter", "Rimeback", "enm.rimeback", "Magmaw", "enm.magmaw", "Lodeback",
-                "enm.lodeback", "MotherFurnace", "boss.mother_furnace", "Glutton", "enm.glutton");
+                "enm.lodeback", "MotherFurnace", "boss.mother_furnace", "Glutton", "enm.glutton"));
+        ids.put("Nest", "enm.nest");
         Pattern call = Pattern.compile("show\\(([^;]*)\\);");
         Pattern word = Pattern.compile("\"([a-z]+)\"");
         Set<String> missing = new TreeSet<>();

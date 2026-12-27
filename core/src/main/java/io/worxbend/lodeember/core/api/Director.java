@@ -14,12 +14,19 @@ public interface Director extends DirectorView {
     void mode(Mode mode);
 
     /**
-     * The siege in three acts: 1 comes from one side, 2 brings the heavy ones of the contract's layer, 3 is everyone.
-     * Call it after {@link #mode} and whenever the act changes; without it a siege is the same from start to end.
+     * What the present act of the siege is about. Call it after {@link #mode} and whenever the act changes; without it a siege is the same from start to end.
      *
-     * @param side -1 or 1, where the first act comes from
+     * @param side -1 or 1, where {@link SiegeAct#ONE_SIDE} comes from, and the first of those who come by turns
      */
-    void act(int act, int side);
+    void act(SiegeAct act, int side);
+
+    /** The same by number, from 1. */
+    default void act(int act, int side) {
+        act(SiegeAct.values()[act - 1], side);
+    }
+
+    /** Share of the usual points that a siege gets while its charge is held up. */
+    default void slack(float share) {}
 
     /** The attacks of a siege get harder with every shift stayed after it, counted from 1. */
     default void overtime(int shift) {}

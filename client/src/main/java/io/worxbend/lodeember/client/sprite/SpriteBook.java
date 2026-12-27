@@ -33,6 +33,7 @@ final class SpriteBook {
         magmaw();
         lodeback();
         glutton();
+        nest();
         tools();
         BossArt.addTo(this);
         MachineArt.addTo(this);
@@ -274,6 +275,19 @@ final class SpriteBook {
         // Its belly swells and shines with every breath.
         grids(id, "pant", 9, true, g, g.swap("YF", "FW"));
         grids(id, "chew", 9, true, g, g.nod(4, 1));
+    }
+
+    /** A lump that glows from inside. Its cracks widen before it opens. */
+    private void nest() {
+        String id = "enm.nest";
+        Grid g = grid(id);
+        Grid dim = g.swap("YE", "Ea");
+        Grid bright = g.swap("YW", "EY");
+        grids(id, "", 60, true, g);
+        grids(id, "fall", 4, true, bright, g);
+        grids(id, "idle", 22, true, g, dim);
+        grids(id, "swell", 6, true, g, bright);
+        grids(id, "hatch", 5, true, bright, bright.swap("YW"));
     }
 
     private void tools() {

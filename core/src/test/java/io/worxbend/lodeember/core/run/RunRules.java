@@ -3,6 +3,7 @@ package io.worxbend.lodeember.core.run;
 import io.worxbend.lodeember.core.api.FeatView;
 import io.worxbend.lodeember.core.api.GameEvent;
 import io.worxbend.lodeember.core.api.PlayerInput;
+import io.worxbend.lodeember.core.api.Prop;
 import io.worxbend.lodeember.core.api.RunSpec;
 import io.worxbend.lodeember.core.meta.Feats;
 import io.worxbend.lodeember.core.meta.Profile;
@@ -60,6 +61,16 @@ final class RunRules {
 
     static boolean noticed(Expedition run, String id) {
         return events(run).contains(new GameEvent.Notice(id));
+    }
+
+    /** Stands at the Ascender, or by the counterweight that is stuck. */
+    static void guard(Expedition run) {
+        Prop to = null;
+        for (Prop p : run.props()) {
+            boolean stuck = p.type().equals("prop.counterweight") && p.state().equals("jammed");
+            to = stuck || to == null && p.type().equals("prop.ascender") ? p : to;
+        }
+        run.player().teleport(to.x(), to.y());
     }
 
     /** Offset from the centre of the base. */

@@ -146,9 +146,10 @@ class CommissionsTest {
             for (int i = 0; i < 101 * 60; i++) {
                 run.player().heal(100);
                 run.command(new Command.SkipCards());
-                run.player().teleport(ascender.x(), ascender.y());
+                RunRules.guard(run);
                 RunRules.idle(run, 1);
             }
+            run.player().teleport(ascender.x(), ascender.y());
             RunRules.hold(run, PlayerInput.INTERACT, 1);
             assertEquals(RunPhase.EXTRACTED, run.phase());
             assertTrue(run.commissions().stream().allMatch(CommissionView::finished), run.commissions().toString());

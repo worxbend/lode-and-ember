@@ -217,6 +217,8 @@ Frames at 60 Hz ticks. "Parts" means a pose made by offsetting body parts, not a
 | `enm.rimeback` | 22 x 16 | walk 4x9, rear 3x7, slam 2x5, armourless variant (no `i`) |
 | `enm.magmaw` | 28 x 10 | swim 4x5 as 5 segments following a path, leap 2, hardened variant (EMBER to QUENCH) |
 | `enm.lodeback` | 30 x 22 | walk 4x10, eat 3x8, charge 4x5, 3 load stages: more ore on the shell as it eats |
+| `enm.nest` | 18 x 13 | fall, idle, swell before it hatches, hatch; a lump of slag with glowing eggs |
+| Counterweight | 16 x 18 on a steel post of 78 px | hangs from a wheel, its cable runs to the Ascender. Stuck: the cable is taut and glows red, sparks, a mark under the weight, 12 lamps on the ground that fill while it is being freed; then it falls and is wound up again |
 | `boss.mother_furnace` | body 64 x 48, 74 x 60 with stacks and legs | walk 4x12 parts, lob 5x6, stomp 6x5, inhale and cone 4x10, quenched (glow off, cracks white, steam), charge, death 90 ticks turning to basalt from the legs up |
 | Weapons | 18 x 7 | recoil 3 px for 2 ticks then ease back over 6; reload dip 20 degrees; one moving part each |
 | `tool.drill` | 14 x 6 | bit 3x2, jitter 1 px, heats to EMBER near blastspar |
@@ -503,6 +505,7 @@ No information is carried by colour alone. Even with flash reduction off, no ful
 | `sfx.tick_fuse` | O(square 700>1500/.5) gated at 12>30 Hz |
 | `sfx.gasbag_leak` / `_pop` | N BP(900,2) e(.05,.5) / N LP(2500>200/.15) + O(sine 90) |
 | `sfx.spitter_inhale` / `_spit` | N BP(300>1200/.35, 4) rising / O(sine 380>120/.1) + N LP(1400) |
+| `sfx.nest_land` / `_hatch` / `_break` | slow plop + squelch + collapse / shatter x.7 LP(1800) + squelch / squelch x.6 + slow shatter |
 | `sfx.rimeback_slam` | explosion_s + shatter at -8 dB |
 | `sfx.magmaw_leap` | O(saw 55>120/.3) LP(500), drive 3 + lava plop |
 | `sfx.lodeback_eat` / `_charge` / `_die` | ore_chip x4 at half pitch / O(saw 48) LP(300) growl with 9 Hz tremolo / collapse + 8 pickup tones falling |
@@ -528,6 +531,7 @@ No information is carried by colour alone. Even with flash reduction off, no ful
 | `sfx.ui_move` / `_ok` / `_back` / `_deny` | O(tri 520) e(.001,.02) / 520 then 780 / 520 then 390 / O(square 130) LP(600) e(.002,.1) |
 | `sfx.surge_horn` | O(saw 73.4, 73.9, 110) LP(200>1100/.8) e(.25,2.5), drive 2, rev(.6), 3 s |
 | `sfx.wake` (objective done) | O(sine 36>24/3) + collapse x3 + horn an octave lower |
+| `sfx.chain_grind` / `sfx.weight_drop` | O(saw 74, wobbling) LP(700) + metal, repeated every 2 s while a weight is stuck / O(sine 85>32/.25) + bell at 38 |
 | `sfx.tide_loop` | lava_loop + O(sine 32) x1.2; volume by distance from 700 px |
 | `sfx.ascender_loop` / `sfx.extracted` | O(saw 55>110/75) LP(400), rises with charge / D major resolution: D3 A3 D4 F#4 A4, rev(.6); with `sfx.vein_done` the only major chord in the game |
 

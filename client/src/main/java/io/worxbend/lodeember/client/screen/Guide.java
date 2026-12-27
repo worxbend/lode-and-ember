@@ -98,8 +98,7 @@ final class Guide {
         after("Start the Ascender", "{INTERACT} at the tall machine on the right. It needs time to charge",
                 () -> run.phase() == RunPhase.SIEGE, () -> prop("prop.ascender"));
         BooleanSupplier held = () -> run.phase() == RunPhase.SIEGE && run.siegeLeft() == 0;
-        steps.add(new Step("Hold the base", () -> "Wave " + wave() + " of " + WAVES + ". Stay at the base until the Ascender is ready", held, held,
-                this::held, () -> null));
+        steps.add(new Step("Hold the base", this::holding, held, held, this::held, () -> marker("weight")));
         after("Board it", "{INTERACT} at the Ascender. Everything in your bag comes along", () -> run.phase().ended(),
                 () -> prop("prop.ascender"));
     }
@@ -121,6 +120,16 @@ final class Guide {
 
     private boolean awake() {
         return run.phase() == RunPhase.SURGE || run.phase() == RunPhase.SIEGE;
+    }
+
+    /** The one weight that sticks on a first expedition is the only thing to do besides fighting. */
+    private String holding() {
+        Marker stuck = marker("weight");
+        if (stuck != null) {
+            return "The weight on the " + (stuck.x() < run.layout().baseX() ? "left" : "right")
+                    + " is stuck, so the Ascender is slow. Stand by it to free it";
+        }
+        return "Wave " + wave() + " of " + WAVES + ". Stay at the base until the Ascender is ready";
     }
 
     private String offer() {

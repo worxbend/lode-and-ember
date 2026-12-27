@@ -16,7 +16,22 @@ final class Gasbag extends Enemy {
     /** What comes out of one that is shot without being lit. */
     private static final int LAST_BREATH = 60;
 
+    /** Over the roofs of the base, and how fast there and down. */
+    static final int HIGH = 90;
+    private static final float SAIL = 48;
+    private static final float SINK = 20;
+    private static final int APART = 30;
+    /** They come down between the walls. */
+    private static final int EDGE = 195;
+    /** A balloon that has come down is lit for so long before it goes off, and takes no more than this share of the health. */
+    private static final float BALLOON_FUSE = 0.9f;
+    private static final float WORST = 0.3f;
+
     private float lit;
+    /** Its place in the lines of a siege, or -1 for one that lives in the caves. */
+    private int place = -1;
+    private boolean sinking;
+    private float sinkX;
     private float gas;
     private boolean flash;
 
@@ -36,6 +51,44 @@ final class Gasbag extends Enemy {
         return 0;
     }
 
+    /** One of eight that sail in over the roofs. */
+    void balloon(int number) {
+        place = number;
+    }
+
+    @Override
+    int hiddenState() {
+        return ((Float.floatToIntBits(lit) * 31 + Float.floatToIntBits(gas)) * 31 + Float.floatToIntBits(sinkX)) * 31 + place * 2
+                + (sinking ? 1 : 0);
+    }
+
+    /** Above the player it stops following him, so that whoever moves on is not below it when it lands. */
+    private void sail() {
+        busy = true;
+        boolean down = body.onGround;
+        Body prey = ctx.player().body();
+        float ground = ctx.layout().groundY();
+        float middle = ctx.layout().baseX();
+        float x = sinking ? sinkX : Math.clamp(prey.centerX() + (place - 3.5f) * APART, middle - EDGE, middle + EDGE);
+        float dx = x - body.centerX();
+        if (!sinking && (Math.abs(dx) < 8 || (body.hitLeft || body.hitRight) && Math.abs(body.centerX() - middle) < EDGE)) {
+            sinking = true;
+            sinkX = body.centerX();
+        }
+        float vx = Math.clamp(dx * 2, -SAIL, SAIL) * effects.speed();
+        float vy = (sinking ? SINK : Math.clamp(ground - HIGH - body.centerY(), -SAIL, SAIL)) * effects.speed();
+        body.vx += Math.clamp(vx - body.vx, -2, 2);
+        body.vy += Math.clamp(vy - body.vy, -1.5f, 1.5f);
+        body.onGround = false;
+        show(sinking ? "leak" : "drift");
+        if (sinking) {
+            leak();
+            if (body.footY() > ground - 6 || down) {
+                light();
+            }
+        }
+    }
+
     @Override
     void think() {
         if (lit > 0) {
@@ -51,6 +104,10 @@ final class Gasbag extends Enemy {
         }
         if (effects.has(Status.BURNING)) {
             light();
+            return;
+        }
+        if (place >= 0 && swarm.besieged()) {
+            sail();
             return;
         }
         Body prey = ctx.player().body();
@@ -96,7 +153,7 @@ final class Gasbag extends Enemy {
 
     private void light() {
         if (lit <= 0) {
-            lit = 0.35f;
+            lit = place < 0 ? 0.35f : swarm.fuse(BALLOON_FUSE);
             flash = true;
         }
     }
@@ -115,8 +172,10 @@ final class Gasbag extends Enemy {
         cue("sfx.gasbag_pop");
         int x = (int) body.centerX();
         int y = (int) body.centerY();
-        if (flash || effects.has(Status.BURNING)) {
-            ctx.blast(new Blast(x, y, BURST_RADIUS, 5, BURST_DAMAGE * power, id, true));
+        // One that is shot down right after another has gone off only loses its gas.
+        if ((flash || effects.has(Status.BURNING)) && (place < 0 || swarm.mayBurst())) {
+            ctx.blast(new Blast(x, y, BURST_RADIUS, 5,
+                    place < 0 ? BURST_DAMAGE * power : Math.min(BURST_DAMAGE * power, WORST * ctx.player().maxHealth()), id, true));
             return;
         }
         int out = 0;

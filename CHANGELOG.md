@@ -5,6 +5,12 @@ next version, and the release page on GitHub shows it.
 
 ## Unreleased
 
+- The siege makes you move: two counterweights hang beside the Ascender, and in each act one sticks and halves its speed. Stand by
+  it for three seconds and it falls, on whoever is below. The first expedition has one, and the guide explains it.
+- No two sieges alike: two of three acts are drawn for each contract from five kinds. New are nests on the roofs, sappers that run
+  for your walls and turrets, and lines of balloons. The plan is told when the Deep wakes and stays on the screen.
+- Overtime draws its shifts from all six kinds of act.
+
 ## 0.1.0 (2026-12-26)
 
 The first release of Lode & Ember, a pixel-art mining game for Linux on amd64 and arm64.

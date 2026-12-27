@@ -207,6 +207,21 @@ final class SpriteTables {
             ....hhhhh...hhh....hhh..hhhh..
             ...nhnhnh..nhnhn..nhnhnnhnhn..
             """);
+        GRIDS.put("enm.nest", """
+            .......aa.........
+            .....aaaaaa..a....
+            ...aaaEEaaaaaaa...
+            ..aaaEYYEaaaEaaa..
+            ..aaaEYYEaaEYEaaa.
+            .aaaaaEEaaaaEaaaa.
+            .aaVaaaaaaaaaaaaa.
+            aaVVVaaaaaEEaaVaaa
+            aaaVaaaaaEYYEVVVaa
+            aaaaaaEaaEYYEaVaaa
+            aaaEaEYEaaEEaaaaaa
+            aaaaaaEaaaaaaaaEaa
+            .aa.aaaa.aaaa.aaa.
+            """);
         GRIDS.put("enm.glutton", """
             .......bbbbbb.....
             .....bbBbbbBbbb...

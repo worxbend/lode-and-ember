@@ -586,6 +586,21 @@ final class Miner implements Scenario.Script {
     private void holdTheBase() {
         holdX = run.siegeLeft() > 0 ? run.layout().baseX() + 150 : 0;
         if (run.siegeLeft() > 0) {
+            for (Prop p : run.props()) {
+                if (p.type().equals("prop.counterweight") && p.state().equals("jammed")) {
+                    holdX = p.x();
+                    go(p.x(), p.y(), 10);
+                    return;
+                }
+            }
+            for (EnemyView e : run.enemies()) {
+                if (e.type().equals("enm.nest") && run.player().health() > 0.4f * run.player().maxHealth()) {
+                    int side = me().centerX() < e.body().centerX() ? -1 : 1;
+                    holdX = (int) e.body().centerX() + side * 50;
+                    go(holdX, run.layout().groundY(), 10);
+                    return;
+                }
+            }
             for (Nugget n : run.nuggets()) {
                 if (Math.abs(n.x() - holdX) < 45 && far(n.x(), n.y()) > 20) {
                     go((int) n.x(), run.layout().groundY(), 6);

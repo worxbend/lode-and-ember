@@ -250,6 +250,7 @@ class CardsTest {
                 run.player().heal(100);
                 run.player().shield(1);
                 skipAll(run);
+                RunRules.guard(run);
                 RunRules.idle(run, 1);
             }
             skipAll(run);

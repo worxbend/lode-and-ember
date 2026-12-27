@@ -102,6 +102,8 @@ final class MapScreen extends UiScreen {
         for (Marker m : run.markers()) {
             all.add(switch (m.type()) {
                 case "home" -> new Thing(Glyph.HOME, "Home, the Ascender", m.x(), m.y(), false);
+                case "weight" -> new Thing(Glyph.TARGET, "Stuck weight", m.x(), m.y(), false);
+                case "ice" -> new Thing(Glyph.CHILLED, "Ice over the queen", m.x(), m.y(), false);
                 case "vein" -> new Thing(Glyph.VEIN, "New vein", m.x(), m.y(), false);
                 default -> new Thing(Glyph.TARGET, "Contract", m.x(), m.y(), false);
             });

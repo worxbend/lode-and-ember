@@ -137,9 +137,10 @@ class ContractsTest {
                 for (int i = 0; i < 101 * 60; i++) {
                     run.player().heal(100);
                     run.command(new Command.PickCard(0));
-                    run.player().teleport(ascender.x(), ascender.y());
+                    RunRules.guard(run);
                     RunRules.idle(run, 1);
                 }
+                run.player().teleport(ascender.x(), ascender.y());
                 press(run);
                 assertEquals(RunPhase.EXTRACTED, run.phase());
                 paid[k] = run.summary().reward().units().get("res.iron");
@@ -284,9 +285,10 @@ class ContractsTest {
             for (int i = 0; i < 80 * 60; i++) {
                 run.player().heal(100);
                 run.command(new Command.PickCard(0));
-                run.player().teleport(ascender.x(), ascender.y());
+                RunRules.guard(run);
                 RunRules.idle(run, 1);
             }
+            run.player().teleport(ascender.x(), ascender.y());
             press(run);
             assertEquals(RunPhase.EXTRACTED, run.phase());
             return run.summary().reward().units();

@@ -26,6 +26,11 @@ import java.util.List;
 /** All living enemies: makes them, ticks them, lets them be hit. What each type does is in its own class. */
 public final class Swarm implements Enemies {
     static final int LIMIT = 60;
+    /** What all nests of one act hatch together, and how many of those carry glimmer. */
+    static final int HATCH_MOST = 24;
+    static final int HATCH_PAID = 8;
+    /** Ticks between the blasts of two balloons. */
+    private static final int BLASTS_APART = 36;
     /** Further away than this an enemy is dropped and paid back. */
     static final int LOST = 700;
     private static final float[] TIER_HEALTH = {1, 1, 1.2f, 1.3f, 1.4f};
@@ -46,6 +51,10 @@ public final class Swarm implements Enemies {
     /** Type of every enemy there ever was, by id from {@link #FIRST_ENEMY}: damage may arrive after its maker is gone. */
     private final List<String> types = new ArrayList<>();
     private int refund;
+    private int hatched;
+    /** Tick at which the last balloon that is lit goes off. */
+    private long burst;
+    private long lastBurst = -BLASTS_APART;
     private boolean besieged;
     private boolean surging;
     private boolean preySafe;
@@ -137,9 +146,49 @@ public final class Swarm implements Enemies {
         return e != null;
     }
 
+    /** New nests have a whole brood again. */
+    void brood() {
+        hatched = 0;
+    }
+
+    /** One more skitterling out of a nest, on the account of the director. False if there is no room or no more to come. */
+    boolean hatch(Nest nest) {
+        if (!besieged || hatched >= HATCH_MOST) {
+            return false;
+        }
+        String type = "enm.skitterling";
+        int side = hatched % 2 == 0 ? 1 : -1;
+        int out = nest.body.w / 2 + 6;
+        int id = spawn(type, (int) nest.body.centerX() + side * out, (int) nest.body.footY());
+        Enemy e = enemy(id != NONE ? id : spawn(type, (int) nest.body.centerX() - side * out, (int) nest.body.footY()));
+        if (e == null) {
+            return false;
+        }
+        hatched++;
+        refund -= e.def.cost();
+        // Otherwise it would pay to let a nest live.
+        e.worth = hatched <= HATCH_PAID ? e.def.cost() : 0;
+        return true;
+    }
+
+    /** Asked by a balloon at its end; whoever may, does. */
+    boolean mayBurst() {
+        if (ctx.tick() < lastBurst + BLASTS_APART - 2) {
+            return false;
+        }
+        lastBurst = ctx.tick();
+        return true;
+    }
+
+    /** Seconds until a balloon that is lit now may go off: never two at once. */
+    float fuse(float least) {
+        burst = Math.max(ctx.tick() + Math.round(least * 60), burst + BLASTS_APART);
+        return (burst - ctx.tick()) / 60f;
+    }
+
     /** What its members keep to themselves, for the hash of the run. */
     int hiddenState() {
-        int h = 1;
+        int h = (hatched * 31 + (int) burst) * 31 + (int) lastBurst;
         for (Enemy e : living) {
             h = h * 31 + e.hiddenState();
         }
@@ -332,6 +381,7 @@ public final class Swarm implements Enemies {
             case "enm.rimeback" -> new Rimeback(this, id, def, health, power);
             case "enm.magmaw" -> new Magmaw(this, id, def, health, power);
             case "enm.lodeback" -> new Lodeback(this, id, def, health, power, tier);
+            case "enm.nest" -> new Nest(this, id, def, health, power);
             case "enm.glutton" -> new Glutton(this, id, def, health, power, tier);
             default -> throw new IllegalStateException("No behaviour for " + type);
         };
